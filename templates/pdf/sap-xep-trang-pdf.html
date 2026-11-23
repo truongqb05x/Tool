@@ -13,6 +13,57 @@
   <link rel="stylesheet" href="../../static/css/layout/modal.css">
   <link rel="stylesheet" href="../../static/css/tools/tool-page.css">
   <link rel="icon" type="image/png" href="../../static/img/logo.png">
+  <style>
+    /* Luôn giữ huy hiệu số thứ tự trang hiển thị rõ ràng trên từng thẻ khi rê chuột hoặc kéo thả */
+    .file-card .file-card-order,
+    .file-card:hover .file-card-order {
+      opacity: 1 !important;
+      visibility: visible !important;
+      display: flex !important;
+    }
+    .file-card {
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .file-card:active {
+      cursor: grabbing;
+    }
+    .file-card.dragging {
+      opacity: 0.45;
+      border: 2px dashed #1e5b9c !important;
+      transform: scale(0.96);
+      box-shadow: 0 8px 20px rgba(30, 91, 156, 0.25);
+    }
+    .file-card-actions {
+      display: flex;
+      gap: 3px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 4px;
+      padding: 2px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
+    .file-card-actions .btn-card-action {
+      width: 24px;
+      height: 24px;
+      font-size: 0.72rem;
+      border: none;
+      border-radius: 3px;
+      background: #f1f5f9;
+      color: #334155;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .file-card-actions .btn-card-action:hover {
+      background: #1e5b9c;
+      color: #fff;
+    }
+  </style>
 </head>
 <body>
 

@@ -13,6 +13,81 @@
   <link rel="stylesheet" href="../../static/css/layout/modal.css">
   <link rel="stylesheet" href="../../static/css/tools/tool-page.css">
   <link rel="icon" type="image/png" href="../../static/img/logo.png">
+
+  <style>
+    /* Styling cho thẻ trang trong công cụ xóa trang PDF */
+    .file-card.delete-page-card {
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+    .file-card.delete-page-card:hover {
+      border-color: #ef4444;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);
+    }
+    .btn-card-delete-toggle {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid #e2e8f0;
+      background: #fff;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      cursor: pointer;
+      z-index: 7;
+      transition: all 0.2s ease;
+    }
+    .file-card.delete-page-card:hover .btn-card-delete-toggle {
+      border-color: #ef4444;
+      color: #ef4444;
+    }
+    .file-card.delete-page-card.marked-delete {
+      border-color: #ef4444 !important;
+      background: #fff5f5 !important;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.3) !important;
+    }
+    .file-card.delete-page-card.marked-delete .btn-card-delete-toggle {
+      background: #ef4444 !important;
+      color: #fff !important;
+      border-color: #ef4444 !important;
+    }
+    .file-card.delete-page-card.marked-delete .file-preview canvas {
+      opacity: 0.35;
+      filter: grayscale(80%);
+    }
+    .file-card.delete-page-card.marked-delete .file-delete-overlay {
+      display: flex !important;
+    }
+    .file-delete-overlay {
+      display: none;
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(239, 68, 68, 0.18);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .file-delete-badge {
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 3px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+  </style>
 </head>
 <body>
 
@@ -267,39 +342,8 @@
       </div>
 
       <div class="file-area-content">
-        <div class="file-card-wrap" id="fileCardWrap">
-          <div class="file-card" id="fileCard" data-rotation="0">
-            <!-- Nút xóa file -->
-            <button type="button" class="btn-remove-file" onclick="resetFileSelection()" title="Xóa file">
-              <i class="fas fa-times"></i>
-            </button>
-
-            <!-- Tùy chọn khi hover: Xoay 90 độ & Phóng to (Zoom) -->
-            <div class="file-card-actions">
-              <button type="button" class="btn-card-action" onclick="rotatePreview(90)" title="Xoay 90 độ">
-                <i class="fas fa-redo"></i>
-              </button>
-              <button type="button" class="btn-card-action" onclick="openPdfZoomModal()" title="Phóng to xem trước">
-                <i class="fas fa-search-plus"></i>
-              </button>
-            </div>
-
-            <div class="file-preview" id="filePreview">
-              <div class="paper-mockup" style="position:relative; display:flex; flex-direction:column;">
-                <div style="position:absolute; bottom:8px; right:8px; font-size:1.8rem; color:#e74c3c; opacity:0.3;"><i class="fas fa-file-pdf"></i></div>
-                <div class="line title"></div>
-                <div class="line"></div>
-                <div class="line short"></div>
-                <div class="line"></div>
-                <div class="line block"></div>
-                <div class="line"></div>
-                <div class="line short"></div>
-              </div>
-            </div>
-            <div class="file-name" id="selectedFileName">tai_lieu.pdf</div>
-            <div class="file-meta" id="selectedFileSize" style="font-size:0.75rem; color:#888; margin-top:4px;">Dung lượng: 0 KB</div>
-          </div>
-        </div>
+        <!-- Lưới thumbnail tất cả các trang PDF cho phép xem trực quan và nhấp chọn để xóa -->
+        <div class="file-card-wrap" id="fileCardWrap"></div>
       </div>
     </div>
 

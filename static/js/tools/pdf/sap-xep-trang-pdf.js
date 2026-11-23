@@ -154,6 +154,12 @@ function createPageCardElement(pageNum) {
   card.innerHTML = `
     <div class="file-card-order">${pageNum}</div>
     <div class="file-card-actions">
+      <button type="button" class="btn-card-action" onclick="movePageCard(this, -1)" title="Di chuyển sang trước">
+        <i class="fas fa-arrow-left"></i>
+      </button>
+      <button type="button" class="btn-card-action" onclick="movePageCard(this, 1)" title="Di chuyển về sau">
+        <i class="fas fa-arrow-right"></i>
+      </button>
       <button type="button" class="btn-card-action" onclick="rotatePageCard(this, 90)" title="Xoay trang 90°">
         <i class="fas fa-redo"></i>
       </button>
@@ -168,6 +174,29 @@ function createPageCardElement(pageNum) {
   `;
 
   return card;
+}
+
+/**
+ * Di chuyển 1 thẻ trang sang trước (-1) hoặc về sau (1)
+ */
+function movePageCard(btn, direction) {
+  const card = btn.closest('.file-card');
+  const container = document.getElementById('fileCardWrap');
+  if (!card || !container) return;
+
+  if (direction === -1) {
+    const prev = card.previousElementSibling;
+    if (prev && prev.classList.contains('file-card')) {
+      container.insertBefore(card, prev);
+      updateOrderSummary();
+    }
+  } else if (direction === 1) {
+    const next = card.nextElementSibling;
+    if (next && next.classList.contains('file-card')) {
+      container.insertBefore(next, card);
+      updateOrderSummary();
+    }
+  }
 }
 
 /**
@@ -223,7 +252,19 @@ function renderFallbackCardList(file) {
  * Khởi tạo kéo thả sắp xếp cho các thẻ trang
  */
 function initPageDragDrop() {
-  if (typeof window.initDragReorder === 'function') {
+  const container = document.querySelector('#fileCardWrap');
+  if (!container) return;
+
+  if (window.DragReorder && typeof window.DragReorder.init === 'function') {
+    window.DragReorder.init({
+      container: '#fileCardWrap',
+      itemSelector: '.file-card',
+      updateBadgeOrders: true,
+      onReorder: function() {
+        updateOrderSummary();
+      }
+    });
+  } else if (typeof window.initDragReorder === 'function') {
     window.initDragReorder({
       container: '#fileCardWrap',
       itemSelector: '.file-card',
@@ -411,6 +452,7 @@ function executeToolAction() {
   });
 
   const btn = document.getElementById('btnExecute');
+  const originalBtnHtml = btn ? btn.innerHTML : '';
   if (btn) {
     btn.disabled = true;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang sắp xếp tài liệu...';
@@ -420,58 +462,68 @@ function executeToolAction() {
   formData.append('file', currentSelectedFile);
   formData.append('new_order', JSON.stringify(newOrder));
 
-  fetch('/pdf/api/sap-xep-trang-pdf', {
-    method: 'POST',
-    body: formData
-  })
-  .then(res => res.json())
-  .then(data => {
-    if (btn) {
-      btn.disabled = false;
-      btn.innerHTML = 'Lưu thứ tự trang mới <i class="fas fa-arrow-right"></i>';
-    }
+  const uploadPromise = (window.UserFiles && typeof window.UserFiles.uploadAndProcess === 'function')
+    ? window.UserFiles.uploadAndProcess('/pdf/api/sap-xep-trang-pdf', formData)
+    : fetch('/pdf/api/sap-xep-trang-pdf', { method: 'POST', body: formData, credentials: 'same-origin' });
 
-    if (data.status === 'success' && data.data) {
-      currentDownloadUrl = data.data.download_url;
-      currentDownloadFilename = data.data.download_name;
-
-      const metaEl = document.getElementById('downloadMeta');
-      if (metaEl) {
-        metaEl.innerHTML = `Đã sắp xếp thành công <strong>${data.data.total_pages} trang</strong>. Dung lượng hoàn tất: <strong>${data.data.result_size_formatted}</strong>.`;
+  uploadPromise
+    .then(function(res) {
+      if (res && typeof res.json === 'function') {
+        return res.json().then(function(data) {
+          return { ok: res.ok, status: res.status, data: data };
+        });
+      }
+      return { ok: true, status: 200, data: res };
+    })
+    .then(function(result) {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = originalBtnHtml || 'Lưu thứ tự trang mới <i class="fas fa-arrow-right"></i>';
       }
 
-      const saveNotice = document.getElementById('saveAccountNotice');
-      if (saveNotice) {
-        if (data.data.saved_in_account) {
-          saveNotice.style.display = 'block';
-          saveNotice.innerHTML = '<i class="fas fa-check-circle" style="color:#10b981; margin-right:6px;"></i> Tệp đã được tự động lưu vào danh sách tệp tài khoản của bạn!';
-        } else {
-          saveNotice.style.display = 'none';
+      const resData = result.data || {};
+      if (result.ok && resData.status === 'success' && resData.data) {
+        const d = resData.data;
+        currentDownloadUrl = d.download_url;
+        currentDownloadFilename = d.download_name;
+
+        const metaEl = document.getElementById('downloadMeta');
+        if (metaEl) {
+          metaEl.innerHTML = `Đã sắp xếp thành công <strong>${d.total_pages} trang</strong>. Dung lượng hoàn tất: <strong>${d.result_size_formatted}</strong>.`;
         }
-      }
 
-      const toolWorkspace = document.getElementById('toolWorkspace');
-      const downloadCard = document.getElementById('downloadCard');
-      const toolContainer = document.getElementById('toolContainer');
+        const saveNotice = document.getElementById('saveAccountNotice');
+        if (saveNotice) {
+          if (d.saved_in_account) {
+            saveNotice.style.display = 'block';
+            saveNotice.innerHTML = '<i class="fas fa-check-circle" style="color:#10b981; margin-right:6px;"></i> Tệp đã được tự động lưu vào danh sách tệp tài khoản của bạn!';
+          } else {
+            saveNotice.style.display = 'none';
+          }
+        }
 
-      if (toolContainer) toolContainer.classList.add('aligned-left');
-      if (toolWorkspace) toolWorkspace.classList.remove('active');
-      if (downloadCard) {
-        downloadCard.classList.add('show');
-        downloadCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        const toolWorkspace = document.getElementById('toolWorkspace');
+        const downloadCard = document.getElementById('downloadCard');
+        const toolContainer = document.getElementById('toolContainer');
+
+        if (toolContainer) toolContainer.classList.add('aligned-left');
+        if (toolWorkspace) toolWorkspace.classList.remove('active');
+        if (downloadCard) {
+          downloadCard.classList.add('show');
+          downloadCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      } else {
+        alert(resData.message || 'Đã có lỗi xảy ra trong quá trình sắp xếp trang.');
       }
-    } else {
-      alert(data.message || 'Đã có lỗi xảy ra trong quá trình sắp xếp trang.');
-    }
-  })
-  .catch(err => {
-    if (btn) {
-      btn.disabled = false;
-      btn.innerHTML = 'Lưu thứ tự trang mới <i class="fas fa-arrow-right"></i>';
-    }
-    console.error('Lỗi API sắp xếp trang:', err);
-    alert('Không thể kết nối đến máy chủ. Vui lòng thử lại sau.');
-  });
+    })
+    .catch(function(err) {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = originalBtnHtml || 'Lưu thứ tự trang mới <i class="fas fa-arrow-right"></i>';
+      }
+      console.error('Lỗi API sắp xếp trang:', err);
+      alert('Không thể kết nối đến máy chủ. Vui lòng thử lại sau.');
+    });
 }
 
 /**

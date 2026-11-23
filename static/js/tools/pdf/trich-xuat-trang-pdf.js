@@ -395,12 +395,22 @@ function updateExtractSummary(selectedPages) {
     }
   }
 
+  const noticeIcon = document.getElementById('extractNoticeIcon') || (noticeEl ? noticeEl.previousElementSibling : null);
+
   if (noticeEl) {
     if (count === 0) {
-      noticeEl.innerHTML = '<span style="color:#ef4444;"><i class="fas fa-exclamation-triangle"></i> Vui lòng chọn ít nhất 1 trang để trích xuất ra tài liệu mới.</span>';
+      if (noticeIcon) {
+        noticeIcon.className = 'fas fa-exclamation-triangle';
+        noticeIcon.style.color = '#ef4444';
+      }
+      noticeEl.innerHTML = '<span style="color:#ef4444;">Vui lòng chọn ít nhất 1 trang để trích xuất ra tài liệu mới.</span>';
       if (btn) btn.disabled = true;
     } else {
-      noticeEl.innerHTML = `<i class="fas fa-info-circle"></i> Sẵn sàng trích xuất <strong>${count} trang</strong> đã chọn thành tệp mới.`;
+      if (noticeIcon) {
+        noticeIcon.className = 'fas fa-info-circle';
+        noticeIcon.style.color = '';
+      }
+      noticeEl.innerHTML = `Sẵn sàng trích xuất <strong>${count} trang</strong> đã chọn thành tệp mới.`;
       if (btn) btn.disabled = false;
     }
   }

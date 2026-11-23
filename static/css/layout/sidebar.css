@@ -115,8 +115,8 @@
 .submenu a {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 12px 5px 36px;
+  gap: 8px;
+  padding: 5px 12px;
   font-size: 0.82rem;
   color: #555;
   text-decoration: none;
@@ -379,7 +379,7 @@
     font-size: 0.9rem;
   }
   .submenu a {
-    padding: 7px 12px 7px 36px;
+    padding: 7px 12px;
     font-size: 0.85rem;
   }
 }

@@ -121,10 +121,8 @@
 
       updateBadgeOrders();
 
-      if (initialIndex !== -1 && finalIndex !== -1 && initialIndex !== finalIndex) {
-        if (typeof config.onReorder === 'function') {
-          config.onReorder(initialIndex, finalIndex);
-        }
+      if (typeof config.onReorder === 'function') {
+        config.onReorder(initialIndex, finalIndex);
       }
 
       draggedItem = null;
@@ -169,5 +167,6 @@
   global.DragReorder = {
     init: initDragReorder
   };
+  global.initDragReorder = initDragReorder;
 
 })(typeof window !== 'undefined' ? window : this);
