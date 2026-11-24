@@ -104,6 +104,102 @@ def pdf_to_images(
     }
 
 
+def extract_pdf_embedded_images(
+    input_path: str,
+    output_zip_path: str,
+    target_format: str = "jpg"
+) -> dict:
+    """
+    Trích xuất toàn bộ các hình ảnh nhúng bên trong tệp PDF và lưu dưới dạng ảnh JPG/PNG nén vào ZIP.
+    :param input_path: Đường dẫn file PDF nguồn
+    :param output_zip_path: Đường dẫn lưu file .zip chứa các ảnh được bóc tách
+    :param target_format: Định dạng ảnh xuất ra (mặc định 'jpg')
+    """
+    if not os.path.exists(input_path):
+        raise FileNotFoundError(f"Không tìm thấy file nguồn: {input_path}")
+
+    orig_size = os.path.getsize(input_path)
+    if orig_size == 0:
+        raise ValueError("File PDF rỗng (0 bytes).")
+
+    doc = fitz.open(input_path)
+    total_pages = len(doc)
+    if total_pages == 0:
+        doc.close()
+        raise ValueError("Tài liệu PDF không có trang nào.")
+
+    out_dir = os.path.dirname(output_zip_path)
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
+
+    base_name = os.path.splitext(os.path.basename(input_path))[0]
+    seen_xrefs = set()
+    extracted_count = 0
+
+    with zipfile.ZipFile(output_zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for pno in range(total_pages):
+            page = doc[pno]
+            image_list = page.get_images(full=True)
+            for img_info in image_list:
+                xref = img_info[0]
+                if xref in seen_xrefs:
+                    continue
+                seen_xrefs.add(xref)
+
+                try:
+                    base_image = doc.extract_image(xref)
+                    image_bytes = base_image["image"]
+                    orig_ext = base_image.get("ext", "png").lower()
+
+                    if target_format.lower() in ["jpg", "jpeg"]:
+                        if orig_ext in ["jpg", "jpeg"]:
+                            final_bytes = image_bytes
+                            final_ext = "jpg"
+                        else:
+                            import io
+                            from PIL import Image
+                            img = Image.open(io.BytesIO(image_bytes))
+                            if img.mode in ("RGBA", "LA", "P"):
+                                img = img.convert("RGB")
+                            buf = io.BytesIO()
+                            img.save(buf, format="JPEG", quality=92)
+                            final_bytes = buf.getvalue()
+                            final_ext = "jpg"
+                    else:
+                        final_bytes = image_bytes
+                        final_ext = orig_ext
+
+                    extracted_count += 1
+                    img_filename = f"{base_name}_anh_{extracted_count:03d}_trang_{pno + 1}.{final_ext}"
+                    zf.writestr(img_filename, final_bytes)
+                except Exception:
+                    continue
+
+    doc.close()
+
+    if extracted_count == 0:
+        if os.path.exists(output_zip_path):
+            try:
+                os.remove(output_zip_path)
+            except Exception:
+                pass
+        raise ValueError("Tệp PDF này không chứa hình ảnh nhúng nào để trích xuất.")
+
+    zip_size = os.path.getsize(output_zip_path)
+    return {
+        "status": "success",
+        "output_path": output_zip_path,
+        "format": target_format.upper(),
+        "total_doc_pages": total_pages,
+        "exported_images": extracted_count,
+        "orig_size": orig_size,
+        "orig_size_formatted": format_size(orig_size),
+        "result_size": zip_size,
+        "result_size_formatted": format_size(zip_size),
+        "is_extracted_images": True
+    }
+
+
 def images_to_pdf(
     image_paths: list[str],
     output_path: str,

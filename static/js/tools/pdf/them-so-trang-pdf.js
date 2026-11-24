@@ -1,13 +1,22 @@
 /* =========================================================
    CÔNG CỤ PDF: THÊM SỐ TRANG PDF - THEM-SO-TRANG-PDF.JS
-   Hỗ trợ xem trước trực quan, tùy chỉnh 6 vị trí hiển thị,
-   đa dạng định dạng (1, 1/N, Trang 1/N), chọn trang bắt đầu và gửi API PyMuPDF
+   Hỗ trợ xem trước trực quan lưới 3x3, lề, số đầu tiên,
+   định dạng chữ, thanh công cụ typography (Font, Size, B, I, U, Color)
+   và tích hợp xử lý API PyMuPDF chuẩn xác.
    ========================================================= */
 
 let currentSelectedFile = null;
-let currentTotalPages = 10; // Mặc định 10 cho mockup ban đầu
-let currentPosition = 'bottom-center';
-let currentFormatType = 'page_total';
+let currentTotalPages = 10; // Mặc định 10 trang cho xem trước ban đầu
+let currentPosition = 'top-left'; // Khớp theo ảnh mẫu
+let currentMargin = 'recommended';
+let currentFormatType = 'page_only';
+let currentFontFamily = 'Arial';
+let currentFontSize = 11;
+let currentIsBold = false;
+let currentIsItalic = false;
+let currentIsUnderline = false;
+let currentFontColor = '#000000';
+
 let currentDownloadUrl = null;
 let currentDownloadFilename = null;
 
@@ -65,11 +74,9 @@ function handleFileSelected(file) {
   const displaySize = file.size >= 1024 * 1024 ? sizeMb + ' MB' : sizeKb + ' KB';
 
   const nameEl = document.getElementById('selectedFileName');
-  const summaryNameEl = document.getElementById('summaryFileName');
   const sizeEl = document.getElementById('selectedFileSize');
 
   if (nameEl) nameEl.textContent = file.name;
-  if (summaryNameEl) summaryNameEl.textContent = file.name;
   if (sizeEl) sizeEl.textContent = 'Dung lượng: ' + displaySize;
 
   const uploadPanel = document.getElementById('uploadPanel');
@@ -92,7 +99,7 @@ function handleFileSelected(file) {
     renderPdfFirstPageThumbnail(file, 'filePreview');
   }
 
-  // Đọc tổng số trang bằng PDF.js để cập nhật giao diện
+  // Đọc tổng số trang bằng PDF.js để cập nhật xem trước
   if (typeof pdfjsLib !== 'undefined') {
     if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = '/static/vendor/pdfjs/pdf.worker.min.js';
@@ -103,8 +110,6 @@ function handleFileSelected(file) {
       const typedarray = new Uint8Array(e.target.result);
       pdfjsLib.getDocument({ data: typedarray }).promise.then(function(pdf) {
         currentTotalPages = pdf.numPages;
-        const totalEl = document.getElementById('totalPagesOrig');
-        if (totalEl) totalEl.textContent = `${currentTotalPages} trang`;
         updateBadgePreview();
       }).catch(function() {
         currentTotalPages = 1;
@@ -118,63 +123,125 @@ function handleFileSelected(file) {
 }
 
 /**
- * Chọn vị trí chèn số trang trên trang giấy
+ * Chọn vị trí trên lưới 3x3
  */
-function selectPosition(pos) {
+function selectGridPosition(pos) {
   currentPosition = pos;
 
-  // Cập nhật trạng thái active cho các nút bấm trên lưới
-  const btns = document.querySelectorAll('.ws-pos-btn');
-  btns.forEach(btn => {
-    if (btn.dataset.pos === pos) {
-      btn.classList.add('active');
-      btn.style.background = '#1e5b9c';
-      btn.style.color = '#fff';
-      btn.style.fontWeight = '700';
+  const cells = document.querySelectorAll('#positionGrid .grid-pos-cell');
+  cells.forEach(cell => {
+    if (cell.dataset.pos === pos) {
+      cell.classList.add('active');
     } else {
-      btn.classList.remove('active');
-      btn.style.background = '#fff';
-      btn.style.color = '#333';
-      btn.style.fontWeight = 'normal';
+      cell.classList.remove('active');
     }
   });
-
-  // Tên vị trí hiển thị
-  const posNames = {
-    'top-left': 'Trên - Bên trái',
-    'top-center': 'Trên - Chính giữa',
-    'top-right': 'Trên - Bên phải',
-    'bottom-left': 'Dưới - Bên trái',
-    'bottom-center': 'Dưới - Chính giữa',
-    'bottom-right': 'Dưới - Bên phải'
-  };
-
-  const summaryPos = document.getElementById('summaryPositionText');
-  if (summaryPos) summaryPos.textContent = posNames[pos] || 'Dưới - Chính giữa';
 
   updateBadgePreview();
 }
 
 /**
- * Khi người dùng thay đổi định dạng hiển thị
+ * Thay đổi khoảng cách lề (margin)
  */
-function onFormatChange() {
-  const select = document.getElementById('selectFormatType');
-  if (select) {
-    currentFormatType = select.value;
+function onMarginChange() {
+  const marginSelect = document.getElementById('selectMargin');
+  if (marginSelect) {
+    currentMargin = marginSelect.value;
   }
   updateBadgePreview();
 }
 
 /**
- * Khi thay đổi trang bắt đầu hoặc số bắt đầu
+ * Thay đổi định dạng chữ số trang
+ */
+function onFormatChange() {
+  const formatSelect = document.getElementById('selectFormatType');
+  if (formatSelect) {
+    currentFormatType = formatSelect.value;
+  }
+  updateBadgePreview();
+}
+
+/**
+ * Thay đổi số bắt đầu
  */
 function onSettingsChange() {
   updateBadgePreview();
 }
 
 /**
- * Cập nhật vị trí và nội dung của badge xem trước trên thẻ file
+ * Thay đổi font chữ hoặc kích thước chữ từ toolbar
+ */
+function onTypographyChange() {
+  const fontSelect = document.getElementById('selectFontFamily');
+  const sizeSelect = document.getElementById('selectFontSize');
+
+  if (fontSelect) currentFontFamily = fontSelect.value;
+  if (sizeSelect) currentFontSize = parseInt(sizeSelect.value, 10) || 11;
+
+  updateBadgePreview();
+}
+
+/**
+ * Bật/tắt In đậm (Bold)
+ */
+function toggleBold() {
+  currentIsBold = !currentIsBold;
+  const btn = document.getElementById('btnBold');
+  if (btn) {
+    btn.classList.toggle('active', currentIsBold);
+  }
+  updateBadgePreview();
+}
+
+/**
+ * Bật/tắt In nghiêng (Italic)
+ */
+function toggleItalic() {
+  currentIsItalic = !currentIsItalic;
+  const btn = document.getElementById('btnItalic');
+  if (btn) {
+    btn.classList.toggle('active', currentIsItalic);
+  }
+  updateBadgePreview();
+}
+
+/**
+ * Bật/tắt Gạch chân (Underline)
+ */
+function toggleUnderline() {
+  currentIsUnderline = !currentIsUnderline;
+  const btn = document.getElementById('btnUnderline');
+  if (btn) {
+    btn.classList.toggle('active', currentIsUnderline);
+  }
+  updateBadgePreview();
+}
+
+/**
+ * Mở hộp thoại chọn màu chữ
+ */
+function openColorPicker() {
+  const inputColor = document.getElementById('inputFontColor');
+  if (inputColor) {
+    inputColor.click();
+  }
+}
+
+/**
+ * Khi người dùng chọn xong mã màu
+ */
+function onColorPicked(hexColor) {
+  currentFontColor = hexColor || '#000000';
+  const indicator = document.getElementById('colorIndicator');
+  if (indicator) {
+    indicator.style.backgroundColor = currentFontColor;
+  }
+  updateBadgePreview();
+}
+
+/**
+ * Cập nhật vị trí và kiểu hiển thị của badge xem trước trên thẻ file PDF
  */
 function updateBadgePreview() {
   let badge = document.getElementById('pageNumberPreviewBadge');
@@ -183,7 +250,6 @@ function updateBadgePreview() {
   if (!badge && preview) {
     badge = document.createElement('div');
     badge.id = 'pageNumberPreviewBadge';
-    badge.style.cssText = 'position:absolute; background:#1e5b9c; color:#fff; font-size:0.75rem; font-weight:700; padding:2px 8px; border-radius:3px; box-shadow:0 1px 4px rgba(0,0,0,0.3); pointer-events:none; transition:all 0.25s ease; z-index:10;';
     preview.appendChild(badge);
   }
 
@@ -193,10 +259,12 @@ function updateBadgePreview() {
   const startNum = startInput ? parseInt(startInput.value, 10) || 1 : 1;
   const total = currentTotalPages || 10;
 
-  // Tính chuỗi mẫu
-  let sampleText = `${startNum} / ${total}`;
+  // Tính toán văn bản mẫu
+  let sampleText = `${startNum}`;
   if (currentFormatType === 'page_only') {
     sampleText = `${startNum}`;
+  } else if (currentFormatType === 'page_total') {
+    sampleText = `${startNum} / ${total}`;
   } else if (currentFormatType === 'text_page_total') {
     sampleText = `Trang ${startNum} / ${total}`;
   } else if (currentFormatType === 'text_page_only') {
@@ -205,36 +273,64 @@ function updateBadgePreview() {
 
   badge.textContent = sampleText;
 
-  const summaryFmt = document.getElementById('summaryFormatPreview');
-  if (summaryFmt) summaryFmt.textContent = sampleText;
+  // Typography styling
+  badge.style.fontFamily = currentFontFamily;
+  badge.style.fontSize = `${Math.max(10, currentFontSize)}px`;
+  badge.style.fontWeight = currentIsBold ? '700' : '500';
+  badge.style.fontStyle = currentIsItalic ? 'italic' : 'normal';
+  badge.style.textDecoration = currentIsUnderline ? 'underline' : 'none';
+  badge.style.color = currentFontColor;
+  badge.style.background = 'rgba(255, 255, 255, 0.9)';
+  badge.style.padding = '2px 6px';
+  badge.style.borderRadius = '3px';
+  badge.style.boxShadow = '0 1px 3px rgba(0,0,0,0.2)';
+  badge.style.border = '1px solid rgba(0,0,0,0.1)';
 
-  // Đặt lại tọa độ CSS của badge theo vị trí được chọn
+  // Khoảng cách lề trên khung xem trước
+  let offset = 12; // Khuyến nghị / mặc định
+  if (currentMargin === 'small') offset = 6;
+  if (currentMargin === 'large') offset = 20;
+
+  // Reset các thuộc tính tọa độ
   badge.style.top = '';
   badge.style.bottom = '';
   badge.style.left = '';
   badge.style.right = '';
   badge.style.transform = '';
 
-  if (currentPosition === 'bottom-center') {
-    badge.style.bottom = '10px';
+  const pos = currentPosition;
+  if (pos === 'top-left') {
+    badge.style.top = `${offset}px`;
+    badge.style.left = `${offset}px`;
+  } else if (pos === 'top-center') {
+    badge.style.top = `${offset}px`;
     badge.style.left = '50%';
     badge.style.transform = 'translateX(-50%)';
-  } else if (currentPosition === 'bottom-right') {
-    badge.style.bottom = '10px';
-    badge.style.right = '12px';
-  } else if (currentPosition === 'bottom-left') {
-    badge.style.bottom = '10px';
-    badge.style.left = '12px';
-  } else if (currentPosition === 'top-center') {
-    badge.style.top = '10px';
+  } else if (pos === 'top-right') {
+    badge.style.top = `${offset}px`;
+    badge.style.right = `${offset}px`;
+  } else if (pos === 'middle-left') {
+    badge.style.top = '50%';
+    badge.style.left = `${offset}px`;
+    badge.style.transform = 'translateY(-50%)';
+  } else if (pos === 'middle-center') {
+    badge.style.top = '50%';
+    badge.style.left = '50%';
+    badge.style.transform = 'translate(-50%, -50%)';
+  } else if (pos === 'middle-right') {
+    badge.style.top = '50%';
+    badge.style.right = `${offset}px`;
+    badge.style.transform = 'translateY(-50%)';
+  } else if (pos === 'bottom-left') {
+    badge.style.bottom = `${offset}px`;
+    badge.style.left = `${offset}px`;
+  } else if (pos === 'bottom-right') {
+    badge.style.bottom = `${offset}px`;
+    badge.style.right = `${offset}px`;
+  } else { // bottom-center
+    badge.style.bottom = `${offset}px`;
     badge.style.left = '50%';
     badge.style.transform = 'translateX(-50%)';
-  } else if (currentPosition === 'top-right') {
-    badge.style.top = '10px';
-    badge.style.right = '12px';
-  } else if (currentPosition === 'top-left') {
-    badge.style.top = '10px';
-    badge.style.left = '12px';
   }
 }
 
@@ -262,9 +358,16 @@ function executeToolAction() {
   const formData = new FormData();
   formData.append('file', currentSelectedFile);
   formData.append('position', currentPosition);
+  formData.append('margin_level', currentMargin);
   formData.append('format_type', currentFormatType);
   formData.append('from_page', fromPage);
   formData.append('start_number', startNumber);
+  formData.append('font_family', currentFontFamily);
+  formData.append('font_size', currentFontSize);
+  formData.append('is_bold', currentIsBold ? 'true' : 'false');
+  formData.append('is_italic', currentIsItalic ? 'true' : 'false');
+  formData.append('is_underline', currentIsUnderline ? 'true' : 'false');
+  formData.append('font_color', currentFontColor);
 
   fetch('/pdf/api/them-so-trang-pdf', {
     method: 'POST',
@@ -283,7 +386,7 @@ function executeToolAction() {
 
       const metaEl = document.getElementById('downloadMeta');
       if (metaEl) {
-        metaEl.innerHTML = `Đã hoàn tất đánh số cho <strong>${data.data.total_pages} trang</strong>. Dung lượng hoàn tất: <strong>${data.data.result_size_formatted}</strong>.`;
+        metaEl.innerHTML = `Đã hoàn tất đánh số cho <strong>${data.data.total_pages} trang</strong>. Dung lượng: <strong>${data.data.result_size_formatted}</strong>.`;
       }
 
       const saveNotice = document.getElementById('saveAccountNotice');
@@ -346,9 +449,6 @@ function resetFileSelection() {
 
   const fileInput = document.getElementById('fileInput');
   if (fileInput) fileInput.value = '';
-
-  const totalEl = document.getElementById('totalPagesOrig');
-  if (totalEl) totalEl.textContent = '0 trang';
 
   const badge = document.getElementById('pageNumberPreviewBadge');
   if (badge) badge.remove();

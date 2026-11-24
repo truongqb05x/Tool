@@ -4,6 +4,7 @@
    ========================================================= */
 
 let currentSelectedFile = null;
+let currentConversionMode = 'page_to_jpg';
 let currentFormat = 'jpg';
 let currentDpi = '150';
 let convertedDownloadUrl = null;
@@ -78,6 +79,43 @@ function handleFileSelected(file) {
   if (toolWorkspace) {
     toolWorkspace.classList.add('active');
     toolWorkspace.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // Hiển thị thumbnail trang đầu tiên của file PDF bằng PDF.js
+  if (typeof renderPdfFirstPageThumbnail === 'function') {
+    renderPdfFirstPageThumbnail(file, 'filePreview');
+  }
+
+  // Đọc tổng số trang PDF để cập nhật mô tả số tệp JPG sẽ tạo ra
+  if (typeof pdfjsLib !== 'undefined') {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      pdfjsLib.getDocument({ data: new Uint8Array(e.target.result) }).promise.then(function(pdf) {
+        const total = pdf.numPages || 1;
+        const descEl = document.getElementById('pagesToJpgDesc');
+        if (descEl) {
+          descEl.innerHTML = `Mỗi trang của tệp PDF này sẽ được chuyển đổi thành một tệp JPG. Sẽ tạo ra <strong>${total} tệp JPG</strong>.`;
+        }
+      }).catch(function() {});
+    };
+    reader.readAsArrayBuffer(file);
+  }
+}
+
+function handleModeChange(mode) {
+  currentConversionMode = mode;
+  const optPages = document.getElementById('optModePagesLabel');
+  const optExtract = document.getElementById('optModeExtractLabel');
+  const dpiSection = document.getElementById('dpiSection');
+
+  if (mode === 'page_to_jpg') {
+    if (optPages) optPages.classList.add('selected');
+    if (optExtract) optExtract.classList.remove('selected');
+    if (dpiSection) dpiSection.style.display = 'block';
+  } else {
+    if (optExtract) optExtract.classList.add('selected');
+    if (optPages) optPages.classList.remove('selected');
+    if (dpiSection) dpiSection.style.display = 'none';
   }
 }
 
@@ -155,11 +193,9 @@ async function executeToolAction() {
   try {
     const formData = new FormData();
     formData.append('file', currentSelectedFile);
-    formData.append('format', currentFormat);
+    formData.append('mode', currentConversionMode);
+    formData.append('format', 'jpg');
     formData.append('dpi', currentDpi);
-    if (pageRange) {
-      formData.append('page_range', pageRange);
-    }
 
     const response = await fetch('/pdf/api/pdf-sang-anh', {
       method: 'POST',
@@ -195,7 +231,11 @@ async function executeToolAction() {
     const downloadMeta = document.getElementById('downloadMeta');
 
     if (downloadSuccessTitle) {
-      downloadSuccessTitle.textContent = `Đã xuất ${result.exported_images || ''} trang thành ảnh ${result.format || ''} thành công!`;
+      if (currentConversionMode === 'extract_images') {
+        downloadSuccessTitle.textContent = `Đã trích xuất ${result.exported_images || ''} hình ảnh từ PDF thành công!`;
+      } else {
+        downloadSuccessTitle.textContent = `Đã xuất ${result.exported_images || ''} trang thành ảnh JPG thành công!`;
+      }
     }
     if (downloadMeta) {
       downloadMeta.textContent = `Tệp ZIP (${result.result_size_formatted || ''}) chứa trọn bộ ảnh đã sẵn sàng lưu về thiết bị của bạn.`;
@@ -257,11 +297,32 @@ function resetFileSelection() {
   const toolHero = document.getElementById('toolHero');
   const toolContainer = document.getElementById('toolContainer');
 
+  currentConversionMode = 'page_to_jpg';
+  const optPages = document.getElementById('optModePagesLabel');
+  const optExtract = document.getElementById('optModeExtractLabel');
+  const dpiSection = document.getElementById('dpiSection');
+  if (optPages) {
+    optPages.classList.add('selected');
+    const radio = optPages.querySelector('input[type="radio"]');
+    if (radio) radio.checked = true;
+  }
+  if (optExtract) optExtract.classList.remove('selected');
+  if (dpiSection) dpiSection.style.display = 'block';
+
+  const descEl = document.getElementById('pagesToJpgDesc');
+  if (descEl) {
+    descEl.innerHTML = 'Mỗi trang của tệp PDF này sẽ được chuyển đổi thành một tệp JPG. Sẽ tạo ra 1 tệp JPG.';
+  }
+
   if (toolHero) toolHero.classList.remove('sr-only');
   if (toolContainer) toolContainer.classList.remove('aligned-left');
   if (downloadCard) downloadCard.classList.remove('show');
   if (toolWorkspace) toolWorkspace.classList.remove('active');
   if (uploadPanel) uploadPanel.style.display = 'block';
+
+  if (typeof restoreDefaultMockup === 'function') {
+    restoreDefaultMockup('filePreview');
+  }
 }
 
 function toggleFaqItem(element) {

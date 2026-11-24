@@ -13,6 +13,361 @@
   <link rel="stylesheet" href="../../static/css/layout/modal.css">
   <link rel="stylesheet" href="../../static/css/tools/tool-page.css">
   <link rel="icon" type="image/png" href="../../static/img/logo.png">
+
+  <style>
+    /* Tabs chuyển đổi Chèn văn bản / Chèn hình ảnh */
+    .wm-tabs-nav {
+      display: flex;
+      border-bottom: 2px solid #e2e8f0;
+      margin-bottom: 14px;
+      gap: 4px;
+    }
+    .wm-tab-btn {
+      flex: 1;
+      padding: 10px 8px;
+      border: none;
+      background: transparent;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #64748b;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.2s ease;
+    }
+    .wm-tab-btn:hover {
+      color: #1e5b9c;
+    }
+    .wm-tab-btn.active {
+      color: #1e5b9c;
+      border-bottom-color: #1e5b9c;
+      font-weight: 700;
+    }
+    .wm-tab-icon {
+      font-size: 1.15rem;
+    }
+
+    .num-section-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    /* Input text watermark */
+    .wm-text-input {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 0.92rem;
+      color: #0f172a;
+      outline: none;
+      background: #ffffff;
+      transition: border-color 0.15s ease;
+    }
+    .wm-text-input:focus {
+      border-color: #1e5b9c;
+      box-shadow: 0 0 0 2px rgba(30,91,156,0.15);
+    }
+
+    /* Toolbar định dạng văn bản */
+    .typography-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 8px;
+      flex-wrap: wrap;
+    }
+    .tb-select {
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      background: #ffffff;
+      font-size: 0.82rem;
+      padding: 4px 6px;
+      color: #1e293b;
+      outline: none;
+      cursor: pointer;
+    }
+    .tb-select.tb-size {
+      min-width: 58px;
+    }
+    .tb-divider {
+      width: 1px;
+      height: 18px;
+      background: #cbd5e1;
+      margin: 0 2px;
+    }
+    .tb-btn {
+      border: none;
+      background: transparent;
+      border-radius: 4px;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #334155;
+      font-size: 0.9rem;
+      font-family: inherit;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+    .tb-btn:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .tb-btn.active {
+      background: #e0e7ff;
+      color: #1e5b9c;
+      font-weight: 700;
+    }
+    .tb-btn-color {
+      width: auto;
+      padding: 0 6px;
+      flex-direction: row;
+      gap: 4px;
+    }
+    .color-letter-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+    }
+    .color-letter {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1;
+    }
+    .color-underline-bar {
+      width: 14px;
+      height: 3px;
+      background: #888888;
+      border-radius: 1px;
+      margin-top: 2px;
+    }
+
+    /* Lưới 3x3 chọn vị trí */
+    .grid-pos-3x3 {
+      display: grid;
+      grid-template-columns: repeat(3, 24px);
+      grid-template-rows: repeat(3, 24px);
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      background: #ffffff;
+      overflow: hidden;
+      width: 74px;
+      height: 74px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+      flex-shrink: 0;
+    }
+    .grid-pos-cell {
+      border: none;
+      background: transparent;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      outline: none;
+      transition: background 0.15s ease;
+    }
+    .grid-pos-cell:not(:nth-child(3n)) {
+      border-right: 1px dashed #cbd5e1;
+    }
+    .grid-pos-cell:nth-child(-n+6) {
+      border-bottom: 1px dashed #cbd5e1;
+    }
+    .grid-pos-cell:hover {
+      background: #f8fafc;
+    }
+    .grid-pos-cell.active {
+      background-color: #fee2e2;
+    }
+    .grid-pos-cell .pos-dot {
+      display: none;
+      width: 10px;
+      height: 10px;
+      background-color: #ef4444;
+      border-radius: 50%;
+    }
+    .grid-pos-cell.active .pos-dot {
+      display: block;
+    }
+
+    /* Checkbox Mosaic */
+    .mosaic-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .mosaic-wrap input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #1e5b9c;
+      cursor: pointer;
+    }
+    .mosaic-wrap span {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #334155;
+    }
+
+    /* Nút Add Image */
+    .btn-add-image-trigger {
+      display: flex;
+      align-items: center;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 8px;
+      overflow: hidden;
+      width: 100%;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-add-image-trigger:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+    .add-image-badge {
+      background: #e74c3c;
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+    .add-image-text {
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #334155;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Dropdown thanh tú */
+    .num-select-box {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      color: #1e293b;
+      background: #ffffff;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .num-select-box:focus {
+      border-color: #1e5b9c;
+      box-shadow: 0 0 0 2px rgba(30,91,156,0.15);
+    }
+
+    /* Nhóm input Trang (from page - to) */
+    .num-input-group {
+      display: flex;
+      align-items: stretch;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #ffffff;
+      transition: border-color 0.15s ease;
+    }
+    .num-input-group:focus-within {
+      border-color: #1e5b9c;
+      box-shadow: 0 0 0 2px rgba(30,91,156,0.15);
+    }
+    .num-input-group .input-group-label {
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      background: #f8fafc;
+      border-right: 1px solid #cbd5e1;
+      color: #334155;
+      font-size: 0.85rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .num-input-group .input-group-control {
+      flex: 1;
+      border: none;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      color: #0f172a;
+      outline: none;
+      background: transparent;
+      width: 100%;
+    }
+
+    /* Thẻ chọn Layer (Trên / Dưới nội dung PDF) */
+    .layer-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .layer-card-btn {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 12px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+    .layer-card-btn:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+    .layer-card-btn.active {
+      border-color: #1e5b9c;
+      background: #eff6ff;
+      box-shadow: 0 0 0 1px #1e5b9c;
+    }
+    .layer-card-btn .layer-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #334155;
+      line-height: 1.25;
+    }
+    .layer-card-btn.active .layer-title {
+      color: #1e5b9c;
+      font-weight: 700;
+    }
+
+    /* Preview Watermark Overlay */
+    #watermarkPreviewContainer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 10;
+    }
+  </style>
 </head>
 <body>
 
@@ -291,9 +646,11 @@
                 <div class="line short"></div>
               </div>
 
-              <!-- Lớp phủ chữ Watermark thời gian thực -->
-              <div id="watermarkPreviewOverlay" style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%) rotate(-45deg); font-size:1.5rem; font-weight:800; color:#888888; opacity:0.25; white-space:nowrap; pointer-events:none; text-transform:uppercase; z-index:10; transition:all 0.2s ease;">
-                BẢN QUYỀN - TOOLHUB
+              <!-- Lớp phủ Watermark thời gian thực (Hỗ trợ Text & Image, 9 vị trí & Mosaic) -->
+              <div id="watermarkPreviewContainer">
+                <div id="watermarkPreviewOverlay" style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%) rotate(-45deg); font-size:1.5rem; font-weight:700; color:#888888; opacity:0.25; white-space:nowrap; pointer-events:none; z-index:10; transition:all 0.2s ease;">
+                  ToolHub
+                </div>
               </div>
             </div>
 
@@ -307,84 +664,212 @@
     <!-- Cột phải: Bảng tùy chọn thiết lập Watermark sát lề bên phải màn hình -->
     <aside class="options-area">
       <div class="options-header">
-        <i class="fas fa-stamp" style="margin-right:6px;"></i> Thiết lập dấu bản quyền (Watermark)
+        <i class="fas fa-stamp" style="margin-right:6px;"></i> Thiết lập dấu bản quyền
       </div>
 
       <div class="options-body">
-        <!-- Nhập nội dung chữ Watermark -->
-        <div class="form-group" style="margin-bottom:12px;">
-          <label class="form-label" for="inputWatermarkText">Nội dung chữ Watermark</label>
-          <input type="text" id="inputWatermarkText" class="ws-text-input" value="BẢN QUYỀN - TOOLHUB" placeholder="Ví dụ: BẢN QUYỀN, CONFIDENTIAL..." oninput="updateWatermarkPreview()">
-          
-          <!-- Các nút gợi ý nhanh -->
-          <div class="ws-quick-tags" style="margin-top:6px;">
-            <button type="button" class="ws-tag-btn" onclick="applyWatermarkTag('BẢN QUYỀN')">BẢN QUYỀN</button>
-            <button type="button" class="ws-tag-btn" onclick="applyWatermarkTag('CONFIDENTIAL')">CONFIDENTIAL</button>
-            <button type="button" class="ws-tag-btn" onclick="applyWatermarkTag('BẢN NHÁP')">BẢN NHÁP</button>
-            <button type="button" class="ws-tag-btn" onclick="applyWatermarkTag('KHÔNG SAO CHÉP')">KHÔNG SAO CHÉP</button>
-          </div>
+        <!-- TABS CHUYỂN ĐỔI CHÈN VĂN BẢN / HÌNH ẢNH -->
+        <div class="wm-tabs-nav">
+          <button type="button" class="wm-tab-btn active" id="tabBtnText" onclick="switchWatermarkTab('text')">
+            <span class="wm-tab-icon" style="border-bottom: 2px solid currentColor; font-weight:800; font-family:sans-serif; line-height:1; padding-bottom:1px;">A</span>
+            <span>Chèn văn bản</span>
+          </button>
+          <button type="button" class="wm-tab-btn" id="tabBtnImage" onclick="switchWatermarkTab('image')">
+            <i class="fas fa-image wm-tab-icon"></i>
+            <span>Chèn hình ảnh</span>
+          </button>
         </div>
 
-        <!-- Hướng xoay chữ -->
-        <div class="form-group" style="margin-bottom:12px;">
-          <label class="form-label">Góc xoay chữ</label>
-          <div class="ws-option-group">
-            <label class="ws-radio-box selected">
-              <input type="radio" name="watermarkRotate" value="45" checked onchange="onWatermarkRotateChange(this)">
-              <div class="ws-radio-text">
-                <strong>Chéo 45 độ (Khuyến nghị)</strong>
-                <span>Chạy dọc góc chéo trang, chống sao chép tối ưu.</span>
+        <!-- PHẦN 1: TAB CHÈN VĂN BẢN -->
+        <div id="panelTextWatermark">
+          <!-- Nhập nội dung văn bản -->
+          <div style="margin-bottom:14px;">
+            <label class="num-section-label" for="inputWatermarkText">Văn bản:</label>
+            <input type="text" id="inputWatermarkText" class="wm-text-input" value="ToolHub" placeholder="Nhập chữ bản quyền..." oninput="updateWatermarkPreview()">
+          </div>
+
+          <!-- Thanh định dạng văn bản (Typography Toolbar) -->
+          <div style="margin-bottom:14px;">
+            <label class="num-section-label">Định dạng văn bản:</label>
+            <div class="typography-toolbar">
+              <!-- Chọn Font -->
+              <select id="selectFontFamily" class="tb-select" onchange="onTypographyChange()" title="Kiểu font chữ">
+                <option value="Arial" selected>Arial</option>
+                <option value="Times New Roman">Times New Roman</option>
+                <option value="Courier">Courier</option>
+              </select>
+
+              <!-- Chọn Cỡ chữ -->
+              <select id="selectFontSize" class="tb-select tb-size" onchange="onTypographyChange()" title="Kích cỡ chữ (pt)">
+                <option value="18">18 pt</option>
+                <option value="24">24 pt</option>
+                <option value="32">32 pt</option>
+                <option value="36" selected>36 pt</option>
+                <option value="42">42 pt</option>
+                <option value="54">54 pt</option>
+                <option value="72">72 pt</option>
+              </select>
+
+              <div class="tb-divider"></div>
+
+              <!-- Nút In đậm -->
+              <button type="button" class="tb-btn" id="btnBold" onclick="toggleBold()" title="In đậm (Bold)">
+                <strong>B</strong>
+              </button>
+
+              <!-- Nút In nghiêng -->
+              <button type="button" class="tb-btn" id="btnItalic" onclick="toggleItalic()" title="In nghiêng (Italic)">
+                <em>I</em>
+              </button>
+
+              <!-- Nút Gạch chân -->
+              <button type="button" class="tb-btn" id="btnUnderline" onclick="toggleUnderline()" title="Gạch chân (Underline)">
+                <u>U</u>
+              </button>
+
+              <!-- Nút Chọn màu chữ -->
+              <button type="button" class="tb-btn tb-btn-color" id="btnColorTrigger" onclick="openColorPicker()" title="Chọn màu chữ">
+                <div class="color-letter-wrap">
+                  <span class="color-letter">A</span>
+                  <span class="color-underline-bar" id="colorIndicator" style="background:#888888;"></span>
+                </div>
+                <i class="fas fa-caret-down" style="font-size:0.65rem; color:#64748b;"></i>
+              </button>
+              <input type="color" id="inputFontColor" value="#888888" style="position:absolute; opacity:0; width:0; height:0; pointer-events:none;" onchange="onColorPicked(this.value)">
+            </div>
+          </div>
+
+          <!-- Vị trí & Mosaic cho Văn bản -->
+          <div style="margin-bottom:14px;">
+            <label class="num-section-label">Vị trí:</label>
+            <div style="display:flex; align-items:center; gap:16px;">
+              <div class="grid-pos-3x3" id="textPositionGrid">
+                <button type="button" class="grid-pos-cell" data-pos="top-left" onclick="selectGridPosition('top-left')" title="Góc trên bên trái"><span class="pos-dot"></span></button>
+                <button type="button" class="grid-pos-cell" data-pos="top-center" onclick="selectGridPosition('top-center')" title="Góc trên chính giữa"><span class="pos-dot"></span></button>
+                <button type="button" class="grid-pos-cell" data-pos="top-right" onclick="selectGridPosition('top-right')" title="Góc trên bên phải"><span class="pos-dot"></span></button>
+                <button type="button" class="grid-pos-cell" data-pos="middle-left" onclick="selectGridPosition('middle-left')" title="Chính giữa bên trái"><span class="pos-dot"></span></button>
+                <button type="button" class="grid-pos-cell active" data-pos="middle-center" onclick="selectGridPosition('middle-center')" title="Chính giữa trung tâm"><span class="pos-dot"></span></button>
+                <button type="button" class="grid-pos-cell" data-pos="middle-right" onclick="selectGridPosition('middle-right')" title="Chính giữa bên phải"><span class="pos-dot"></span></button>
+                <button type="button" class="grid-pos-cell" data-pos="bottom-left" onclick="selectGridPosition('bottom-left')" title="Góc dưới bên trái"><span class="pos-dot"></span></button>
+                <button type="button" class="grid-pos-cell" data-pos="bottom-center" onclick="selectGridPosition('bottom-center')" title="Góc dưới chính giữa"><span class="pos-dot"></span></button>
+                <button type="button" class="grid-pos-cell" data-pos="bottom-right" onclick="selectGridPosition('bottom-right')" title="Góc dưới bên phải"><span class="pos-dot"></span></button>
               </div>
-            </label>
-            <label class="ws-radio-box">
-              <input type="radio" name="watermarkRotate" value="0" onchange="onWatermarkRotateChange(this)">
-              <div class="ws-radio-text">
-                <strong>Nằm ngang 0 độ</strong>
-                <span>Nằm ngang chính giữa trang giấy.</span>
+              <label class="mosaic-wrap">
+                <input type="checkbox" id="checkTextMosaic" onchange="onMosaicChange(this.checked)">
+                <span>Mosaic</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- PHẦN 2: TAB CHÈN HÌNH ẢNH -->
+        <div id="panelImageWatermark" style="display:none;">
+          <!-- Nút chọn hình ảnh -->
+          <div style="margin-bottom:14px;">
+            <input type="file" id="inputWatermarkImage" accept="image/*" style="display:none;" onchange="onWatermarkImageSelected(this)">
+            <button type="button" class="btn-add-image-trigger" onclick="document.getElementById('inputWatermarkImage').click()">
+              <div class="add-image-badge"><i class="fas fa-image"></i></div>
+              <div class="add-image-text">CHỌN HÌNH ẢNH</div>
+            </button>
+
+            <!-- Card hiển thị hình ảnh đã chọn -->
+            <div id="selectedImageCard" style="display:none; align-items:center; justify-content:space-between; margin-top:8px; padding:6px 10px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px;">
+              <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                <img id="selectedImageThumb" src="" alt="Thumbnail" style="width:32px; height:32px; object-fit:contain; border-radius:4px; background:#fff; border:1px solid #e2e8f0;">
+                <span id="selectedImageName" style="font-size:0.8rem; font-weight:600; color:#334155; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:140px;">hinh-anh.png</span>
               </div>
-            </label>
+              <button type="button" onclick="removeSelectedWatermarkImage()" style="border:none; background:transparent; color:#ef4444; cursor:pointer; font-size:0.9rem;" title="Xóa ảnh"><i class="fas fa-times-circle"></i></button>
+            </div>
+          </div>
+
+          <!-- Vị trí & Mosaic cho Hình ảnh -->
+          <div style="margin-bottom:14px;">
+            <label class="num-section-label">Vị trí:</label>
+            <div style="display:flex; align-items:center; gap:16px;">
+              <div class="grid-pos-3x3" id="imagePositionGrid">
+                <button type="button" class="grid-pos-cell" data-pos="top-left" onclick="selectGridPosition('top-left')" title="Góc trên bên trái"><span class="pos-dot"></span></button>
+                <button type="button" class="grid-pos-cell" data-pos="top-center" onclick="selectGridPosition('top-center')" title="Góc trên chính giữa"><span class="pos-dot"></span></button>
+                <button type="button" class="grid-pos-cell" data-pos="top-right" onclick="selectGridPosition('top-right')" title="Góc trên bên phải"><span class="pos-dot"></span></button>
+                <button type="button" class="grid-pos-cell" data-pos="middle-left" onclick="selectGridPosition('middle-left')" title="Chính giữa bên trái"><span class="pos-dot"></span></button>
+                <button type="button" class="grid-pos-cell active" data-pos="middle-center" onclick="selectGridPosition('middle-center')" title="Chính giữa trung tâm"><span class="pos-dot"></span></button>
+                <button type="button" class="grid-pos-cell" data-pos="middle-right" onclick="selectGridPosition('middle-right')" title="Chính giữa bên phải"><span class="pos-dot"></span></button>
+                <button type="button" class="grid-pos-cell" data-pos="bottom-left" onclick="selectGridPosition('bottom-left')" title="Góc dưới bên trái"><span class="pos-dot"></span></button>
+                <button type="button" class="grid-pos-cell" data-pos="bottom-center" onclick="selectGridPosition('bottom-center')" title="Góc dưới chính giữa"><span class="pos-dot"></span></button>
+                <button type="button" class="grid-pos-cell" data-pos="bottom-right" onclick="selectGridPosition('bottom-right')" title="Góc dưới bên phải"><span class="pos-dot"></span></button>
+              </div>
+              <label class="mosaic-wrap">
+                <input type="checkbox" id="checkImageMosaic" onchange="onMosaicChange(this.checked)">
+                <span>Mosaic</span>
+              </label>
+            </div>
           </div>
         </div>
 
-        <!-- Độ mờ trong suốt (Opacity) -->
-        <div class="form-group" style="margin-bottom:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <label class="form-label" for="sliderOpacity" style="margin-bottom:0;">Độ trong suốt (Mờ)</label>
-            <span id="opacityDisplayVal" style="font-size:0.8rem; font-weight:700; color:#1e5b9c;">25%</span>
+        <!-- PHẦN 3: CÁC THIẾT LẬP CHUNG -->
+        <!-- Độ trong suốt & Góc xoay -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px;">
+          <div>
+            <label class="num-section-label" for="selectTransparency">Độ trong suốt:</label>
+            <select id="selectTransparency" class="num-select-box" onchange="onTransparencyChange()">
+              <option value="1.0">Không trong suốt (100%)</option>
+              <option value="0.75">Nhẹ (75%)</option>
+              <option value="0.5">Vừa phải (50%)</option>
+              <option value="0.25" selected>Mờ nhạt (25%)</option>
+              <option value="0.1">Rất mờ (10%)</option>
+            </select>
           </div>
-          <input type="range" id="sliderOpacity" min="10" max="80" value="25" step="5" style="width:100%; margin-top:6px; accent-color:#1e5b9c;" oninput="onOpacityChange(this.value)">
-          <small class="ws-input-hint">Kéo sang trái để mờ hơn, kéo sang phải để đậm hơn.</small>
+          <div>
+            <label class="num-section-label" for="selectRotation">Góc xoay:</label>
+            <select id="selectRotation" class="num-select-box" onchange="onRotationChange()">
+              <option value="0">Không xoay (0°)</option>
+              <option value="45" selected>Nghiêng 45°</option>
+              <option value="90">Nghiêng 90°</option>
+              <option value="180">Nghiêng 180°</option>
+              <option value="270">Nghiêng 270°</option>
+            </select>
+          </div>
         </div>
 
-        <!-- Màu sắc chữ -->
-        <div class="form-group" style="margin-bottom:12px;">
-          <label class="form-label">Màu sắc Watermark</label>
-          <div style="display:flex; gap:10px; margin-top:6px;">
-            <button type="button" class="color-pick-btn active" data-color="#888888" onclick="selectColor('#888888', this)" style="flex:1; padding:6px; border:2px solid #1e5b9c; border-radius:4px; background:#f1f5f9; font-size:0.8rem; font-weight:600; color:#475569; display:flex; align-items:center; justify-content:center; gap:6px;">
-              <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#888888;"></span> Xám nhạt
-            </button>
-            <button type="button" class="color-pick-btn" data-color="#e74c3c" onclick="selectColor('#e74c3c', this)" style="flex:1; padding:6px; border:1px solid #cbd5e1; border-radius:4px; background:#fff; font-size:0.8rem; font-weight:600; color:#475569; display:flex; align-items:center; justify-content:center; gap:6px;">
-              <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#e74c3c;"></span> Đỏ nhạt
-            </button>
-            <button type="button" class="color-pick-btn" data-color="#1e5b9c" onclick="selectColor('#1e5b9c', this)" style="flex:1; padding:6px; border:1px solid #cbd5e1; border-radius:4px; background:#fff; font-size:0.8rem; font-weight:600; color:#475569; display:flex; align-items:center; justify-content:center; gap:6px;">
-              <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#1e5b9c;"></span> Xanh dương
-            </button>
+        <!-- Phạm vi trang (Pages: from page - to) -->
+        <div style="margin-bottom:14px;">
+          <label class="num-section-label">Trang:</label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="num-input-group">
+              <span class="input-group-label">từ trang</span>
+              <input type="number" id="inputFromPage" class="input-group-control" value="1" min="1" oninput="onPagesChange()">
+            </div>
+            <div class="num-input-group">
+              <span class="input-group-label">đến</span>
+              <input type="number" id="inputToPage" class="input-group-control" value="2" min="1" oninput="onPagesChange()">
+            </div>
           </div>
         </div>
 
-        <!-- Tóm tắt thông tin tài liệu -->
-        <div class="ws-file-summary" style="margin-bottom:12px;">
-          <div class="ws-summary-row">
-            <span><i class="fas fa-file-pdf"></i> Tệp gốc:</span>
-            <strong id="summaryFileName" style="max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">tai_lieu.pdf</strong>
-          </div>
-          <div class="ws-summary-row">
-            <span><i class="fas fa-layer-group"></i> Tổng số trang:</span>
-            <strong id="totalPagesOrig">0 trang</strong>
-          </div>
-          <div class="ws-summary-row">
-            <span><i class="fas fa-eye"></i> Dấu hiển thị:</span>
-            <strong id="summaryWatermarkPreview" style="color:#1e5b9c; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">BẢN QUYỀN - TOOLHUB</strong>
+        <!-- Lớp hiển thị (Layer: Over / Below) -->
+        <div style="margin-bottom:16px;">
+          <label class="num-section-label">Lớp hiển thị:</label>
+          <div class="layer-cards-grid">
+            <!-- Thẻ 1: Trên nội dung PDF -->
+            <button type="button" class="layer-card-btn active" id="layerBtnOver" onclick="selectLayer('over')">
+              <svg width="36" height="30" viewBox="0 0 36 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Lớp dưới viền mờ -->
+                <path d="M18 18L30 11L18 4L6 11L18 18Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+                <!-- Lớp trên đậm nổi bật -->
+                <path d="M18 14L30 7L18 0L6 7L18 14Z" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+              </svg>
+              <div class="layer-title">Trên nội dung PDF</div>
+            </button>
+
+            <!-- Thẻ 2: Dưới nội dung PDF -->
+            <button type="button" class="layer-card-btn" id="layerBtnBelow" onclick="selectLayer('below')">
+              <svg width="36" height="30" viewBox="0 0 36 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Lớp dưới đậm -->
+                <path d="M18 20L30 13L18 6L6 13L18 20Z" fill="#64748b" stroke="#475569" stroke-width="1.5"/>
+                <!-- Lớp trên mờ trong suốt -->
+                <path d="M18 14L30 7L18 0L6 7L18 14Z" fill="rgba(255,255,255,0.7)" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="2 2"/>
+              </svg>
+              <div class="layer-title">Dưới nội dung PDF</div>
+            </button>
           </div>
         </div>
       </div>

@@ -425,22 +425,32 @@ def add_page_numbers(
     input_path: str,
     output_path: str,
     position: str = 'bottom-center',
-    format_type: str = 'page_total',
+    format_type: str = 'page_only',
     from_page: int = 1,
     start_number: int = 1,
-    font_size: float = 10,
-    margin: float = 36
+    font_size: float = 11,
+    margin: float = 36,
+    font_family: str = 'Arial',
+    is_bold: bool = False,
+    is_italic: bool = False,
+    is_underline: bool = False,
+    color_hex: str = '#000000'
 ) -> dict:
     """
-    Đánh số thứ tự các trang trong tài liệu PDF bằng PyMuPDF.
+    Đánh số thứ tự các trang trong tài liệu PDF bằng PyMuPDF với đầy đủ tùy chọn định dạng văn bản.
     :param input_path: Đường dẫn file PDF nguồn
     :param output_path: Đường dẫn lưu file kết quả
-    :param position: Vị trí chèn ('bottom-center', 'bottom-right', 'bottom-left', 'top-center', 'top-right', 'top-left')
-    :param format_type: Kiểu định dạng ('page_only': 1, 'page_total': 1/10, 'text_page_total': Trang 1/10)
+    :param position: Vị trí chèn (top-left, top-center, top-right, middle-left, middle-center, middle-right, bottom-left, bottom-center, bottom-right)
+    :param format_type: Kiểu định dạng ('page_only': 1, 'page_total': 1/10, 'text_page_total': Trang 1/10, 'text_page_only': Trang 1)
     :param from_page: Đánh số từ trang nào (1-based index, mặc định 1)
     :param start_number: Bắt đầu đếm từ số mấy (mặc định 1)
     :param font_size: Kích thước font chữ (pt)
     :param margin: Khoảng cách từ lề giấy (pt)
+    :param font_family: Font chữ ('Arial' / 'Times New Roman' / 'Courier')
+    :param is_bold: In đậm
+    :param is_italic: In nghiêng
+    :param is_underline: Gạch chân
+    :param color_hex: Mã màu HEX (mặc định #000000)
     """
     if not os.path.exists(input_path):
         raise FileNotFoundError(f"Không tìm thấy file nguồn: {input_path}")
@@ -465,8 +475,51 @@ def add_page_numbers(
 
     from_page = max(1, min(int(from_page), total_pages))
     start_number = int(start_number)
-    font_size = float(font_size)
-    margin = float(margin)
+    font_size = float(font_size) if font_size else 11.0
+    margin = float(margin) if margin else 36.0
+
+    # Parse color tuple
+    c_hex = str(color_hex).lstrip('#')
+    if len(c_hex) == 6:
+        try:
+            r = int(c_hex[0:2], 16) / 255.0
+            g = int(c_hex[2:4], 16) / 255.0
+            b = int(c_hex[4:6], 16) / 255.0
+            color_tuple = (r, g, b)
+        except ValueError:
+            color_tuple = (0.0, 0.0, 0.0)
+    else:
+        color_tuple = (0.0, 0.0, 0.0)
+
+    # Xác định fontname PyMuPDF chuẩn
+    font_family_clean = str(font_family).lower().strip()
+    if 'times' in font_family_clean:
+        if is_bold and is_italic:
+            fontname = "times-bold-italic"
+        elif is_bold:
+            fontname = "times-bold"
+        elif is_italic:
+            fontname = "times-italic"
+        else:
+            fontname = "times-roman"
+    elif 'courier' in font_family_clean:
+        if is_bold and is_italic:
+            fontname = "couri-bold-oblique"
+        elif is_bold:
+            fontname = "couri-bold"
+        elif is_italic:
+            fontname = "couri-oblique"
+        else:
+            fontname = "couri"
+    else: # Mặc định Arial / Helvetica
+        if is_bold and is_italic:
+            fontname = "helv-bold-oblique"
+        elif is_bold:
+            fontname = "helv-bold"
+        elif is_italic:
+            fontname = "helv-oblique"
+        else:
+            fontname = "helv"
 
     for i in range(from_page - 1, total_pages):
         page = doc[i]
@@ -478,45 +531,85 @@ def add_page_numbers(
             num_text = f"Trang {curr_num} / {total_pages}"
         elif format_type == 'text_page_only':
             num_text = f"Trang {curr_num}"
-        else: # 'page_total'
+        else: # 'page_total' / 'num_total'
             num_text = f"{curr_num} / {total_pages}"
 
         rect = page.rect
         w = rect.width
         h = rect.height
 
-        text_len = fitz.get_text_length(num_text, fontname="helv", fontsize=font_size)
+        try:
+            text_len = fitz.get_text_length(num_text, fontname=fontname, fontsize=font_size)
+        except Exception:
+            text_len = fitz.get_text_length(num_text, fontname="helv", fontsize=font_size)
+            fontname = "helv"
 
-        # Tính toán tọa độ hiển thị (x, y)
-        if position == 'bottom-center':
-            x = (w - text_len) / 2
-            y = h - margin
-        elif position == 'bottom-right':
-            x = w - margin - text_len
-            y = h - margin
-        elif position == 'bottom-left':
-            x = margin
-            y = h - margin
-        elif position == 'top-center':
-            x = (w - text_len) / 2
-            y = margin + font_size
-        elif position == 'top-right':
-            x = w - margin - text_len
-            y = margin + font_size
-        elif position == 'top-left':
+        # Tính toán tọa độ hiển thị (x, y) - y là baseline của văn bản
+        pos = str(position).lower().strip()
+        if pos == 'top-left':
             x = margin
             y = margin + font_size
-        else:
+        elif pos == 'top-center':
+            x = (w - text_len) / 2
+            y = margin + font_size
+        elif pos == 'top-right':
+            x = w - margin - text_len
+            y = margin + font_size
+        elif pos == 'middle-left':
+            x = margin
+            y = (h + font_size) / 2
+        elif pos == 'middle-center':
+            x = (w - text_len) / 2
+            y = (h + font_size) / 2
+        elif pos == 'middle-right':
+            x = w - margin - text_len
+            y = (h + font_size) / 2
+        elif pos == 'bottom-left':
+            x = margin
+            y = h - margin
+        elif pos == 'bottom-right':
+            x = w - margin - text_len
+            y = h - margin
+        else: # 'bottom-center' mặc định
             x = (w - text_len) / 2
             y = h - margin
 
+        # Chèn văn bản
         page.insert_text(
             fitz.Point(x, y),
             num_text,
-            fontname="helv",
+            fontname=fontname,
             fontsize=font_size,
-            color=(0.25, 0.25, 0.25)
+            color=color_tuple
         )
+
+        # Nếu có gạch chân, vẽ đường kẻ gạch chân dưới văn bản
+        if is_underline:
+            underline_y = y + 2.0
+            page.draw_line(
+                fitz.Point(x, underline_y),
+                fitz.Point(x + text_len, underline_y),
+                color=color_tuple,
+                width=max(0.75, font_size * 0.07)
+            )
+
+    doc.save(output_path, garbage=3, deflate=True)
+    doc.close()
+
+    result_size = os.path.getsize(output_path)
+    return {
+        'status': 'success',
+        'total_pages': total_pages,
+        'from_page': from_page,
+        'position': position,
+        'format_type': format_type,
+        'start_number': start_number,
+        'font_size': font_size,
+        'margin': margin,
+        'result_size': result_size,
+        'result_size_formatted': format_size(result_size),
+        'output_path': output_path
+    }
 
     doc.save(output_path, garbage=3, deflate=True)
     doc.close()
@@ -537,21 +630,43 @@ def add_page_numbers(
 def add_watermark(
     input_path: str,
     output_path: str,
+    watermark_type: str = 'text',
     watermark_text: str = 'BẢN QUYỀN',
+    watermark_image_path: str = None,
+    position: str = 'middle-center',
+    is_mosaic: bool = False,
     rotation: int = 45,
     opacity: float = 0.25,
+    from_page: int = 1,
+    to_page: int = None,
+    layer: str = 'over',
     color_hex: str = '#888888',
-    font_size: float = 46
+    font_family: str = 'Arial',
+    font_size: float = 36,
+    is_bold: bool = False,
+    is_italic: bool = False,
+    is_underline: bool = False
 ) -> dict:
     """
-    Chèn hình mờ watermark dạng chữ vào tất cả các trang PDF bằng PyMuPDF.
+    Chèn hình mờ watermark dạng chữ (Text) hoặc logo hình ảnh (Image) vào các trang PDF bằng PyMuPDF.
     :param input_path: Đường dẫn file PDF nguồn
     :param output_path: Đường dẫn lưu file kết quả
+    :param watermark_type: 'text' hoặc 'image'
     :param watermark_text: Nội dung chữ cần đóng dấu bản quyền
-    :param rotation: Góc xoay chữ (45 hoặc 0 độ)
-    :param opacity: Độ mờ trong suốt (0.05 đến 0.9)
-    :param color_hex: Màu chữ hex (ví dụ '#888888', '#e74c3c')
+    :param watermark_image_path: Đường dẫn file hình ảnh watermark (nếu type='image')
+    :param position: Vị trí chèn (top-left, top-center, top-right, middle-left, middle-center, middle-right, bottom-left, bottom-center, bottom-right)
+    :param is_mosaic: Chèn lặp lại toàn trang theo dạng gạch hoa văn (Mosaic)
+    :param rotation: Góc xoay (0, 45, 90, 180, 270...)
+    :param opacity: Độ mờ trong suốt (0.05 đến 1.0)
+    :param from_page: Bắt đầu từ trang mấy (1-based index)
+    :param to_page: Đến trang mấy (1-based index, None = trang cuối)
+    :param layer: 'over' (trên nội dung PDF) hoặc 'below' (dưới nội dung PDF)
+    :param color_hex: Mã màu HEX của chữ
+    :param font_family: Font chữ ('Arial', 'Times New Roman', 'Courier')
     :param font_size: Cỡ chữ watermark
+    :param is_bold: In đậm
+    :param is_italic: In nghiêng
+    :param is_underline: Gạch chân
     """
     if not os.path.exists(input_path):
         raise FileNotFoundError(f"Không tìm thấy file nguồn: {input_path}")
@@ -574,50 +689,174 @@ def add_watermark(
         doc.close()
         raise ValueError("File PDF không có trang nào.")
 
-    watermark_text = str(watermark_text).strip() or 'BẢN QUYỀN'
-    rotation = int(rotation) % 360
-    opacity = max(0.05, min(float(opacity), 0.95))
+    # Xử lý phạm vi trang áp dụng
+    from_p = max(1, min(int(from_page or 1), total_pages))
+    to_p = total_pages if not to_page else max(from_p, min(int(to_page), total_pages))
 
-    # Chuyển đổi mã màu hex sang tuple rgb (0.0 - 1.0)
-    color_hex = color_hex.lstrip('#')
-    if len(color_hex) == 6:
-        r = int(color_hex[0:2], 16) / 255.0
-        g = int(color_hex[2:4], 16) / 255.0
-        b = int(color_hex[4:6], 16) / 255.0
-        color_tuple = (r, g, b)
+    rotation = int(rotation or 0) % 360
+    opacity = max(0.05, min(float(opacity or 0.25), 1.0))
+    is_overlay = (str(layer).lower() != 'below')
+
+    # Xử lý màu sắc
+    c_hex = str(color_hex).lstrip('#')
+    if len(c_hex) == 6:
+        try:
+            r = int(c_hex[0:2], 16) / 255.0
+            g = int(c_hex[2:4], 16) / 255.0
+            b = int(c_hex[4:6], 16) / 255.0
+            color_tuple = (r, g, b)
+        except ValueError:
+            color_tuple = (0.5, 0.5, 0.5)
     else:
         color_tuple = (0.5, 0.5, 0.5)
 
-    font_size = float(font_size)
+    # Xử lý fontname
+    font_fam_clean = str(font_family).lower().strip()
+    if 'times' in font_fam_clean:
+        if is_bold and is_italic:
+            fontname = "times-bold-italic"
+        elif is_bold:
+            fontname = "times-bold"
+        elif is_italic:
+            fontname = "times-italic"
+        else:
+            fontname = "times-roman"
+    elif 'courier' in font_fam_clean:
+        if is_bold and is_italic:
+            fontname = "couri-bold-oblique"
+        elif is_bold:
+            fontname = "couri-bold"
+        elif is_italic:
+            fontname = "couri-oblique"
+        else:
+            fontname = "couri"
+    else:
+        if is_bold and is_italic:
+            fontname = "helv-bold-oblique"
+        elif is_bold:
+            fontname = "helv-bold"
+        elif is_italic:
+            fontname = "helv-oblique"
+        else:
+            fontname = "helv"
 
-    for page in doc:
+    font_size = float(font_size or 36)
+
+    # Nếu watermark là hình ảnh, chuẩn bị ảnh có độ trong suốt bằng Pillow
+    prepared_image_bytes = None
+    if watermark_type == 'image' and watermark_image_path and os.path.exists(watermark_image_path):
+        import io
+        from PIL import Image
+        try:
+            pil_img = Image.open(watermark_image_path).convert("RGBA")
+            if opacity < 1.0:
+                r_ch, g_ch, b_ch, a_ch = pil_img.split()
+                a_ch = a_ch.point(lambda p: int(p * opacity))
+                pil_img.putalpha(a_ch)
+            buf = io.BytesIO()
+            pil_img.save(buf, format="PNG")
+            prepared_image_bytes = buf.getvalue()
+        except Exception:
+            prepared_image_bytes = None
+
+    # Tọa độ neo (fractional x, y) cho 9 vị trí:
+    pos_coords = {
+        'top-left': (0.2, 0.15),
+        'top-center': (0.5, 0.15),
+        'top-right': (0.8, 0.15),
+        'middle-left': (0.2, 0.5),
+        'middle-center': (0.5, 0.5),
+        'middle-right': (0.8, 0.5),
+        'bottom-left': (0.2, 0.85),
+        'bottom-center': (0.5, 0.85),
+        'bottom-right': (0.8, 0.85)
+    }
+
+    # Danh sách các điểm chèn (Center points)
+    def get_target_centers(w, h):
+        if is_mosaic:
+            # Lưới 3x3 phủ đều trang
+            pts = []
+            for row in [0.2, 0.5, 0.8]:
+                for col in [0.2, 0.5, 0.8]:
+                    pts.append(fitz.Point(w * col, h * row))
+            return pts
+        else:
+            fx, fy = pos_coords.get(position, (0.5, 0.5))
+            return [fitz.Point(w * fx, h * fy)]
+
+    # Tiến hành chèn watermark vào từng trang
+    for page_idx in range(from_p - 1, to_p):
+        page = doc[page_idx]
         w = page.rect.width
         h = page.rect.height
-        center = fitz.Point(w / 2, h / 2)
+        centers = get_target_centers(w, h)
 
-        text_len = fitz.get_text_length(watermark_text, fontname="helv", fontsize=font_size)
-        start_point = fitz.Point(w / 2 - text_len / 2, h / 2 + font_size / 3)
+        if watermark_type == 'image' and prepared_image_bytes:
+            # Chèn ảnh watermark
+            # Kích thước ảnh watermark
+            img_w = min(180.0, w * 0.35)
+            img_h = img_w * 0.75
 
-        if rotation != 0:
-            morph = (center, fitz.Matrix(-rotation))
-            page.insert_text(
-                start_point,
-                watermark_text,
-                fontname="helv",
-                fontsize=font_size,
-                color=color_tuple,
-                morph=morph,
-                fill_opacity=opacity
-            )
+            for center in centers:
+                rect = fitz.Rect(
+                    center.x - img_w / 2,
+                    center.y - img_h / 2,
+                    center.x + img_w / 2,
+                    center.y + img_h / 2
+                )
+                page.insert_image(
+                    rect,
+                    stream=prepared_image_bytes,
+                    keep_proportion=True,
+                    overlay=is_overlay,
+                    rotate=rotation
+                )
         else:
-            page.insert_text(
-                start_point,
-                watermark_text,
-                fontname="helv",
-                fontsize=font_size,
-                color=color_tuple,
-                fill_opacity=opacity
-            )
+            # Chèn chữ watermark
+            text_str = str(watermark_text).strip() or 'BẢN QUYỀN'
+            try:
+                text_len = fitz.get_text_length(text_str, fontname=fontname, fontsize=font_size)
+            except Exception:
+                fontname = "helv"
+                text_len = fitz.get_text_length(text_str, fontname=fontname, fontsize=font_size)
+
+            for center in centers:
+                start_pt = fitz.Point(center.x - text_len / 2, center.y + font_size / 3)
+
+                if rotation != 0:
+                    morph = (center, fitz.Matrix(-rotation))
+                    page.insert_text(
+                        start_pt,
+                        text_str,
+                        fontname=fontname,
+                        fontsize=font_size,
+                        color=color_tuple,
+                        morph=morph,
+                        fill_opacity=opacity,
+                        overlay=is_overlay
+                    )
+                else:
+                    page.insert_text(
+                        start_pt,
+                        text_str,
+                        fontname=fontname,
+                        fontsize=font_size,
+                        color=color_tuple,
+                        fill_opacity=opacity,
+                        overlay=is_overlay
+                    )
+
+                if is_underline:
+                    underline_y = start_pt.y + 3.0
+                    p_start = fitz.Point(start_pt.x, underline_y)
+                    p_end = fitz.Point(start_pt.x + text_len, underline_y)
+                    if rotation != 0:
+                        mat = fitz.Matrix(-rotation)
+                        # Biến đổi theo tâm xoay center
+                        p_start = (p_start - center) * mat + center
+                        p_end = (p_end - center) * mat + center
+                    page.draw_line(p_start, p_end, color=color_tuple, width=max(1.0, font_size * 0.05), overlay=is_overlay)
 
     doc.save(output_path, garbage=3, deflate=True)
     doc.close()
@@ -625,10 +864,15 @@ def add_watermark(
     result_size = os.path.getsize(output_path)
     return {
         'status': 'success',
+        'watermark_type': watermark_type,
         'watermark_text': watermark_text,
         'total_pages': total_pages,
+        'applied_pages': (to_p - from_p + 1),
+        'position': position,
+        'is_mosaic': is_mosaic,
         'rotation': rotation,
         'opacity': opacity,
+        'layer': layer,
         'result_size': result_size,
         'result_size_formatted': format_size(result_size),
         'output_path': output_path

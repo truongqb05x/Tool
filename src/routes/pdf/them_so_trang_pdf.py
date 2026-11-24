@@ -31,9 +31,16 @@ def api_add_page_numbers():
         }), 400
 
     position = request.form.get('position', 'bottom-center').strip().lower()
-    format_type = request.form.get('format_type', 'page_total').strip().lower()
+    format_type = request.form.get('format_type', 'page_only').strip().lower()
     from_page = request.form.get('from_page', 1)
     start_number = request.form.get('start_number', 1)
+    margin_level = request.form.get('margin_level', 'recommended').strip().lower()
+    font_family = request.form.get('font_family', 'Arial').strip()
+    font_size = request.form.get('font_size', 11)
+    is_bold = request.form.get('is_bold', 'false').lower() in ('true', '1', 'yes')
+    is_italic = request.form.get('is_italic', 'false').lower() in ('true', '1', 'yes')
+    is_underline = request.form.get('is_underline', 'false').lower() in ('true', '1', 'yes')
+    font_color = request.form.get('font_color', '#000000').strip()
 
     try:
         from_page = int(from_page)
@@ -44,6 +51,26 @@ def api_add_page_numbers():
         start_number = int(start_number)
     except (ValueError, TypeError):
         start_number = 1
+
+    try:
+        font_size = float(font_size)
+    except (ValueError, TypeError):
+        font_size = 11.0
+
+    margin_map = {
+        'small': 18.0,
+        'recommended': 36.0,
+        'standard': 36.0,
+        'large': 54.0
+    }
+    margin = margin_map.get(margin_level, 36.0)
+    # Nếu form truyền trực tiếp số margin
+    custom_margin = request.form.get('margin')
+    if custom_margin:
+        try:
+            margin = float(custom_margin)
+        except (ValueError, TypeError):
+            pass
 
     upload_dir = current_app.config.get('UPLOAD_FOLDER', 'uploads')
     numbered_dir = os.path.join(upload_dir, 'numbered_pages')
@@ -68,7 +95,14 @@ def api_add_page_numbers():
             position=position,
             format_type=format_type,
             from_page=from_page,
-            start_number=start_number
+            start_number=start_number,
+            font_size=font_size,
+            margin=margin,
+            font_family=font_family,
+            is_bold=is_bold,
+            is_italic=is_italic,
+            is_underline=is_underline,
+            color_hex=font_color
         )
 
         # Kiểm tra đăng nhập

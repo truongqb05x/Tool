@@ -267,24 +267,32 @@
       <div class="file-area-content">
         <div class="file-card-wrap" id="fileCardWrap">
           <div class="file-card" id="fileCard">
+            <!-- Nút xóa file -->
             <button type="button" class="btn-remove-file" onclick="resetFileSelection()" title="Xóa file">
               <i class="fas fa-times"></i>
             </button>
+
+            <!-- Tùy chọn khi hover: Xoay 90 độ & Phóng to (Zoom) -->
+            <div class="file-card-actions">
+              <button type="button" class="btn-card-action" onclick="rotatePreview(90)" title="Xoay 90 độ">
+                <i class="fas fa-redo"></i>
+              </button>
+              <button type="button" class="btn-card-action" onclick="openPdfZoomModal()" title="Phóng to xem trước">
+                <i class="fas fa-search-plus"></i>
+              </button>
+            </div>
+
             <div class="file-preview" id="filePreview">
-              <div class="paper-mockup" style="position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center;">
-                <div style="font-size:3rem; color:#e74c3c; margin-bottom:10px;"><i class="fas fa-file-pdf"></i></div>
-                <div style="font-size:1.8rem; color:#27ae60;"><i class="fas fa-file-image"></i></div>
+              <div class="paper-mockup">
+                <div class="line title"></div>
+                <div class="line"></div>
+                <div class="line short"></div>
               </div>
             </div>
             <div class="file-name" id="selectedFileName">tai_lieu.pdf</div>
             <div class="file-meta" id="selectedFileSize" style="font-size:0.75rem; color:#888; margin-top:4px;">Dung lượng: 0 KB</div>
           </div>
         </div>
-
-        <!-- Nút chọn file khác -->
-        <button type="button" class="btn-add-more" onclick="resetFileSelection()">
-          <i class="fas fa-sync-alt"></i> Chọn file khác
-        </button>
       </div>
     </div>
 
@@ -295,76 +303,50 @@
       </div>
 
       <div class="options-body">
-        <!-- Định dạng ảnh xuất -->
+        <!-- Chế độ chuyển đổi PDF sang ảnh -->
         <div class="form-group" style="margin-bottom:16px;">
-          <label class="form-label" style="font-weight:600; margin-bottom:8px; display:block;">Định dạng ảnh đầu ra</label>
-          <div class="ws-option-group" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <label class="ws-radio-box selected" id="optJpgLabel" style="padding:10px; cursor:pointer;">
-              <input type="radio" name="imgFormat" value="jpg" checked onchange="handleFormatChange('jpg')">
+          <label class="form-label" style="font-weight:600; margin-bottom:8px; display:block;">Tùy chọn chuyển đổi</label>
+          <div class="ws-option-group" style="display:flex; flex-direction:column; gap:10px;">
+            <label class="ws-radio-box selected" id="optModePagesLabel" style="padding:12px; cursor:pointer;">
+              <input type="radio" name="conversionMode" value="page_to_jpg" checked onchange="handleModeChange('page_to_jpg')">
               <div class="ws-radio-text">
-                <strong style="font-size:0.9rem;"><i class="fas fa-file-image" style="color:#e67e22;"></i> JPG</strong>
-                <span style="font-size:0.75rem; color:#666;">Dung lượng nhẹ, chia sẻ nhanh</span>
+                <strong style="font-size:0.92rem; color:#1e5b9c;"> Chuyển trang sang định dạng JPG</strong>
+                <span id="pagesToJpgDesc" style="font-size:0.78rem; color:#475569; margin-top:4px; line-height:1.4; display:block;">
+                  Mỗi trang của tệp PDF này sẽ được chuyển đổi thành một tệp JPG. Sẽ tạo ra 1 tệp JPG.
+                </span>
               </div>
             </label>
-            <label class="ws-radio-box" id="optPngLabel" style="padding:10px; cursor:pointer;">
-              <input type="radio" name="imgFormat" value="png" onchange="handleFormatChange('png')">
+
+            <label class="ws-radio-box" id="optModeExtractLabel" style="padding:12px; cursor:pointer;">
+              <input type="radio" name="conversionMode" value="extract_images" onchange="handleModeChange('extract_images')">
               <div class="ws-radio-text">
-                <strong style="font-size:0.9rem;"><i class="fas fa-file-image" style="color:#27ae60;"></i> PNG</strong>
-                <span style="font-size:0.75rem; color:#666;">Không nén, giữ nét tối đa</span>
+                <strong style="font-size:0.92rem; color:#27ae60;"> Trích xuất hình ảnh</strong>
+                <span style="font-size:0.78rem; color:#475569; margin-top:4px; line-height:1.4; display:block;">
+                  Tất cả hình ảnh được nhúng bên trong tệp PDF sẽ được trích xuất dưới dạng ảnh JPG.
+                </span>
               </div>
             </label>
           </div>
         </div>
 
-        <!-- Độ nét / DPI -->
-        <div class="form-group" style="margin-bottom:16px;">
-          <label class="form-label" style="font-weight:600; margin-bottom:8px; display:block;">Độ phân giải hiển thị (DPI)</label>
+        <!-- Độ phân giải hiển thị (Chỉ hiển thị khi chọn Chuyển trang sang JPG) -->
+        <div class="form-group" id="dpiSection" style="margin-bottom:16px;">
+          <label class="form-label" style="font-weight:600; margin-bottom:8px; display:block;">Độ phân giải hiển thị</label>
           <div class="ws-option-group" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
             <label class="ws-radio-box selected" id="optDpi150Label" style="padding:10px; cursor:pointer;">
               <input type="radio" name="imgDpi" value="150" checked onchange="handleDpiChange('150')">
               <div class="ws-radio-text">
-                <strong style="font-size:0.88rem;">150 DPI</strong>
-                <span style="font-size:0.75rem; color:#666;">Tiêu chuẩn (Khuyên dùng)</span>
+                <strong style="font-size:0.88rem;">Tiêu chuẩn</strong>
+                <span style="font-size:0.75rem; color:#666;">Khuyên dùng, tải nhanh</span>
               </div>
             </label>
             <label class="ws-radio-box" id="optDpi300Label" style="padding:10px; cursor:pointer;">
               <input type="radio" name="imgDpi" value="300" onchange="handleDpiChange('300')">
               <div class="ws-radio-text">
-                <strong style="font-size:0.88rem;">300 DPI</strong>
-                <span style="font-size:0.75rem; color:#666;">Độ nét cao HD (In ấn)</span>
+                <strong style="font-size:0.88rem;">Độ nét cao</strong>
+                <span style="font-size:0.75rem; color:#666;">Sắc nét HD, in ấn</span>
               </div>
             </label>
-          </div>
-        </div>
-
-        <!-- Phạm vi trang chuyển đổi -->
-        <div class="form-group" style="margin-bottom:16px;">
-          <label class="form-label" style="font-weight:600; margin-bottom:8px; display:block;">Phạm vi trang cần chuyển</label>
-          <div style="display:flex; flex-direction:column; gap:8px;">
-            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.88rem; margin:0;">
-              <input type="radio" name="pageScope" value="all" checked onchange="togglePageRangeInput(false)">
-              <span>Tất cả các trang trong tài liệu</span>
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.88rem; margin:0;">
-              <input type="radio" name="pageScope" value="custom" onchange="togglePageRangeInput(true)">
-              <span>Chỉ xuất các trang cụ thể</span>
-            </label>
-          </div>
-          <div id="pageRangeWrap" style="display:none; margin-top:10px;">
-            <input type="text" id="pageRangeInput" class="form-control" placeholder="Ví dụ: 1-3, 5, 8" style="width:100%; padding:8px 12px; border:1px solid #dcdfe6; border-radius:6px; font-size:0.88rem;">
-            <small style="display:block; margin-top:4px; color:#666; font-size:0.75rem;">Nhập số trang cách nhau bởi dấu phẩy hoặc gạch ngang (vd: 1-5, 8).</small>
-          </div>
-        </div>
-
-        <!-- Tóm tắt thông tin file -->
-        <div class="ws-file-summary" style="margin-bottom:12px;">
-          <div class="ws-summary-row">
-            <span><i class="fas fa-file-pdf"></i> Tệp gốc:</span>
-            <strong id="summaryFileName" style="max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">tai_lieu.pdf</strong>
-          </div>
-          <div class="ws-summary-row">
-            <span><i class="fas fa-images"></i> Xuất dạng:</span>
-            <strong id="summaryFormatDpi" style="color:#1e5b9c;">Ảnh JPG (150 DPI)</strong>
           </div>
         </div>
       </div>
@@ -424,7 +406,7 @@
         <div class="step-card">
           <div class="step-num">2</div>
           <h4>Chọn định dạng &amp; chất lượng</h4>
-          <p>Lựa chọn định dạng ảnh JPG hoặc PNG, độ phân giải 150 DPI hoặc 300 DPI siêu nét.</p>
+          <p>Lựa chọn độ phân giải tiêu chuẩn tải nhanh hoặc độ nét cao HD cho bản in ấn.</p>
         </div>
         <div class="step-card">
           <div class="step-num">3</div>
@@ -543,7 +525,7 @@
           <div class="step-badge">Bước 2</div>
           <div class="step-content">
             <h4>Thiết lập định dạng và độ phân giải</h4>
-            <p>Chọn định dạng ảnh bạn muốn (JPG hoặc PNG), chọn độ phân giải (150 DPI thông thường hoặc 300 DPI chất lượng cao) và chọn phạm vi trang cần xuất.</p>
+            <p>Chọn độ phân giải hình ảnh (tiêu chuẩn hoặc chất lượng cao) và chọn phạm vi trang cần xuất.</p>
           </div>
         </div>
         <div class="detailed-step-item">
@@ -568,8 +550,8 @@
           <i class="fas fa-lightbulb" style="color:#f59e0b;"></i> Một số mẹo hữu ích khi chuyển đổi PDF sang ảnh:
         </h4>
         <ul style="margin:0; padding-left:20px; color:#334155; line-height:1.6; font-size:0.92rem;">
-          <li><strong>Tối ưu dung lượng khi chia sẻ:</strong> Nên chọn định dạng JPG 150 DPI nếu bạn chỉ cần gửi ảnh tài liệu qua tin nhắn Zalo, Facebook hoặc đính kèm email để tránh quá tải dung lượng.</li>
-          <li><strong>Dành cho in ấn quảng cáo:</strong> Hãy chọn định dạng PNG 300 DPI để đạt chất lượng in ấn chuyên nghiệp, không răng cưa chữ.</li>
+          <li><strong>Tối ưu dung lượng khi chia sẻ:</strong> Nên chọn độ phân giải tiêu chuẩn nếu bạn chỉ cần gửi ảnh tài liệu qua tin nhắn Zalo, Facebook hoặc đính kèm email để tiết kiệm dung lượng.</li>
+          <li><strong>Dành cho in ấn:</strong> Hãy chọn độ nét cao để đạt chất lượng in ấn chuyên nghiệp, không vỡ nét chữ.</li>
           <li><strong>Chỉ trích xuất trang cần thiết:</strong> Nếu file PDF dài hàng trăm trang mà bạn chỉ cần một vài trang biểu đồ, hãy sử dụng tính năng xuất theo khoảng trang (ví dụ: 12-15) để tiết kiệm thời gian và dung lượng lưu trữ.</li>
         </ul>
       </div>
@@ -636,8 +618,9 @@
   </div>
 
   <!-- SCRIPTS -->
-
-<script src="../../static/js/app.js"></script>
+  <script src="../../static/vendor/pdfjs/pdf.min.js"></script>
+  <script src="../../static/js/ultis/pdf/pdf-preview.js"></script>
+  <script src="../../static/js/app.js"></script>
   <script src="../../static/js/tools/pdf/pdf-sang-anh.js"></script>
 
 </body>

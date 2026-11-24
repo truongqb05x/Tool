@@ -75,6 +75,11 @@ function handleFileSelected(file) {
     toolWorkspace.classList.add('active');
     toolWorkspace.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
+
+  // Hiển thị thumbnail trang đầu tiên của file PDF bằng PDF.js
+  if (typeof renderPdfFirstPageThumbnail === 'function') {
+    renderPdfFirstPageThumbnail(file, 'filePreview');
+  }
 }
 
 async function executeToolAction() {
@@ -187,6 +192,10 @@ function resetFileSelection() {
   if (downloadCard) downloadCard.classList.remove('show');
   if (toolWorkspace) toolWorkspace.classList.remove('active');
   if (uploadPanel) uploadPanel.style.display = 'block';
+
+  if (typeof restoreDefaultMockup === 'function') {
+    restoreDefaultMockup('filePreview');
+  }
 }
 
 function toggleFaqItem(element) {

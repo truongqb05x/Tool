@@ -30,13 +30,24 @@ def api_add_watermark():
             'message': 'Vui lòng chọn 1 tệp tài liệu định dạng PDF hợp lệ.'
         }), 400
 
+    watermark_type = request.form.get('watermark_type', 'text').strip().lower()
     watermark_text = request.form.get('watermark_text', 'BẢN QUYỀN').strip()
     if not watermark_text:
         watermark_text = 'BẢN QUYỀN'
 
+    position = request.form.get('position', 'middle-center').strip().lower()
+    is_mosaic = request.form.get('is_mosaic', 'false').lower() in ('true', '1', 'yes')
     rotation = request.form.get('rotation', 45)
     opacity = request.form.get('opacity', 0.25)
+    from_page = request.form.get('from_page', 1)
+    to_page = request.form.get('to_page')
+    layer = request.form.get('layer', 'over').strip().lower()
     color_hex = request.form.get('color_hex', '#888888').strip()
+    font_family = request.form.get('font_family', 'Arial').strip()
+    font_size = request.form.get('font_size', 36)
+    is_bold = request.form.get('is_bold', 'false').lower() in ('true', '1', 'yes')
+    is_italic = request.form.get('is_italic', 'false').lower() in ('true', '1', 'yes')
+    is_underline = request.form.get('is_underline', 'false').lower() in ('true', '1', 'yes')
 
     try:
         rotation = int(rotation)
@@ -47,6 +58,21 @@ def api_add_watermark():
         opacity = float(opacity)
     except (ValueError, TypeError):
         opacity = 0.25
+
+    try:
+        from_page = int(from_page)
+    except (ValueError, TypeError):
+        from_page = 1
+
+    try:
+        to_page = int(to_page) if to_page else None
+    except (ValueError, TypeError):
+        to_page = None
+
+    try:
+        font_size = float(font_size)
+    except (ValueError, TypeError):
+        font_size = 36.0
 
     upload_dir = current_app.config.get('UPLOAD_FOLDER', 'uploads')
     watermarked_dir = os.path.join(upload_dir, 'watermarked')
@@ -61,6 +87,13 @@ def api_add_watermark():
     temp_input_path = os.path.join(temp_dir, f"{task_id}_{safe_name}")
     output_path = os.path.join(watermarked_dir, f"{task_id}_watermark.pdf")
 
+    temp_image_path = None
+    watermark_image_file = request.files.get('watermark_image')
+    if watermark_type == 'image' and watermark_image_file and watermark_image_file.filename:
+        safe_img_name = secure_filename(watermark_image_file.filename) or 'watermark.png'
+        temp_image_path = os.path.join(temp_dir, f"{task_id}_{safe_img_name}")
+        watermark_image_file.save(temp_image_path)
+
     try:
         file.save(temp_input_path)
 
@@ -68,10 +101,22 @@ def api_add_watermark():
         result = PdfService.add_watermark(
             temp_input_path,
             output_path,
+            watermark_type=watermark_type,
             watermark_text=watermark_text,
+            watermark_image_path=temp_image_path,
+            position=position,
+            is_mosaic=is_mosaic,
             rotation=rotation,
             opacity=opacity,
-            color_hex=color_hex
+            from_page=from_page,
+            to_page=to_page,
+            layer=layer,
+            color_hex=color_hex,
+            font_family=font_family,
+            font_size=font_size,
+            is_bold=is_bold,
+            is_italic=is_italic,
+            is_underline=is_underline
         )
 
         # Kiểm tra đăng nhập
@@ -140,10 +185,15 @@ def api_add_watermark():
         }), 500
 
     finally:
-        # Dọn dẹp file tạm nguồn
+        # Dọn dẹp file tạm nguồn và ảnh tạm nếu có
         if os.path.exists(temp_input_path):
             try:
                 os.remove(temp_input_path)
+            except Exception:
+                pass
+        if temp_image_path and os.path.exists(temp_image_path):
+            try:
+                os.remove(temp_image_path)
             except Exception:
                 pass
 

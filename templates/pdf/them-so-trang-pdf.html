@@ -13,6 +13,226 @@
   <link rel="stylesheet" href="../../static/css/layout/modal.css">
   <link rel="stylesheet" href="../../static/css/tools/tool-page.css">
   <link rel="icon" type="image/png" href="../../static/img/logo.png">
+
+  <style>
+    /* Thiết lập đánh số trang - Phong cách trực quan theo mẫu */
+    .num-settings-row {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+    .num-settings-col-left {
+      flex: 0 0 auto;
+    }
+    .num-settings-col-right {
+      flex: 1;
+      min-width: 0;
+    }
+    .num-section-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    /* Lưới 3x3 chọn vị trí */
+    .grid-pos-3x3 {
+      display: grid;
+      grid-template-columns: repeat(3, 24px);
+      grid-template-rows: repeat(3, 24px);
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      background: #ffffff;
+      overflow: hidden;
+      width: 74px;
+      height: 74px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .grid-pos-cell {
+      border: none;
+      background: transparent;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      outline: none;
+      transition: background 0.15s ease;
+    }
+    /* Các đường nét đứt phân chia */
+    .grid-pos-cell:not(:nth-child(3n)) {
+      border-right: 1px dashed #cbd5e1;
+    }
+    .grid-pos-cell:nth-child(-n+6) {
+      border-bottom: 1px dashed #cbd5e1;
+    }
+    .grid-pos-cell:hover {
+      background: #f8fafc;
+    }
+    .grid-pos-cell.active {
+      background-color: #fee2e2;
+    }
+    .grid-pos-cell .pos-dot {
+      display: none;
+      width: 10px;
+      height: 10px;
+      background-color: #ef4444;
+      border-radius: 50%;
+    }
+    .grid-pos-cell.active .pos-dot {
+      display: block;
+    }
+
+    /* Nhóm input Số đầu tiên */
+    .num-input-group {
+      display: flex;
+      align-items: stretch;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #ffffff;
+      transition: border-color 0.15s ease;
+    }
+    .num-input-group:focus-within {
+      border-color: #1e5b9c;
+      box-shadow: 0 0 0 2px rgba(30,91,156,0.15);
+    }
+    .num-input-group .input-group-label {
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      background: #f8fafc;
+      border-right: 1px solid #cbd5e1;
+      color: #334155;
+      font-size: 0.88rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .num-input-group .input-group-control {
+      flex: 1;
+      border: none;
+      padding: 8px 12px;
+      font-size: 0.92rem;
+      color: #0f172a;
+      outline: none;
+      background: transparent;
+      width: 100%;
+    }
+
+    /* Dropdown thanh tú */
+    .num-select-box {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      color: #1e293b;
+      background: #ffffff;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .num-select-box:focus {
+      border-color: #1e5b9c;
+      box-shadow: 0 0 0 2px rgba(30,91,156,0.15);
+    }
+
+    /* Toolbar định dạng văn bản */
+    .typography-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 8px;
+      flex-wrap: wrap;
+    }
+    .tb-select {
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      background: #ffffff;
+      font-size: 0.82rem;
+      padding: 4px 6px;
+      color: #1e293b;
+      outline: none;
+      cursor: pointer;
+    }
+    .tb-select.tb-size {
+      min-width: 54px;
+    }
+    .tb-divider {
+      width: 1px;
+      height: 18px;
+      background: #cbd5e1;
+      margin: 0 2px;
+    }
+    .tb-btn {
+      border: none;
+      background: transparent;
+      border-radius: 4px;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #334155;
+      font-size: 0.9rem;
+      font-family: inherit;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+    .tb-btn:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .tb-btn.active {
+      background: #e0e7ff;
+      color: #1e5b9c;
+      font-weight: 700;
+    }
+    .tb-btn-color {
+      width: auto;
+      padding: 0 6px;
+      flex-direction: row;
+      gap: 4px;
+    }
+    .color-letter-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+    }
+    .color-letter {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1;
+    }
+    .color-underline-bar {
+      width: 14px;
+      height: 3px;
+      background: #000000;
+      border-radius: 1px;
+      margin-top: 2px;
+    }
+
+    /* Badge xem trước trên trang PDF */
+    #pageNumberPreviewBadge {
+      position: absolute;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 10;
+      white-space: nowrap;
+      user-select: none;
+    }
+  </style>
 </head>
 <body>
 
@@ -311,62 +531,123 @@
       </div>
 
       <div class="options-body">
-        <!-- Vị trí đặt số trang -->
-        <div class="form-group" style="margin-bottom:12px;">
-          <label class="form-label">Vị trí chèn số trang</label>
-          <div class="ws-position-grid" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:6px;">
-            <button type="button" class="ws-pos-btn" data-pos="top-left" onclick="selectPosition('top-left')">Trên - Trái</button>
-            <button type="button" class="ws-pos-btn" data-pos="top-center" onclick="selectPosition('top-center')">Trên - Giữa</button>
-            <button type="button" class="ws-pos-btn" data-pos="top-right" onclick="selectPosition('top-right')">Trên - Phải</button>
-            <button type="button" class="ws-pos-btn" data-pos="bottom-left" onclick="selectPosition('bottom-left')">Dưới - Trái</button>
-            <button type="button" class="ws-pos-btn active" data-pos="bottom-center" onclick="selectPosition('bottom-center')" style="background:#1e5b9c; color:#fff; font-weight:700;">Dưới - Giữa</button>
-            <button type="button" class="ws-pos-btn" data-pos="bottom-right" onclick="selectPosition('bottom-right')">Dưới - Phải</button>
+        <!-- HÀNG 1: VỊ TRÍ (LƯỚI 3x3) VÀ LỀ -->
+        <div class="num-settings-row">
+          <!-- Cột Vị trí -->
+          <div class="num-settings-col-left">
+            <label class="num-section-label">Vị trí:</label>
+            <div class="grid-pos-3x3" id="positionGrid">
+              <button type="button" class="grid-pos-cell active" data-pos="top-left" onclick="selectGridPosition('top-left')" title="Góc trên bên trái">
+                <span class="pos-dot"></span>
+              </button>
+              <button type="button" class="grid-pos-cell" data-pos="top-center" onclick="selectGridPosition('top-center')" title="Góc trên chính giữa">
+                <span class="pos-dot"></span>
+              </button>
+              <button type="button" class="grid-pos-cell" data-pos="top-right" onclick="selectGridPosition('top-right')" title="Góc trên bên phải">
+                <span class="pos-dot"></span>
+              </button>
+              <button type="button" class="grid-pos-cell" data-pos="middle-left" onclick="selectGridPosition('middle-left')" title="Chính giữa bên trái">
+                <span class="pos-dot"></span>
+              </button>
+              <button type="button" class="grid-pos-cell" data-pos="middle-center" onclick="selectGridPosition('middle-center')" title="Chính giữa trung tâm">
+                <span class="pos-dot"></span>
+              </button>
+              <button type="button" class="grid-pos-cell" data-pos="middle-right" onclick="selectGridPosition('middle-right')" title="Chính giữa bên phải">
+                <span class="pos-dot"></span>
+              </button>
+              <button type="button" class="grid-pos-cell" data-pos="bottom-left" onclick="selectGridPosition('bottom-left')" title="Góc dưới bên trái">
+                <span class="pos-dot"></span>
+              </button>
+              <button type="button" class="grid-pos-cell" data-pos="bottom-center" onclick="selectGridPosition('bottom-center')" title="Góc dưới chính giữa">
+                <span class="pos-dot"></span>
+              </button>
+              <button type="button" class="grid-pos-cell" data-pos="bottom-right" onclick="selectGridPosition('bottom-right')" title="Góc dưới bên phải">
+                <span class="pos-dot"></span>
+              </button>
+            </div>
           </div>
-          <small class="ws-input-hint">Nhấp vị trí trên lưới để chọn góc đặt số trang phù hợp.</small>
+
+          <!-- Cột Lề -->
+          <div class="num-settings-col-right">
+            <label class="num-section-label" for="selectMargin">Lề:</label>
+            <select id="selectMargin" class="num-select-box" onchange="onMarginChange()">
+              <option value="recommended" selected>Khuyến khích</option>
+              <option value="small">Nhỏ</option>
+              <option value="large">Lớn</option>
+            </select>
+          </div>
         </div>
 
-        <!-- Kiểu định dạng số trang -->
-        <div class="form-group" style="margin-bottom:12px;">
-          <label class="form-label" for="selectFormatType">Định dạng số trang</label>
-          <select id="selectFormatType" class="ws-text-input" onchange="onFormatChange()">
-            <option value="page_total" selected>Trang hiện tại / Tổng số (Ví dụ: 1 / 10)</option>
-            <option value="page_only">Chỉ số trang (Ví dụ: 1, 2, 3)</option>
-            <option value="text_page_total">Kèm chữ (Ví dụ: Trang 1 / 10)</option>
-            <option value="text_page_only">Kèm chữ đơn giản (Ví dụ: Trang 1)</option>
+        <!-- HÀNG 2: TRANG (SỐ ĐẦU TIÊN) -->
+        <div style="margin-bottom: 14px;">
+          <label class="num-section-label">Trang</label>
+          <div class="num-input-group">
+            <span class="input-group-label">Số đầu tiên:</span>
+            <input type="number" id="inputStartNumber" class="input-group-control" value="1" min="1" oninput="onSettingsChange()">
+          </div>
+          <!-- Ẩn trang bắt đầu tính từ trang 1 -->
+          <input type="hidden" id="inputFromPage" value="1">
+        </div>
+
+        <!-- HÀNG 3: CHỮ (ĐỊNH DẠNG SỐ TRANG) -->
+        <div style="margin-bottom: 14px;">
+          <label class="num-section-label" for="selectFormatType">Chữ:</label>
+          <select id="selectFormatType" class="num-select-box" onchange="onFormatChange()">
+            <option value="page_only" selected>Chỉ chèn số trang (khuyến nghị)</option>
+            <option value="page_total">{n} / {total}</option>
+            <option value="text_page_total">Trang {n} / {total}</option>
+            <option value="text_page_only">Trang {n}</option>
           </select>
         </div>
 
-        <!-- Phạm vi trang đánh số & số bắt đầu -->
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
-          <div>
-            <label class="form-label" for="inputFromPage">Đánh số từ trang</label>
-            <input type="number" id="inputFromPage" class="ws-text-input" value="1" min="1" oninput="onSettingsChange()">
-            <small class="ws-input-hint">Bỏ qua trang bìa nếu cần</small>
-          </div>
-          <div>
-            <label class="form-label" for="inputStartNumber">Số đầu tiên</label>
-            <input type="number" id="inputStartNumber" class="ws-text-input" value="1" min="1" oninput="onSettingsChange()">
-            <small class="ws-input-hint">Thường bắt đầu từ 1</small>
-          </div>
-        </div>
+        <!-- HÀNG 4: ĐỊNH DẠNG VĂN BẢN (TOOLBAR) -->
+        <div style="margin-bottom: 16px;">
+          <label class="num-section-label">Định dạng văn bản:</label>
+          <div class="typography-toolbar">
+            <!-- Chọn Font -->
+            <select id="selectFontFamily" class="tb-select" onchange="onTypographyChange()" title="Kiểu font chữ">
+              <option value="Arial" selected>Arial</option>
+              <option value="Times New Roman">Times New Roman</option>
+              <option value="Courier">Courier</option>
+            </select>
 
-        <!-- Tóm tắt số trang tài liệu -->
-        <div class="ws-file-summary" style="margin-bottom:12px;">
-          <div class="ws-summary-row">
-            <span><i class="fas fa-file-pdf"></i> Tệp gốc:</span>
-            <strong id="summaryFileName" style="max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">tai_lieu.pdf</strong>
-          </div>
-          <div class="ws-summary-row">
-            <span><i class="fas fa-layer-group"></i> Tổng số trang:</span>
-            <strong id="totalPagesOrig">0 trang</strong>
-          </div>
-          <div class="ws-summary-row">
-            <span><i class="fas fa-map-marker-alt"></i> Vị trí:</span>
-            <strong id="summaryPositionText" style="color:#1e5b9c;">Dưới - Chính giữa</strong>
-          </div>
-          <div class="ws-summary-row">
-            <span><i class="fas fa-eye"></i> Mẫu hiển thị:</span>
-            <strong id="summaryFormatPreview" style="color:#1e5b9c;">1 / 10</strong>
+            <!-- Chọn Cỡ chữ -->
+            <select id="selectFontSize" class="tb-select tb-size" onchange="onTypographyChange()" title="Kích cỡ chữ (pt)">
+              <option value="9">9 pt</option>
+              <option value="10">10 pt</option>
+              <option value="11" selected>11 pt</option>
+              <option value="12">12 pt</option>
+              <option value="14">14 pt</option>
+              <option value="16">16 pt</option>
+              <option value="18">18 pt</option>
+            </select>
+
+            <div class="tb-divider"></div>
+
+            <!-- Nút In đậm -->
+            <button type="button" class="tb-btn" id="btnBold" onclick="toggleBold()" title="In đậm (Bold)">
+              <strong>B</strong>
+            </button>
+
+            <!-- Nút In nghiêng -->
+            <button type="button" class="tb-btn" id="btnItalic" onclick="toggleItalic()" title="In nghiêng (Italic)">
+              <em>I</em>
+            </button>
+
+            <!-- Nút Gạch chân -->
+            <button type="button" class="tb-btn" id="btnUnderline" onclick="toggleUnderline()" title="Gạch chân (Underline)">
+              <u>U</u>
+            </button>
+
+            <!-- Nút Chọn màu chữ -->
+            <button type="button" class="tb-btn tb-btn-color" id="btnColorTrigger" onclick="openColorPicker()" title="Chọn màu chữ">
+              <div class="color-letter-wrap">
+                <span class="color-letter">A</span>
+                <span class="color-underline-bar" id="colorIndicator" style="background:#000000;"></span>
+              </div>
+              <i class="fas fa-caret-down" style="font-size:0.65rem; color:#64748b;"></i>
+            </button>
+            <input type="color" id="inputFontColor" value="#000000" style="position:absolute; opacity:0; width:0; height:0; pointer-events:none;" onchange="onColorPicked(this.value)">
           </div>
         </div>
       </div>

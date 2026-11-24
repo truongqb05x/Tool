@@ -34,6 +34,7 @@ from .convert_service import (
     excel_to_pdf,
     powerpoint_to_pdf,
     pdf_to_images,
+    extract_pdf_embedded_images,
     images_to_pdf
 )
 from .security_service import (
@@ -95,6 +96,7 @@ class PdfService:
 
     # 14. PDF sang ảnh
     pdf_to_images = staticmethod(pdf_to_images)
+    extract_pdf_embedded_images = staticmethod(extract_pdf_embedded_images)
 
     # 15. Ảnh sang PDF
     images_to_pdf = staticmethod(images_to_pdf)

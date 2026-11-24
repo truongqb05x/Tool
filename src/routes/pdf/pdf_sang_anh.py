@@ -31,9 +31,9 @@ def api_pdf_to_images():
             'message': 'Vui lòng chọn 1 tệp tài liệu định dạng PDF hợp lệ.'
         }), 400
 
+    conversion_mode = request.form.get('mode', 'page_to_jpg').strip()
     img_format = request.form.get('format', 'jpg').lower().strip()
     dpi = request.form.get('dpi', 150)
-    page_range = request.form.get('page_range', '').strip()
 
     upload_dir = current_app.config.get('UPLOAD_FOLDER', 'uploads')
     converted_dir = os.path.join(upload_dir, 'converted_images')
@@ -43,7 +43,11 @@ def api_pdf_to_images():
     task_id = str(uuid.uuid4())
     safe_name = secure_filename(file.filename) or 'tailieu.pdf'
     base_name = os.path.splitext(safe_name)[0]
-    download_name = f"{base_name}_images_{img_format}.zip"
+    
+    if conversion_mode == 'extract_images':
+        download_name = f"{base_name}_anh_nhung.zip"
+    else:
+        download_name = f"{base_name}_trang_{img_format}.zip"
 
     temp_input_path = os.path.join(temp_dir, f"{task_id}_{safe_name}")
     output_path = os.path.join(converted_dir, f"{task_id}.zip")
@@ -51,14 +55,21 @@ def api_pdf_to_images():
     try:
         file.save(temp_input_path)
 
-        # Chuyển đổi PDF sang ảnh và nén zip
-        result = PdfService.pdf_to_images(
-            input_path=temp_input_path,
-            output_zip_path=output_path,
-            img_format=img_format,
-            dpi=dpi,
-            page_range_str=page_range
-        )
+        if conversion_mode == 'extract_images':
+            result = PdfService.extract_pdf_embedded_images(
+                input_path=temp_input_path,
+                output_zip_path=output_path,
+                target_format="jpg"
+            )
+            success_msg = f"Đã trích xuất thành công {result['exported_images']} hình ảnh nhúng từ tệp PDF!"
+        else:
+            result = PdfService.pdf_to_images(
+                input_path=temp_input_path,
+                output_zip_path=output_path,
+                img_format=img_format,
+                dpi=dpi
+            )
+            success_msg = f"Đã chuyển đổi thành công {result['exported_images']} trang sang ảnh JPG!"
 
         # Kiểm tra đăng nhập để lưu vào thư mục người dùng nếu có
         user_id = session.get('user_id')
@@ -102,12 +113,12 @@ def api_pdf_to_images():
         return jsonify({
             'status': 'success',
             'success': True,
-            'message': f"Đã chuyển đổi thành công {result['exported_images']} trang sang ảnh {result['format']}!",
+            'message': success_msg,
             'task_id': task_id,
             'download_url': download_url,
             'filename': download_name,
             'format': result['format'],
-            'dpi': result['dpi'],
+            'dpi': result.get('dpi', 'Gốc'),
             'exported_images': result['exported_images'],
             'total_doc_pages': result['total_doc_pages'],
             'result_size': result['result_size'],

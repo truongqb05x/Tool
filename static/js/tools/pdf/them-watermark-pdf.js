@@ -1,14 +1,34 @@
 /* =========================================================
    CÔNG CỤ PDF: THÊM WATERMARK PDF - THEM-WATERMARK-PDF.JS
-   Hỗ trợ xem trước watermark trực quan thời gian thực,
-   tùy chỉnh nội dung chữ, độ mờ trong suốt, góc xoay 45°/0° và màu sắc
+   Hỗ trợ xem trước trực quan thời gian thực,
+   2 chế độ Chèn văn bản (Place text) & Chèn hình ảnh (Place image),
+   lưới vị trí 3x3, Mosaic, độ trong suốt, góc xoay, chọn trang,
+   chọn lớp hiển thị (Over / Below) và gửi API PyMuPDF.
    ========================================================= */
 
 let currentSelectedFile = null;
-let currentTotalPages = 1;
+let currentTotalPages = 2; // Mặc định 2 trang cho xem trước ban đầu
+let currentWatermarkType = 'text'; // 'text' hoặc 'image'
+let currentWatermarkText = 'ToolHub';
+let currentWatermarkImageFile = null;
+let currentWatermarkImageDataUrl = null;
+
+let currentPosition = 'middle-center';
+let currentIsMosaic = false;
+let currentTransparency = 0.25;
 let currentRotation = 45;
-let currentOpacity = 0.25;
-let currentColorHex = '#888888';
+let currentFromPage = 1;
+let currentToPage = 2;
+let currentLayer = 'over';
+
+// Typography settings cho Watermark chữ
+let currentFontFamily = 'Arial';
+let currentFontSize = 36;
+let currentIsBold = false;
+let currentIsItalic = false;
+let currentIsUnderline = false;
+let currentFontColor = '#888888';
+
 let currentDownloadUrl = null;
 let currentDownloadFilename = null;
 
@@ -66,11 +86,9 @@ function handleFileSelected(file) {
   const displaySize = file.size >= 1024 * 1024 ? sizeMb + ' MB' : sizeKb + ' KB';
 
   const nameEl = document.getElementById('selectedFileName');
-  const summaryNameEl = document.getElementById('summaryFileName');
   const sizeEl = document.getElementById('selectedFileSize');
 
   if (nameEl) nameEl.textContent = file.name;
-  if (summaryNameEl) summaryNameEl.textContent = file.name;
   if (sizeEl) sizeEl.textContent = 'Dung lượng: ' + displaySize;
 
   const uploadPanel = document.getElementById('uploadPanel');
@@ -104,11 +122,15 @@ function handleFileSelected(file) {
       const typedarray = new Uint8Array(e.target.result);
       pdfjsLib.getDocument({ data: typedarray }).promise.then(function(pdf) {
         currentTotalPages = pdf.numPages;
-        const totalEl = document.getElementById('totalPagesOrig');
-        if (totalEl) totalEl.textContent = `${currentTotalPages} trang`;
+        currentToPage = currentTotalPages;
+        const toPageInput = document.getElementById('inputToPage');
+        if (toPageInput) {
+          toPageInput.value = currentTotalPages;
+          toPageInput.max = currentTotalPages;
+        }
         updateWatermarkPreview();
       }).catch(function() {
-        currentTotalPages = 1;
+        currentTotalPages = 2;
         updateWatermarkPreview();
       });
     };
@@ -119,98 +141,299 @@ function handleFileSelected(file) {
 }
 
 /**
+ * Chuyển đổi Tab: Chèn văn bản / Chèn hình ảnh
+ */
+function switchWatermarkTab(type) {
+  currentWatermarkType = type;
+
+  const tabText = document.getElementById('tabBtnText');
+  const tabImage = document.getElementById('tabBtnImage');
+  const panelText = document.getElementById('panelTextWatermark');
+  const panelImage = document.getElementById('panelImageWatermark');
+
+  if (type === 'text') {
+    if (tabText) tabText.classList.add('active');
+    if (tabImage) tabImage.classList.remove('active');
+    if (panelText) panelText.style.display = 'block';
+    if (panelImage) panelImage.style.display = 'none';
+  } else {
+    if (tabText) tabText.classList.remove('active');
+    if (tabImage) tabImage.classList.add('active');
+    if (panelText) panelText.style.display = 'none';
+    if (panelImage) panelImage.style.display = 'block';
+  }
+
+  updateWatermarkPreview();
+}
+
+/**
+ * Chọn vị trí trên lưới 3x3
+ */
+function selectGridPosition(pos) {
+  currentPosition = pos;
+
+  const cells = document.querySelectorAll('.grid-pos-3x3 .grid-pos-cell');
+  cells.forEach(cell => {
+    if (cell.dataset.pos === pos) {
+      cell.classList.add('active');
+    } else {
+      cell.classList.remove('active');
+    }
+  });
+
+  updateWatermarkPreview();
+}
+
+/**
+ * Bật/tắt chế độ Mosaic
+ */
+function onMosaicChange(isChecked) {
+  currentIsMosaic = isChecked;
+
+  const chkText = document.getElementById('checkTextMosaic');
+  const chkImg = document.getElementById('checkImageMosaic');
+  if (chkText) chkText.checked = isChecked;
+  if (chkImg) chkImg.checked = isChecked;
+
+  updateWatermarkPreview();
+}
+
+/**
+ * Khi người dùng chọn tệp ảnh watermark
+ */
+function onWatermarkImageSelected(input) {
+  if (input.files && input.files[0]) {
+    const file = input.files[0];
+    if (!file.type.startsWith('image/')) {
+      alert('Vui lòng chỉ chọn tệp hình ảnh (PNG, JPG, JPEG, SVG, WebP).');
+      return;
+    }
+
+    currentWatermarkImageFile = file;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      currentWatermarkImageDataUrl = e.target.result;
+
+      const card = document.getElementById('selectedImageCard');
+      const thumb = document.getElementById('selectedImageThumb');
+      const name = document.getElementById('selectedImageName');
+
+      if (thumb) thumb.src = currentWatermarkImageDataUrl;
+      if (name) name.textContent = file.name;
+      if (card) card.style.display = 'flex';
+
+      updateWatermarkPreview();
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+/**
+ * Xóa hình ảnh watermark đã chọn
+ */
+function removeSelectedWatermarkImage() {
+  currentWatermarkImageFile = null;
+  currentWatermarkImageDataUrl = null;
+
+  const input = document.getElementById('inputWatermarkImage');
+  if (input) input.value = '';
+
+  const card = document.getElementById('selectedImageCard');
+  if (card) card.style.display = 'none';
+
+  updateWatermarkPreview();
+}
+
+/**
+ * Thay đổi độ trong suốt
+ */
+function onTransparencyChange() {
+  const sel = document.getElementById('selectTransparency');
+  if (sel) {
+    currentTransparency = parseFloat(sel.value) || 0.25;
+  }
+  updateWatermarkPreview();
+}
+
+/**
+ * Thay đổi góc xoay
+ */
+function onRotationChange() {
+  const sel = document.getElementById('selectRotation');
+  if (sel) {
+    currentRotation = parseInt(sel.value, 10) || 0;
+  }
+  updateWatermarkPreview();
+}
+
+/**
+ * Thay đổi phạm vi trang
+ */
+function onPagesChange() {
+  const fromEl = document.getElementById('inputFromPage');
+  const toEl = document.getElementById('inputToPage');
+
+  if (fromEl) currentFromPage = parseInt(fromEl.value, 10) || 1;
+  if (toEl) currentToPage = parseInt(toEl.value, 10) || currentTotalPages;
+}
+
+/**
+ * Chọn lớp hiển thị (Trên / Dưới nội dung)
+ */
+function selectLayer(layer) {
+  currentLayer = layer;
+
+  const btnOver = document.getElementById('layerBtnOver');
+  const btnBelow = document.getElementById('layerBtnBelow');
+
+  if (layer === 'over') {
+    if (btnOver) btnOver.classList.add('active');
+    if (btnBelow) btnBelow.classList.remove('active');
+  } else {
+    if (btnOver) btnOver.classList.remove('active');
+    if (btnBelow) btnBelow.classList.add('active');
+  }
+
+  updateWatermarkPreview();
+}
+
+/**
+ * Typography Toolbar Events
+ */
+function onTypographyChange() {
+  const fontSel = document.getElementById('selectFontFamily');
+  const sizeSel = document.getElementById('selectFontSize');
+
+  if (fontSel) currentFontFamily = fontSel.value;
+  if (sizeSel) currentFontSize = parseInt(sizeSel.value, 10) || 36;
+
+  updateWatermarkPreview();
+}
+
+function toggleBold() {
+  currentIsBold = !currentIsBold;
+  const btn = document.getElementById('btnBold');
+  if (btn) btn.classList.toggle('active', currentIsBold);
+  updateWatermarkPreview();
+}
+
+function toggleItalic() {
+  currentIsItalic = !currentIsItalic;
+  const btn = document.getElementById('btnItalic');
+  if (btn) btn.classList.toggle('active', currentIsItalic);
+  updateWatermarkPreview();
+}
+
+function toggleUnderline() {
+  currentIsUnderline = !currentIsUnderline;
+  const btn = document.getElementById('btnUnderline');
+  if (btn) btn.classList.toggle('active', currentIsUnderline);
+  updateWatermarkPreview();
+}
+
+function openColorPicker() {
+  const inp = document.getElementById('inputFontColor');
+  if (inp) inp.click();
+}
+
+function onColorPicked(hex) {
+  currentFontColor = hex || '#888888';
+  const bar = document.getElementById('colorIndicator');
+  if (bar) bar.style.backgroundColor = currentFontColor;
+  updateWatermarkPreview();
+}
+
+/**
  * Cập nhật hiển thị watermark thời gian thực trên khung xem trước
  */
 function updateWatermarkPreview() {
+  const container = document.getElementById('watermarkPreviewContainer');
+  if (!container) return;
+
+  container.innerHTML = '';
+
   const inputEl = document.getElementById('inputWatermarkText');
-  const text = inputEl ? inputEl.value.trim() : 'BẢN QUYỀN';
-  const displayText = text || 'BẢN QUYỀN';
+  currentWatermarkText = inputEl ? inputEl.value.trim() : 'ToolHub';
+  const displayText = currentWatermarkText || 'ToolHub';
 
-  const summaryEl = document.getElementById('summaryWatermarkPreview');
-  if (summaryEl) summaryEl.textContent = displayText;
+  // Tọa độ tính toán theo vị trí 3x3
+  const posMap = {
+    'top-left': { top: '20%', left: '25%' },
+    'top-center': { top: '20%', left: '50%' },
+    'top-right': { top: '20%', left: '75%' },
+    'middle-left': { top: '50%', left: '25%' },
+    'middle-center': { top: '50%', left: '50%' },
+    'middle-right': { top: '50%', left: '75%' },
+    'bottom-left': { top: '80%', left: '25%' },
+    'bottom-center': { top: '80%', left: '50%' },
+    'bottom-right': { top: '80%', left: '75%' }
+  };
 
-  let overlay = document.getElementById('watermarkPreviewOverlay');
-  const preview = document.getElementById('filePreview');
-
-  if (!overlay && preview) {
-    overlay = document.createElement('div');
-    overlay.id = 'watermarkPreviewOverlay';
-    overlay.style.cssText = 'position:absolute; top:50%; left:50%; transform:translate(-50%, -50%) rotate(-45deg); font-size:1.5rem; font-weight:800; color:#888888; opacity:0.25; white-space:nowrap; pointer-events:none; text-transform:uppercase; z-index:10; transition:all 0.2s ease;';
-    preview.appendChild(overlay);
+  // Xác định danh sách tọa độ (nếu mosaic -> 9 điểm)
+  let targetPositions = [];
+  if (currentIsMosaic) {
+    const rows = ['20%', '50%', '80%'];
+    const cols = ['25%', '50%', '75%'];
+    rows.forEach(r => {
+      cols.forEach(c => {
+        targetPositions.push({ top: r, left: c });
+      });
+    });
+  } else {
+    targetPositions.push(posMap[currentPosition] || { top: '50%', left: '50%' });
   }
 
-  if (overlay) {
-    overlay.textContent = displayText;
-    overlay.style.opacity = currentOpacity;
-    overlay.style.color = currentColorHex;
+  // Góc xoay CSS
+  const rotDeg = -currentRotation;
 
-    const rotDeg = currentRotation === 45 ? -45 : 0;
-    overlay.style.transform = `translate(-50%, -50%) rotate(${rotDeg}deg)`;
-  }
-}
+  // Hiển thị lớp dưới nếu layer === 'below'
+  const isBelow = (currentLayer === 'below');
+  const zIndexVal = isBelow ? 5 : 10;
+  const layerFilter = isBelow ? 'blur(0.5px)' : 'none';
 
-/**
- * Chọn nhanh thẻ gợi ý nội dung
- */
-function applyWatermarkTag(tag) {
-  const inputEl = document.getElementById('inputWatermarkText');
-  if (inputEl) {
-    inputEl.value = tag;
-    updateWatermarkPreview();
-  }
-}
+  targetPositions.forEach(p => {
+    const item = document.createElement('div');
+    item.style.position = 'absolute';
+    item.style.top = p.top;
+    item.style.left = p.left;
+    item.style.transform = `translate(-50%, -50%) rotate(${rotDeg}deg)`;
+    item.style.opacity = currentTransparency;
+    item.style.pointerEvents = 'none';
+    item.style.zIndex = zIndexVal;
+    item.style.filter = layerFilter;
+    item.style.transition = 'all 0.2s ease';
+    item.style.whiteSpace = 'nowrap';
+    item.style.userSelect = 'none';
 
-/**
- * Thay đổi góc xoay (45 độ hoặc 0 độ)
- */
-function onWatermarkRotateChange(radio) {
-  const optionBoxes = document.querySelectorAll('.ws-radio-box');
-  optionBoxes.forEach(b => b.classList.remove('selected'));
-  if (radio && radio.closest('.ws-radio-box')) {
-    radio.closest('.ws-radio-box').classList.add('selected');
-  }
+    if (currentWatermarkType === 'image') {
+      if (currentWatermarkImageDataUrl) {
+        const img = document.createElement('img');
+        img.src = currentWatermarkImageDataUrl;
+        img.style.width = currentIsMosaic ? '42px' : '72px';
+        img.style.height = 'auto';
+        img.style.objectFit = 'contain';
+        item.appendChild(img);
+      } else {
+        item.innerHTML = '<span style="font-size:0.75rem; color:#94a3b8; font-weight:700; border:1px dashed #cbd5e1; padding:4px 8px; border-radius:4px; background:rgba(255,255,255,0.8);">[Ảnh Watermark]</span>';
+      }
+    } else {
+      // Text Watermark
+      item.textContent = displayText;
+      item.style.fontFamily = currentFontFamily;
+      item.style.fontSize = currentIsMosaic ? `${Math.max(10, currentFontSize * 0.4)}px` : `${Math.max(12, currentFontSize * 0.65)}px`;
+      item.style.fontWeight = currentIsBold ? '700' : '600';
+      item.style.fontStyle = currentIsItalic ? 'italic' : 'normal';
+      item.style.textDecoration = currentIsUnderline ? 'underline' : 'none';
+      item.style.color = currentFontColor;
+    }
 
-  currentRotation = parseInt(radio.value, 10) || 45;
-  updateWatermarkPreview();
-}
-
-/**
- * Thay đổi độ trong suốt (Opacity)
- */
-function onOpacityChange(val) {
-  const num = parseInt(val, 10) || 25;
-  currentOpacity = num / 100.0;
-
-  const display = document.getElementById('opacityDisplayVal');
-  if (display) display.textContent = `${num}%`;
-
-  updateWatermarkPreview();
-}
-
-/**
- * Chọn màu sắc chữ Watermark
- */
-function selectColor(colorHex, btn) {
-  currentColorHex = colorHex;
-
-  const btns = document.querySelectorAll('.color-pick-btn');
-  btns.forEach(b => {
-    b.classList.remove('active');
-    b.style.borderColor = '#cbd5e1';
-    b.style.background = '#fff';
+    container.appendChild(item);
   });
-
-  if (btn) {
-    btn.classList.add('active');
-    btn.style.borderColor = '#1e5b9c';
-    btn.style.background = '#f1f5f9';
-  }
-
-  updateWatermarkPreview();
 }
 
 /**
- * Gửi yêu cầu chèn Watermark lên API Backend
+ * Gửi yêu cầu chèn watermark lên API Backend
  */
 function executeToolAction() {
   if (!currentSelectedFile) {
@@ -218,8 +441,10 @@ function executeToolAction() {
     return;
   }
 
-  const inputEl = document.getElementById('inputWatermarkText');
-  const text = inputEl ? inputEl.value.trim() : 'BẢN QUYỀN';
+  if (currentWatermarkType === 'image' && !currentWatermarkImageFile) {
+    alert('Vui lòng bấm "CHỌN HÌNH ẢNH" để tải lên ảnh logo bản quyền.');
+    return;
+  }
 
   const btn = document.getElementById('btnExecute');
   if (btn) {
@@ -229,10 +454,24 @@ function executeToolAction() {
 
   const formData = new FormData();
   formData.append('file', currentSelectedFile);
-  formData.append('watermark_text', text);
+  formData.append('watermark_type', currentWatermarkType);
+  formData.append('watermark_text', currentWatermarkText || 'BẢN QUYỀN');
+  if (currentWatermarkType === 'image' && currentWatermarkImageFile) {
+    formData.append('watermark_image', currentWatermarkImageFile);
+  }
+  formData.append('position', currentPosition);
+  formData.append('is_mosaic', currentIsMosaic ? 'true' : 'false');
   formData.append('rotation', currentRotation);
-  formData.append('opacity', currentOpacity);
-  formData.append('color_hex', currentColorHex);
+  formData.append('opacity', currentTransparency);
+  formData.append('from_page', currentFromPage);
+  if (currentToPage) formData.append('to_page', currentToPage);
+  formData.append('layer', currentLayer);
+  formData.append('color_hex', currentFontColor);
+  formData.append('font_family', currentFontFamily);
+  formData.append('font_size', currentFontSize);
+  formData.append('is_bold', currentIsBold ? 'true' : 'false');
+  formData.append('is_italic', currentIsItalic ? 'true' : 'false');
+  formData.append('is_underline', currentIsUnderline ? 'true' : 'false');
 
   fetch('/pdf/api/them-watermark-pdf', {
     method: 'POST',
@@ -251,7 +490,7 @@ function executeToolAction() {
 
       const metaEl = document.getElementById('downloadMeta');
       if (metaEl) {
-        metaEl.innerHTML = `Đã đóng dấu bản quyền cho <strong>${data.data.total_pages} trang</strong>. Dung lượng hoàn tất: <strong>${data.data.result_size_formatted}</strong>.`;
+        metaEl.innerHTML = `Đã hoàn tất đóng dấu bản quyền cho <strong>${data.data.total_pages} trang</strong>. Dung lượng hoàn tất: <strong>${data.data.result_size_formatted}</strong>.`;
       }
 
       const saveNotice = document.getElementById('saveAccountNotice');
@@ -315,11 +554,8 @@ function resetFileSelection() {
   const fileInput = document.getElementById('fileInput');
   if (fileInput) fileInput.value = '';
 
-  const totalEl = document.getElementById('totalPagesOrig');
-  if (totalEl) totalEl.textContent = '0 trang';
-
-  const overlay = document.getElementById('watermarkPreviewOverlay');
-  if (overlay) overlay.remove();
+  const container = document.getElementById('watermarkPreviewContainer');
+  if (container) container.innerHTML = '';
 
   const uploadPanel = document.getElementById('uploadPanel');
   const toolWorkspace = document.getElementById('toolWorkspace');
