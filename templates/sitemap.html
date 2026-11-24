@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sơ Đồ Trang Web (Sitemap) — Danh Mục Toàn Bộ Tiện Ích | ToolHub</title>
+  <meta name="description" content="Sơ đồ cấu trúc toàn bộ công cụ và trang tiện ích trực tuyến trên ToolHub: Nén PDF, gộp PDF, chỉnh sửa ảnh, lập trình, văn bản...">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../static/css/layout/layout.css">
+  <link rel="icon" type="image/png" href="../static/img/logo.png">
+  <style>
+    .sitemap-container {
+      max-width: 1080px;
+      margin: 30px auto;
+      padding: 0 16px;
+    }
+    .sitemap-card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .sitemap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .sitemap-link-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #f9fafb;
+      border: 1px solid #f3f4f6;
+      border-radius: 6px;
+      text-decoration: none;
+      color: #1f2937;
+      font-size: 0.92rem;
+      transition: all 0.15s ease;
+    }
+    .sitemap-link-item:hover {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #2563eb;
+      transform: translateX(3px);
+    }
+    .sitemap-header {
+      border-bottom: 2px solid #e5e7eb;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="container">
+      <a href="/" class="logo" style="text-decoration:none;">
+        <img src="../static/img/logo.png" alt="ToolHub Logo" class="logo-img">
+        <div class="logo-text">ToolHub</div>
+      </a>
+      <div class="header-actions">
+        <a href="/" class="btn btn-login" style="text-decoration:none;"><i class="fas fa-home me-1"></i> Trang Chủ</a>
+        <a href="/sitemap.xml" target="_blank" class="btn btn-register" style="text-decoration:none;"><i class="fas fa-code me-1"></i> XML Sitemap</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="sitemap-container">
+    <div class="sitemap-header">
+      <div>
+        <h1 style="font-size: 1.6rem; color: #1e3a8a; margin: 0 0 4px;"><i class="fas fa-sitemap me-2"></i>Sơ Đồ Trang Web (HTML Sitemap)</h1>
+        <p style="color: #6b7280; margin: 0; font-size: 0.95rem;">Tổng hợp danh mục tất cả công cụ và tiện ích trực tuyến trên hệ thống ToolHub</p>
+      </div>
+      <div>
+        <span style="background: #dbeafe; color: #1e40af; font-size: 0.85rem; padding: 4px 10px; border-radius: 12px; font-weight: 600;">
+          {{ urls|length }} Đường Dẫn
+        </span>
+      </div>
+    </div>
+
+    <div class="sitemap-card">
+      <h3 style="font-size: 1.15rem; color: #1f2937; margin: 0 0 12px;"><i class="fas fa-layer-group text-primary me-2"></i>Danh Sách Toàn Bộ Công Cụ &amp; Tiện Ích</h3>
+      <div class="sitemap-grid">
+        {% for item in urls %}
+        <a href="{{ item.path }}" class="sitemap-link-item" title="{{ item.title }}">
+          <i class="fas fa-angle-right" style="color: #3b82f6; font-size: 0.8rem;"></i>
+          <span style="font-weight: 500;">{{ item.title.replace(' - ToolHub', '') }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,490 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Báo Cáo & Thống Kê Lưu Lượng — ToolHub Admin{% endblock %}
+{% block page_title %}Báo cáo &amp; Thống kê lưu lượng{% endblock %}
+{% block page_subtitle %}Thống kê lưu lượng truyền tải, lượt sử dụng từng công cụ và hiệu suất hệ thống theo chu kỳ{% endblock %}
+
+{% block page_actions %}
+<!-- Bộ chọn chu kỳ thống kê thuần Bootstrap 5 -->
+<div class="btn-group shadow-sm" role="group" id="periodButtonGroup" aria-label="Chọn chu kỳ">
+  <button type="button" class="btn btn-sm btn-outline-primary period-btn {% if period == 'today' %}active{% endif %}" onclick="changePeriod('today')">Hôm nay</button>
+  <button type="button" class="btn btn-sm btn-outline-primary period-btn {% if period == '7days' or not period %}active{% endif %}" onclick="changePeriod('7days')">7 ngày qua</button>
+  <button type="button" class="btn btn-sm btn-outline-primary period-btn {% if period == '30days' %}active{% endif %}" onclick="changePeriod('30days')">30 ngày qua</button>
+  <button type="button" class="btn btn-sm btn-outline-primary period-btn {% if period == 'month' %}active{% endif %}" onclick="changePeriod('month')">Tháng này</button>
+  <button type="button" class="btn btn-sm btn-outline-primary period-btn {% if period == 'year' %}active{% endif %}" onclick="changePeriod('year')">Năm nay</button>
+</div>
+<button type="button" class="btn btn-sm btn-primary shadow-sm ms-2" onclick="refreshAnalytics()">
+  <i class="bi bi-arrow-clockwise me-1"></i> Làm mới
+</button>
+{% endblock %}
+
+{% block content %}
+<!-- =========================================================
+     1. THẺ KPI TỔNG HỢP THEO CHU KỲ
+     ========================================================= -->
+<div class="row g-3 mb-4">
+  <!-- Tổng lượt dùng -->
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card shadow-sm border-0 rounded-3 p-3 h-100">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="text-body-secondary small fw-bold text-uppercase d-block mb-1">Tổng lượt sử dụng</span>
+          <h3 class="fw-bold mb-0 text-dark" id="kpiTotalRequests">{{ "{:,}".format(data.total_requests) }}</h3>
+          <small class="text-success fw-semibold"><i class="bi bi-graph-up-arrow"></i> Chu kỳ: <span id="kpiPeriodLabel">{{ data.period_label }}</span></small>
+        </div>
+        <div class="rounded-3 bg-primary-subtle text-primary p-3 fs-3 d-flex align-items-center justify-content-center" style="width:48px; height:48px;">
+          <i class="bi bi-activity"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tổng lưu lượng -->
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card shadow-sm border-0 rounded-3 p-3 h-100">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="text-body-secondary small fw-bold text-uppercase d-block mb-1">Tổng lưu lượng</span>
+          <h3 class="fw-bold mb-0 text-dark" id="kpiTotalBandwidth">{{ data.total_bandwidth_formatted }}</h3>
+          <small class="text-primary fw-semibold"><i class="bi bi-cloud-arrow-down"></i> Tải &amp; xử lý tệp</small>
+        </div>
+        <div class="rounded-3 bg-success-subtle text-success p-3 fs-3 d-flex align-items-center justify-content-center" style="width:48px; height:48px;">
+          <i class="bi bi-hdd-network"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tỷ lệ thành công -->
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card shadow-sm border-0 rounded-3 p-3 h-100">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="text-body-secondary small fw-bold text-uppercase d-block mb-1">Tỷ lệ thành công</span>
+          <h3 class="fw-bold mb-0 text-dark" id="kpiSuccessRate">{{ data.success_rate }}%</h3>
+          <small class="text-success fw-semibold"><i class="bi bi-shield-check"></i> Ổn định cao</small>
+        </div>
+        <div class="rounded-3 bg-info-subtle text-info p-3 fs-3 d-flex align-items-center justify-content-center" style="width:48px; height:48px;">
+          <i class="bi bi-check2-circle"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Thời gian xử lý trung bình -->
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card shadow-sm border-0 rounded-3 p-3 h-100">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="text-body-secondary small fw-bold text-uppercase d-block mb-1">Thời gian trung bình</span>
+          <h3 class="fw-bold mb-0 text-dark" id="kpiAvgDuration">{{ data.avg_duration_sec }}s</h3>
+          <small class="text-warning-emphasis fw-semibold"><i class="bi bi-lightning-charge"></i> Xử lý PyMuPDF &amp; Pillow</small>
+        </div>
+        <div class="rounded-3 bg-warning-subtle text-warning p-3 fs-3 d-flex align-items-center justify-content-center" style="width:48px; height:48px;">
+          <i class="bi bi-stopwatch"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     2. LƯỚI BIỂU ĐỒ THEO CHU KỲ (CHART.JS)
+     ========================================================= -->
+<div class="row g-3 mb-4">
+  <!-- Biểu đồ Đường & Diện tích: Lưu lượng và lượt dùng theo thời gian -->
+  <div class="col-12 col-lg-8">
+    <div class="card shadow-sm border-0 rounded-3 h-100">
+      <div class="card-header bg-white border-bottom py-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <h6 class="fw-bold mb-0">
+          <i class="bi bi-graph-up text-primary me-2"></i>Lưu lượng &amp; Lượt sử dụng theo chu kỳ (<span id="chartPeriodTitle">{{ data.period_label }}</span>)
+        </h6>
+        <div class="d-flex align-items-center gap-3 small">
+          <span class="d-flex align-items-center gap-1">
+            <span style="width:12px; height:12px; background:rgba(13, 110, 253, 0.85); display:inline-block; border-radius:3px;"></span>
+            Lượt dùng (lần)
+          </span>
+          <span class="d-flex align-items-center gap-1">
+            <span style="width:12px; height:12px; background:rgba(13, 202, 240, 0.7); display:inline-block; border-radius:3px;"></span>
+            Lưu lượng (MB)
+          </span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div style="position:relative; height:300px; width:100%;">
+          <canvas id="periodTrafficChartCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Biểu đồ Tròn: Phân bổ các công cụ trong chu kỳ -->
+  <div class="col-12 col-lg-4">
+    <div class="card shadow-sm border-0 rounded-3 h-100">
+      <div class="card-header bg-white border-bottom py-3">
+        <h6 class="fw-bold mb-0">
+          <i class="bi bi-pie-chart-fill text-info me-2"></i>Phân bổ lượt dùng theo công cụ
+        </h6>
+      </div>
+      <div class="card-body">
+        <div style="position:relative; height:200px; width:100%;">
+          <canvas id="toolDistributionChartCanvas"></canvas>
+        </div>
+        <div class="mt-3 small" id="toolLegendList">
+          <!-- Render động chú thích phần trăm -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     3. BẢNG CHI TIẾT LƯỢT DÙNG & LƯU LƯỢNG TỪNG CÔNG CỤ
+     ========================================================= -->
+<div class="card shadow-sm border-0 rounded-3">
+  <div class="card-header bg-white border-bottom py-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
+    <div>
+      <h6 class="fw-bold mb-0">
+        <i class="bi bi-table text-primary me-2"></i>Thống kê chi tiết các công cụ trong chu kỳ
+      </h6>
+      <small class="text-body-secondary">Bảng dữ liệu lượt gọi API và băng thông tiêu thụ theo từng tính năng</small>
+    </div>
+    <div class="col-12 col-sm-4 col-md-3">
+      <div class="input-group input-group-sm">
+        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-body-secondary"></i></span>
+        <input type="text" class="form-control border-start-0" id="toolTableSearch" placeholder="Lọc theo tên công cụ..." oninput="filterToolTable(this.value)">
+      </div>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0" id="toolsAnalyticsTable">
+      <thead class="table-light small text-uppercase text-body-secondary">
+        <tr>
+          <th>Tên công cụ</th>
+          <th>Danh mục</th>
+          <th class="text-end">Lượt sử dụng</th>
+          <th class="text-end">Lưu lượng</th>
+          <th class="text-center">Thời gian TB</th>
+          <th class="text-center">Tỷ lệ thành công</th>
+          <th class="text-center">Trạng thái</th>
+        </tr>
+      </thead>
+      <tbody id="toolsAnalyticsTableBody">
+        {% for tool in data.tools_table %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-primary-subtle text-primary p-2 rounded-2">
+                <i class="bi bi-tools"></i>
+              </span>
+              <div>
+                <strong class="d-block text-dark">{{ tool.title }}</strong>
+                <small class="text-body-secondary font-monospace">{{ tool.slug }}</small>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ tool.category }}</span>
+          </td>
+          <td class="text-end fw-bold text-dark">{{ "{:,}".format(tool.count) }}</td>
+          <td class="text-end font-monospace text-primary fw-semibold">{{ tool.bandwidth_formatted }}</td>
+          <td class="text-center">{{ tool.avg_duration_sec }}s</td>
+          <td class="text-center">
+            <div class="d-inline-flex align-items-center gap-2" style="min-width: 120px;">
+              <div class="progress flex-grow-1" style="height: 6px;">
+                <div class="progress-bar bg-success" style="width: {{ tool.success_rate }}%"></div>
+              </div>
+              <small class="fw-bold">{{ tool.success_rate }}%</small>
+            </div>
+          </td>
+          <td class="text-center">
+            {% if tool.is_enabled %}
+            <span class="badge text-bg-success"><i class="bi bi-check-circle me-1"></i>Đang bật</span>
+            {% else %}
+            <span class="badge text-bg-secondary"><i class="bi bi-pause-circle me-1"></i>Tạm tắt</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Thuần Bootstrap 5 + Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Biến lưu trữ đối tượng Chart.js toàn cục
+let trafficChartInstance = null;
+let distributionChartInstance = null;
+let currentPeriod = '{{ period or "7days" }}';
+
+// Bảng màu Bootstrap chuẩn
+const CHART_COLORS = [
+  '#0d6efd', '#0dcaf0', '#198754', '#ffc107', '#fd7e14', '#6f42c1', '#20c997', '#d63384'
+];
+
+document.addEventListener('DOMContentLoaded', function() {
+  // Dữ liệu khởi tạo từ Jinja2
+  const initialData = {{ data | tojson | safe }};
+  renderCharts(initialData);
+  renderLegend(initialData.tool_distribution);
+});
+
+/**
+ * Vẽ hoặc cập nhật cả 2 biểu đồ
+ */
+function renderCharts(data) {
+  const ts = data.time_series || { labels: [], counts: [], bandwidth_mb: [] };
+  const dist = data.tool_distribution || { labels: [], counts: [], percentages: [] };
+
+  // 1. Biểu đồ Đường & Diện tích (Line/Bar)
+  const trafficCanvas = document.getElementById('periodTrafficChartCanvas');
+  if (trafficCanvas) {
+    const ctx = trafficCanvas.getContext('2d');
+    if (trafficChartInstance) {
+      trafficChartInstance.destroy();
+    }
+
+    trafficChartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ts.labels,
+        datasets: [
+          {
+            type: 'bar',
+            label: 'Lượt sử dụng (lần)',
+            data: ts.counts,
+            backgroundColor: 'rgba(13, 110, 253, 0.8)',
+            borderColor: '#0d6efd',
+            borderRadius: 6,
+            yAxisID: 'y'
+          },
+          {
+            type: 'line',
+            label: 'Lưu lượng (MB)',
+            data: ts.bandwidth_mb,
+            borderColor: '#0dcaf0',
+            backgroundColor: 'rgba(13, 202, 240, 0.15)',
+            borderWidth: 2,
+            tension: 0.35,
+            fill: true,
+            yAxisID: 'y1'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          mode: 'index',
+          intersect: false
+        },
+        scales: {
+          y: {
+            type: 'linear',
+            display: true,
+            position: 'left',
+            beginAtZero: true,
+            title: { display: true, text: 'Lượt sử dụng', font: { size: 11 } },
+            grid: { color: 'rgba(0,0,0,0.05)' }
+          },
+          y1: {
+            type: 'linear',
+            display: true,
+            position: 'right',
+            beginAtZero: true,
+            title: { display: true, text: 'Lưu lượng (MB)', font: { size: 11 } },
+            grid: { drawOnChartArea: false }
+          },
+          x: {
+            grid: { display: false }
+          }
+        },
+        plugins: {
+          legend: { display: false }
+        }
+      }
+    });
+  }
+
+  // 2. Biểu đồ Doughnut Phân bổ công cụ
+  const distCanvas = document.getElementById('toolDistributionChartCanvas');
+  if (distCanvas) {
+    const ctx = distCanvas.getContext('2d');
+    if (distributionChartInstance) {
+      distributionChartInstance.destroy();
+    }
+
+    distributionChartInstance = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: dist.labels,
+        datasets: [{
+          data: dist.counts.length ? dist.counts : [1],
+          backgroundColor: CHART_COLORS.slice(0, dist.labels.length || 1),
+          borderWidth: 2,
+          borderColor: '#ffffff'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        cutout: '68%'
+      }
+    });
+  }
+}
+
+/**
+ * Hiển thị danh sách chú thích phần trăm công cụ
+ */
+function renderLegend(dist) {
+  const container = document.getElementById('toolLegendList');
+  if (!container || !dist || !dist.labels || !dist.labels.length) {
+    if (container) container.innerHTML = '<div class="text-body-secondary text-center small py-2">Chưa có lượt sử dụng trong chu kỳ này</div>';
+    return;
+  }
+
+  container.innerHTML = dist.labels.map((label, idx) => {
+    const color = CHART_COLORS[idx % CHART_COLORS.length];
+    const pct = dist.percentages[idx] || 0;
+    const count = dist.counts[idx] || 0;
+    return `
+      <div class="d-flex align-items-center justify-content-between mb-1">
+        <span class="d-flex align-items-center gap-2 text-truncate me-2" style="max-width: 70%;">
+          <span style="width:10px; height:10px; border-radius:50%; background:${color}; display:inline-block; flex-shrink:0;"></span>
+          <span class="text-truncate">${label}</span>
+        </span>
+        <div class="text-end">
+          <strong class="text-dark">${count}</strong>
+          <small class="text-body-secondary ms-1">(${pct}%)</small>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/**
+ * Chuyển đổi chu kỳ thống kê (Hôm nay, 7 ngày, 30 ngày, Tháng này, Năm nay)
+ */
+async function changePeriod(period) {
+  currentPeriod = period;
+
+  // Cập nhật trạng thái active trên Button Group
+  const buttons = document.querySelectorAll('#periodButtonGroup .period-btn');
+  buttons.forEach(btn => btn.classList.remove('active'));
+  event.target.classList.add('active');
+
+  // Gọi API lấy số liệu theo chu kỳ
+  await fetchAndApplyAnalytics(period);
+}
+
+/**
+ * Làm mới dữ liệu chu kỳ hiện tại
+ */
+async function refreshAnalytics() {
+  await fetchAndApplyAnalytics(currentPeriod);
+  showToast('Đã làm mới dữ liệu thống kê lưu lượng!', 'success');
+}
+
+/**
+ * Gọi API backend và cập nhật UI mượt mà
+ */
+async function fetchAndApplyAnalytics(period) {
+  try {
+    const res = await fetch(`/admin/api/analytics?period=${period}`);
+    if (!res.ok) throw new Error('Không thể tải dữ liệu');
+
+    const json = await res.json();
+    if (!json.success || !json.data) return;
+
+    const data = json.data;
+
+    // 1. Cập nhật các thẻ KPI
+    document.getElementById('kpiTotalRequests').textContent = data.total_requests.toLocaleString('vi-VN');
+    document.getElementById('kpiTotalBandwidth').textContent = data.total_bandwidth_formatted;
+    document.getElementById('kpiSuccessRate').textContent = data.success_rate + '%';
+    document.getElementById('kpiAvgDuration').textContent = data.avg_duration_sec + 's';
+    document.getElementById('kpiPeriodLabel').textContent = data.period_label;
+    document.getElementById('chartPeriodTitle').textContent = data.period_label;
+
+    // 2. Cập nhật biểu đồ
+    renderCharts(data);
+    renderLegend(data.tool_distribution);
+
+    // 3. Cập nhật bảng chi tiết công cụ
+    renderTable(data.tools_table);
+
+  } catch (err) {
+    showToast('Lỗi khi tải dữ liệu chu kỳ: ' + err.message, 'warn');
+  }
+}
+
+/**
+ * Cập nhật nội dung bảng chi tiết công cụ
+ */
+function renderTable(tools) {
+  const tbody = document.getElementById('toolsAnalyticsTableBody');
+  if (!tbody) return;
+
+  if (!tools || !tools.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-body-secondary">Không có dữ liệu trong chu kỳ này</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = tools.map(t => `
+    <tr>
+      <td>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-primary-subtle text-primary p-2 rounded-2">
+            <i class="bi bi-tools"></i>
+          </span>
+          <div>
+            <strong class="d-block text-dark">${t.title}</strong>
+            <small class="text-body-secondary font-monospace">${t.slug}</small>
+          </div>
+        </div>
+      </td>
+      <td>
+        <span class="badge bg-secondary-subtle text-secondary-emphasis">${t.category}</span>
+      </td>
+      <td class="text-end fw-bold text-dark">${t.count.toLocaleString('vi-VN')}</td>
+      <td class="text-end font-monospace text-primary fw-semibold">${t.bandwidth_formatted}</td>
+      <td class="text-center">${t.avg_duration_sec}s</td>
+      <td class="text-center">
+        <div class="d-inline-flex align-items-center gap-2" style="min-width: 120px;">
+          <div class="progress flex-grow-1" style="height: 6px;">
+            <div class="progress-bar bg-success" style="width: ${t.success_rate}%"></div>
+          </div>
+          <small class="fw-bold">${t.success_rate}%</small>
+        </div>
+      </td>
+      <td class="text-center">
+        ${t.is_enabled ? 
+          '<span class="badge text-bg-success"><i class="bi bi-check-circle me-1"></i>Đang bật</span>' : 
+          '<span class="badge text-bg-secondary"><i class="bi bi-pause-circle me-1"></i>Tạm tắt</span>'}
+      </td>
+    </tr>
+  `).join('');
+}
+
+/**
+ * Lọc nhanh bảng theo tên công cụ
+ */
+function filterToolTable(keyword) {
+  const term = keyword.toLowerCase().trim();
+  const rows = document.querySelectorAll('#toolsAnalyticsTableBody tr');
+  rows.forEach(row => {
+    const text = row.textContent.toLowerCase();
+    row.style.display = text.includes(term) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

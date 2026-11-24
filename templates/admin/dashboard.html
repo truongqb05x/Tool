@@ -1,0 +1,238 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Bảng Điều Khiển — ToolHub Admin{% endblock %}
+{% block page_title %}Bảng điều khiển hệ thống{% endblock %}
+{% block page_subtitle %}Tổng hợp hoạt động, lưu lượng và hiệu suất các công cụ ToolHub thời gian thực{% endblock %}
+
+{% block content %}
+<!-- 4 Thẻ KPI Metrics Bootstrap 5 -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card shadow-sm border-0 rounded-3 p-3 h-100">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="text-body-secondary small fw-bold text-uppercase d-block mb-1">Tổng người dùng</span>
+          <h3 class="fw-bold mb-0 text-dark">{{ "{:,}".format(metrics.total_users) if metrics else "1" }}</h3>
+          <small class="text-success fw-semibold"><i class="bi bi-person-check-fill"></i> {{ metrics.active_users if metrics else 1 }} đang hoạt động</small>
+        </div>
+        <div class="rounded-3 bg-primary-subtle text-primary p-3 fs-3 d-flex align-items-center justify-content-center" style="width:48px; height:48px;">
+          <i class="bi bi-people"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card shadow-sm border-0 rounded-3 p-3 h-100">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="text-body-secondary small fw-bold text-uppercase d-block mb-1">Xử lý hôm nay</span>
+          <h3 class="fw-bold mb-0 text-dark">{{ "{:,}".format(metrics.today_requests) if metrics else "0" }}</h3>
+          <small class="text-success fw-semibold"><i class="bi bi-lightning-charge"></i> Lượt yêu cầu xử lý</small>
+        </div>
+        <div class="rounded-3 bg-success-subtle text-success p-3 fs-3 d-flex align-items-center justify-content-center" style="width:48px; height:48px;">
+          <i class="bi bi-lightning-charge"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card shadow-sm border-0 rounded-3 p-3 h-100">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="text-body-secondary small fw-bold text-uppercase d-block mb-1">Tiết kiệm lưu trữ</span>
+          <h3 class="fw-bold mb-0 text-dark">{{ metrics.saved_storage_formatted if metrics else "0 B" }}</h3>
+          <small class="text-primary fw-semibold"><i class="bi bi-file-earmark-zip"></i> {{ metrics.total_files if metrics else 0 }} tệp trong CSDL</small>
+        </div>
+        <div class="rounded-3 bg-warning-subtle text-warning p-3 fs-3 d-flex align-items-center justify-content-center" style="width:48px; height:48px;">
+          <i class="bi bi-database"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card shadow-sm border-0 rounded-3 p-3 h-100">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="text-body-secondary small fw-bold text-uppercase d-block mb-1">Tỷ lệ thành công</span>
+          <h3 class="fw-bold mb-0 text-dark">{{ metrics.success_rate if metrics else "100" }}%</h3>
+          <small class="text-success fw-semibold"><i class="bi bi-shield-check"></i> Ổn định cao</small>
+        </div>
+        <div class="rounded-3 bg-info-subtle text-info p-3 fs-3 d-flex align-items-center justify-content-center" style="width:48px; height:48px;">
+          <i class="bi bi-shield-check"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lưới Biểu Đồ Thống Kê Nhanh -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-lg-8">
+    <div class="card shadow-sm border-0 rounded-3 h-100">
+      <div class="card-header bg-white border-bottom py-3 d-flex align-items-center justify-content-between">
+        <h6 class="fw-bold mb-0"><i class="bi bi-bar-chart-fill text-primary me-2"></i>Lưu lượng xử lý 7 ngày gần nhất</h6>
+        <a href="/admin/analytics" class="btn btn-sm btn-outline-primary">Xem chi tiết chu kỳ &rarr;</a>
+      </div>
+      <div class="card-body">
+        <div style="position:relative; height:260px; width:100%;">
+          <canvas id="weeklyChartCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-4">
+    <div class="card shadow-sm border-0 rounded-3 h-100">
+      <div class="card-header bg-white border-bottom py-3">
+        <h6 class="fw-bold mb-0"><i class="bi bi-pie-chart-fill text-info me-2"></i>Phân bổ nhóm công cụ</h6>
+      </div>
+      <div class="card-body">
+        <div style="position:relative; height:180px; width:100%;">
+          <canvas id="categoryPieCanvas"></canvas>
+        </div>
+        <div class="mt-3 small" id="toolDistributionList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bảng Hoạt Động Gần Đây Trong Hệ Thống -->
+<div class="card shadow-sm border-0 rounded-3">
+  <div class="card-header bg-white border-bottom py-3 d-flex align-items-center justify-content-between">
+    <h6 class="fw-bold mb-0"><i class="bi bi-activity text-primary me-2"></i>Nhật ký hoạt động xử lý gần đây</h6>
+    <a href="/admin/files" class="text-decoration-none small fw-bold">Xem toàn bộ tệp &rarr;</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light small text-uppercase text-body-secondary">
+        <tr>
+          <th>Công cụ sử dụng</th>
+          <th>Người thực hiện</th>
+          <th>Dung lượng</th>
+          <th>Thời gian xử lý</th>
+          <th>Thời điểm</th>
+          <th>Trạng thái</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if metrics and metrics.recent_activities %}
+          {% for act in metrics.recent_activities %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-primary-subtle text-primary p-2 rounded-2"><i class="bi bi-tools"></i></span>
+                <strong class="text-dark">{{ act.tool_title }}</strong>
+              </div>
+            </td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="rounded-circle bg-secondary-subtle text-secondary fw-bold d-flex align-items-center justify-content-center" style="width:28px; height:28px; font-size:0.75rem;">
+                  {{ act.user_display[:2].upper() }}
+                </div>
+                <span>{{ act.user_display }}</span>
+              </div>
+            </td>
+            <td class="font-monospace text-primary fw-semibold">{{ act.file_size_formatted }}</td>
+            <td>{{ act.duration_sec }}s</td>
+            <td class="text-body-secondary small">{{ act.created_at_formatted }}</td>
+            <td>
+              {% if act.status == 'success' %}
+              <span class="badge text-bg-success"><i class="bi bi-check-circle me-1"></i>Thành công</span>
+              {% else %}
+              <span class="badge text-bg-danger"><i class="bi bi-exclamation-triangle me-1"></i>Lỗi</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="6" class="text-center py-4 text-body-secondary">Chưa có hoạt động nào được ghi nhận hôm nay.</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async function() {
+  try {
+    // Tải dữ liệu 7 ngày cho biểu đồ Dashboard từ API
+    const res = await fetch('/admin/api/analytics?period=7days');
+    if (res.ok) {
+      const json = await res.json();
+      if (json.success && json.data) {
+        const ts = json.data.time_series;
+        const dist = json.data.tool_distribution;
+
+        // Chart 1: Bar Chart
+        const weeklyCanvas = document.getElementById('weeklyChartCanvas');
+        if (weeklyCanvas && typeof Chart !== 'undefined') {
+          new Chart(weeklyCanvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: ts.labels,
+              datasets: [{
+                label: 'Lượt xử lý',
+                data: ts.counts,
+                backgroundColor: 'rgba(13, 110, 253, 0.85)',
+                borderRadius: 6
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } }
+            }
+          });
+        }
+
+        // Chart 2: Doughnut Chart
+        const pieCanvas = document.getElementById('categoryPieCanvas');
+        if (pieCanvas && typeof Chart !== 'undefined') {
+          const colors = ['#0d6efd', '#0dcaf0', '#198754', '#ffc107', '#fd7e14', '#6f42c1'];
+          new Chart(pieCanvas.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+              labels: dist.labels,
+              datasets: [{
+                data: dist.counts.length ? dist.counts : [1],
+                backgroundColor: colors.slice(0, dist.labels.length || 1)
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              cutout: '70%'
+            }
+          });
+        }
+
+        const listContainer = document.getElementById('toolDistributionList');
+        if (listContainer && dist.labels) {
+          const colors = ['#0d6efd', '#0dcaf0', '#198754', '#ffc107', '#fd7e14', '#6f42c1'];
+          listContainer.innerHTML = dist.labels.slice(0, 4).map((name, i) => `
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <span class="d-flex align-items-center gap-2 text-truncate" style="max-width:70%;">
+                <span style="width:10px; height:10px; border-radius:50%; background:${colors[i]}; display:inline-block; flex-shrink:0;"></span>
+                <span class="text-truncate">${name}</span>
+              </span>
+              <strong class="text-dark">${dist.percentages[i] || 0}%</strong>
+            </div>
+          `).join('');
+        }
+      }
+    }
+  } catch (e) {
+    console.error('Lỗi nạp biểu đồ dashboard:', e);
+  }
+});
+</script>
+{% endblock %}

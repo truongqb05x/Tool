@@ -6,7 +6,15 @@ CHỈ chứa các định nghĩa Schema ORM, kết nối và cơ chế Auto-Migr
 =========================================================
 """
 
-from .models import Base, User
+from .models import (
+    Base,
+    User,
+    UserFile,
+    ToolConfig,
+    ToolUsageLog,
+    SystemSetting,
+    format_size
+)
 from .connection import (
     get_engine,
     init_db,
@@ -18,6 +26,11 @@ from .connection import (
 __all__ = [
     'Base',
     'User',
+    'UserFile',
+    'ToolConfig',
+    'ToolUsageLog',
+    'SystemSetting',
+    'format_size',
     'get_engine',
     'init_db',
     'sync_schema',

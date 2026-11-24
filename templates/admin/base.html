@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="vi" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Bảng Điều Khiển Quản Trị — ToolHub Admin{% endblock %}</title>
+
+  <!-- Thuần Bootstrap 5.3 CSS & Bootstrap Icons (Không dùng CSS bổ trợ bên ngoài) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css">
+  <link rel="icon" type="image/png" href="../../static/img/logo.png">
+  {% block extra_head %}{% endblock %}
+</head> 
+<body class="bg-body-tertiary">
+
+  <!-- =========================================================
+       1. TOPBAR QUẢN TRỊ (BOOTSTRAP 5 STICKY NAVBAR)
+       ========================================================= -->
+  <header class="navbar sticky-top bg-dark flex-md-nowrap p-0 shadow" data-bs-theme="dark">
+    <!-- Brand Logo -->
+    <a class="navbar-brand col-md-3 col-lg-2 me-0 px-3 fs-6 text-white fw-bold d-flex align-items-center gap-2" href="/admin/dashboard">
+      <img src="../../static/img/logo.png" alt="Logo" width="28" height="28">
+      <span>ToolHub <span class="badge text-bg-primary small" style="font-size:0.65rem;">Admin</span></span>
+    </a>
+
+    <!-- Mobile Menu Button -->
+    <ul class="navbar-nav flex-row d-md-none">
+      <li class="nav-item text-nowrap">
+        <button class="nav-link px-3 text-white" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="false" aria-label="Toggle navigation">
+          <i class="bi bi-list fs-3"></i>
+        </button>
+      </li>
+    </ul>
+
+    <!-- Quick Search Bar (Menu & Tên Tính Năng) -->
+    <div class="w-100 px-3 d-none d-md-block position-relative" style="max-width: 480px;">
+      <div class="input-group input-group-sm">
+        <span class="input-group-text bg-dark-subtle border-0 text-white-50"><i class="bi bi-search"></i></span>
+        <input class="form-control form-control-sm bg-dark-subtle border-0 text-white" type="text" id="globalSearchInput" placeholder="Tìm kiếm: Menu trang, Tên tính năng... (Ctrl+K)" autocomplete="off">
+        <button class="btn btn-sm btn-dark border-0 text-white-50 d-none" type="button" id="clearSearchBtn" onclick="clearAdminSearch()"><i class="bi bi-x-circle"></i></button>
+      </div>
+
+      <!-- Dropdown Popup Kết quả tìm kiếm: Nền trắng sáng, tương phản cao, tách biệt khỏi Header Dark -->
+      <div id="globalSearchResults" class="dropdown-menu shadow-lg border w-100 mt-2 p-2 bg-white" data-bs-theme="light" style="display: none; max-height: 440px; overflow-y: auto; z-index: 1090; border-color: #cbd5e1 !important; box-shadow: 0 12px 30px rgba(0,0,0,0.3) !important;">
+        <!-- Nhóm 1: Nav Menu -->
+        <div id="navMenuSection" class="mb-2">
+          <div class="px-2 py-1 mb-1 border-bottom d-flex align-items-center justify-content-between" style="background:#f1f5f9; border-radius:4px;">
+            <span class="text-uppercase text-primary fw-bold small" style="font-size: 0.72rem; letter-spacing:0.5px;">
+              <i class="bi bi-compass-fill me-1"></i> Trang Menu Quản Trị
+            </span>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size:0.65rem;" id="navMenuCountBadge">0</span>
+          </div>
+          <div id="navMenuResults"></div>
+        </div>
+
+        <!-- Nhóm 2: Tên tính năng -->
+        <div id="featuresSection">
+          <div class="px-2 py-1 mb-1 border-bottom d-flex align-items-center justify-content-between" style="background:#f1f5f9; border-radius:4px;">
+            <span class="text-uppercase text-success fw-bold small" style="font-size: 0.72rem; letter-spacing:0.5px;">
+              <i class="bi bi-tools me-1"></i> Tên Tính Năng Hệ Thống
+            </span>
+            <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size:0.65rem;" id="featuresCountBadge">0</span>
+          </div>
+          <div id="featuresResults"></div>
+        </div>
+
+        <!-- Trạng thái không có kết quả -->
+        <div id="noResultsNotice" class="text-center py-3 text-secondary small d-none" style="color: #64748b !important;">
+          <i class="bi bi-search me-1"></i> Không tìm thấy kết quả phù hợp.
+        </div>
+      </div>
+    </div>
+
+    <!-- Header Right Actions -->
+    <div class="navbar-nav flex-row align-items-center px-3 gap-2">
+      <a href="/" target="_blank" class="btn btn-outline-light btn-sm text-nowrap">
+        <i class="bi bi-box-arrow-up-right me-1"></i> Xem Web
+      </a>
+      <button class="btn btn-sm btn-outline-danger border-0 text-white" onclick="logoutAdmin()" title="Đăng xuất">
+        <i class="bi bi-box-arrow-right fs-5"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       2. CONTAINER LAYOUT (SIDEBAR + MAIN CONTENT)
+       ========================================================= -->
+  <div class="container-fluid">
+    <div class="row">
+      
+      <!-- ===== SIDEBAR THUẦN BOOTSTRAP 5 (OFFCANVAS-MD) ===== -->
+      <div class="sidebar border-end col-md-3 col-lg-2 p-0 bg-body-tertiary">
+        <div class="offcanvas-md offcanvas-end bg-body-tertiary min-vh-100" tabindex="-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
+          
+          <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title fw-bold" id="sidebarMenuLabel">
+              <i class="bi bi-shield-check text-primary me-2"></i>ToolHub Admin
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebarMenu" aria-label="Close"></button>
+          </div>
+
+          <div class="offcanvas-body d-md-flex flex-column p-0 pt-lg-3 overflow-y-auto">
+            
+            <!-- Nhóm 1: Tổng quan -->
+            <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-3 mb-1 text-body-secondary text-uppercase fw-bold" style="font-size:0.7rem;">
+              <span>Tổng quan</span>
+            </h6>
+            <ul class="nav nav-pills flex-column px-2 mb-3">
+              <li class="nav-item">
+                <a class="nav-link {% if active_page == 'dashboard' %}active{% else %}text-body-secondary{% endif %} d-flex align-items-center gap-2" href="/admin/dashboard">
+                  <i class="bi bi-speedometer2"></i> Bảng điều khiển
+                </a>
+              </li>
+            </ul>
+
+            <!-- Nhóm 2: Quản lý tài nguyên -->
+            <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-2 mb-1 text-body-secondary text-uppercase fw-bold" style="font-size:0.7rem;">
+              <span>Quản lý tài nguyên</span>
+            </h6>
+            <ul class="nav nav-pills flex-column px-2 mb-3">
+              <li class="nav-item">
+                <a class="nav-link {% if active_page == 'users' %}active{% else %}text-body-secondary{% endif %} d-flex align-items-center gap-2" href="/admin/users">
+                  <i class="bi bi-people"></i> Quản lý người dùng
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link {% if active_page == 'files' %}active{% else %}text-body-secondary{% endif %} d-flex align-items-center gap-2" href="/admin/files">
+                  <i class="bi bi-file-earmark-text"></i> Lịch sử tệp xử lý
+                </a>
+              </li>
+            </ul>
+
+            <!-- Nhóm 3: Công cụ hệ thống -->
+            <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-2 mb-1 text-body-secondary text-uppercase fw-bold" style="font-size:0.7rem;">
+              <span>Công cụ hệ thống</span>
+            </h6>
+            <ul class="nav nav-pills flex-column px-2 mb-3">
+              <li class="nav-item">
+                <a class="nav-link {% if active_page == 'tools' %}active{% else %}text-body-secondary{% endif %} d-flex align-items-center gap-2" href="/admin/tools">
+                  <i class="bi bi-tools"></i> Quản lý công cụ
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link {% if active_page == 'analytics' %}active{% else %}text-body-secondary{% endif %} d-flex align-items-center gap-2" href="/admin/analytics">
+                  <i class="bi bi-graph-up-arrow"></i> Báo cáo &amp; Thống kê
+                </a>
+              </li>
+            </ul>
+
+            <!-- Nhóm 4: Hệ thống & Cài đặt -->
+            <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-2 mb-1 text-body-secondary text-uppercase fw-bold" style="font-size:0.7rem;">
+              <span>Hệ thống &amp; Cài đặt</span>
+            </h6>
+            <ul class="nav nav-pills flex-column px-2 mb-auto">
+              <li class="nav-item">
+                <a class="nav-link {% if active_page == 'settings' %}active{% else %}text-body-secondary{% endif %} d-flex align-items-center gap-2" href="/admin/settings">
+                  <i class="bi bi-sliders"></i> Cài đặt hệ thống
+                </a>
+              </li>
+            </ul>
+
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ===== MAIN CONTENT (CỘT PHẢI) ===== -->
+      <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+        
+        <!-- Header Tiêu Đề Trang -->
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-1 pb-3 mb-3 border-bottom">
+          <div>
+            <h2 class="h3 fw-bold mb-1">{% block page_title %}Tiêu đề trang{% endblock %}</h2>
+            <p class="text-body-secondary small mb-0">{% block page_subtitle %}Mô tả trang quản trị{% endblock %}</p>
+          </div>
+          <div class="btn-toolbar mb-2 mb-md-0 gap-2">
+            {% block page_actions %}
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="location.reload()">
+              <i class="bi bi-arrow-clockwise me-1"></i> Làm mới
+            </button>
+            <button type="button" class="btn btn-sm btn-primary shadow-sm" onclick="showToast('Đã tạo báo cáo xuất khẩu PDF thành công!', 'success')">
+              <i class="bi bi-download me-1"></i> Xuất báo cáo
+            </button>
+            {% endblock %}
+          </div>
+        </div>
+
+        <!-- Khối Nội Dung Chính Của Từng Trang -->
+        {% block content %}{% endblock %}
+
+      </main>
+
+    </div>
+  </div>
+
+  <!-- Thuần Bootstrap 5.3 Bundle JS & Common Admin Script -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../static/js/admin/admin-common.js"></script>
+  {% block scripts %}{% endblock %}
+
+</body>
+</html>

@@ -45,6 +45,19 @@ def save_user_file(
     db_session.add(user_file)
     db_session.commit()
     db_session.refresh(user_file)
+
+    # Ghi nhận log sử dụng công cụ vào hệ thống quản trị
+    try:
+        from .admin_service import log_tool_usage
+        log_tool_usage(
+            tool_slug=tool_slug,
+            user_id=user_id,
+            status='success',
+            file_size=file_size
+        )
+    except Exception:
+        pass
+
     return user_file
 
 

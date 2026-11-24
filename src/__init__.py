@@ -29,6 +29,10 @@ def create_app():
     # Khởi tạo Cơ sở dữ liệu SQLite & tự động đồng bộ Schema
     init_db(app.config.get('DATABASE_URI'))
 
+    # Khởi tạo dữ liệu ban đầu cho hệ thống quản trị và cấu hình
+    from .services.admin_service import seed_initial_data
+    seed_initial_data()
+
     # Tự động đóng session sau mỗi request
     @app.teardown_appcontext
     def shutdown_session(exception=None):

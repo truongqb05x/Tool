@@ -1,0 +1,93 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Cài Đặt Hệ Thống — ToolHub Admin{% endblock %}
+{% block page_title %}Cài đặt hệ thống ToolHub{% endblock %}
+{% block page_subtitle %}Cấu hình tham số lưu trữ, bảo mật và chế độ bảo trì máy chủ lưu trực tiếp vào CSDL SQLite{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0 rounded-3">
+  <div class="card-header bg-white border-bottom py-3">
+    <h6 class="fw-bold mb-0"><i class="bi bi-sliders text-primary me-2"></i>Tham số cấu hình hệ sinh thái ToolHub</h6>
+  </div>
+  <div class="card-body p-4" style="max-width: 680px;">
+    
+    <form id="systemSettingsForm" onsubmit="event.preventDefault(); saveSystemSettings();">
+      <div class="mb-3">
+        <label class="form-label small fw-semibold" for="inputAppName">Tên nền tảng</label>
+        <input type="text" class="form-control" id="inputAppName" name="app_name" value="{{ settings.get('app_name', 'ToolHub Portal') }}">
+        <div class="form-text">Tên thương hiệu xuất hiện trên tiêu đề và thanh điều hướng.</div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label small fw-semibold" for="inputMaxUpload">Dung lượng tải lên tối đa mỗi tệp (MB)</label>
+        <input type="number" class="form-control" id="inputMaxUpload" name="max_upload_size_mb" value="{{ settings.get('max_upload_size_mb', '100') }}" min="5" max="500">
+        <div class="form-text">Mặc định 100 MB cho mỗi tệp người dùng tải lên.</div>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label small fw-semibold" for="inputRetention">Thời gian lưu trữ tệp kết quả (Ngày)</label>
+        <input type="number" class="form-control" id="inputRetention" name="file_retention_days" value="{{ settings.get('file_retention_days', '30') }}" min="1" max="365">
+        <div class="form-text">Các file đã xử lý sẽ tự động hết hạn và dọn dẹp sau số ngày này để tối ưu ổ đĩa máy chủ.</div>
+      </div>
+
+      <div class="card bg-light border p-3 mb-4 rounded-3">
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" id="switchMaintenance" name="maintenance_mode" {% if settings.get('maintenance_mode') == 'true' %}checked{% endif %}>
+          <label class="form-check-label fw-semibold" for="switchMaintenance">Chế độ bảo trì hệ thống</label>
+          <div class="text-body-secondary small">Khi kích hoạt, người dùng sẽ nhận được trang thông báo bảo trì tạm thời.</div>
+        </div>
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input" type="checkbox" id="switchReg" name="allow_registration" {% if settings.get('allow_registration') != 'false' %}checked{% endif %}>
+          <label class="form-check-label fw-semibold" for="switchReg">Cho phép người dùng mới đăng ký tài khoản tự do</label>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary fw-bold shadow-sm" id="btnSaveSettings">
+        <i class="bi bi-floppy me-1"></i> Lưu cấu hình hệ thống
+      </button>
+    </form>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+/**
+ * Lưu các thiết lập cấu hình vào CSDL
+ */
+async function saveSystemSettings() {
+  const btn = document.getElementById('btnSaveSettings');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Đang lưu...';
+
+  const payload = {
+    app_name: document.getElementById('inputAppName').value.trim(),
+    max_upload_size_mb: document.getElementById('inputMaxUpload').value,
+    file_retention_days: document.getElementById('inputRetention').value,
+    maintenance_mode: document.getElementById('switchMaintenance').checked ? 'true' : 'false',
+    allow_registration: document.getElementById('switchReg').checked ? 'true' : 'false'
+  };
+
+  try {
+    const res = await fetch('/admin/api/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+    if (res.ok && data.success) {
+      showToast(data.message || 'Đã lưu cấu hình thành công!', 'success');
+    } else {
+      showToast(data.message || 'Lỗi khi lưu cài đặt.', 'warn');
+    }
+  } catch (err) {
+    showToast('Lỗi kết nối: ' + err.message, 'warn');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-floppy me-1"></i> Lưu cấu hình hệ thống';
+  }
+}
+</script>
+{% endblock %}

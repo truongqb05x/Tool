@@ -1,0 +1,167 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Quản Lý Người Dùng — ToolHub Admin{% endblock %}
+{% block page_title %}Quản lý người dùng{% endblock %}
+{% block page_subtitle %}Danh sách tài khoản thành viên trong Cơ sở dữ liệu SQLite và kiểm soát trạng thái hoạt động{% endblock %}
+
+{% block page_actions %}
+<button type="button" class="btn btn-sm btn-outline-secondary" onclick="location.reload()">
+  <i class="bi bi-arrow-clockwise me-1"></i> Làm mới
+</button>
+{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0 rounded-3">
+  
+  <!-- Thanh công cụ tìm kiếm và lọc -->
+  <div class="card-header bg-white border-bottom py-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
+    <div class="input-group" style="max-width:380px;">
+      <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
+      <input type="text" class="form-control border-start-0 ps-0" id="userSearchInput" placeholder="Tìm kiếm theo email..." value="{{ search_query or '' }}" oninput="filterUserTable(this.value)">
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge text-bg-primary fs-6 fw-normal">Tổng: {{ total_users or (users|length) }} thành viên</span>
+    </div>
+  </div>
+
+  <!-- Bảng danh sách người dùng -->
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0" id="usersTable">
+      <thead class="table-light small text-uppercase text-body-secondary">
+        <tr>
+          <th>Mã ID</th>
+          <th>Tài khoản</th>
+          <th>Email</th>
+          <th>Vai trò</th>
+          <th>Đăng nhập cuối</th>
+          <th>Ngày tạo</th>
+          <th>Trạng thái</th>
+          <th class="text-end">Hành động</th>
+        </tr>
+      </thead>
+      <tbody id="userTableBody">
+        {% if users and users|length > 0 %}
+          {% for u in users %}
+          <tr data-user-id="{{ u.id }}">
+            <td><span class="font-monospace fw-bold">#USR-{{ "%03d"|format(u.id) }}</span></td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="rounded-circle {% if u.role == 'admin' %}bg-danger-subtle text-danger{% else %}bg-primary-subtle text-primary{% endif %} fw-bold d-flex align-items-center justify-content-center" style="width:34px; height:34px; font-size:0.85rem;">
+                  {{ u.name[:2].upper() if u.name else "US" }}
+                </div>
+                <div>
+                  <strong>{{ u.name }}</strong>
+                  {% if u.role == 'admin' %}
+                  <span class="badge text-bg-danger ms-1" style="font-size:0.65rem;">ADMIN</span>
+                  {% endif %}
+                </div>
+              </div>
+            </td>
+            <td><span class="text-body">{{ u.email }}</span></td>
+            <td>
+              {% if u.role == 'admin' %}
+              <span class="badge text-bg-danger">Quản trị viên</span>
+              {% else %}
+              <span class="badge text-bg-secondary">Người dùng</span>
+              {% endif %}
+            </td>
+            <td class="small text-body-secondary">
+              {{ u.last_login_at[:10] if u.last_login_at else "Chưa đăng nhập" }}
+            </td>
+            <td class="small text-body-secondary">
+              {{ u.created_at[:10] if u.created_at else "---" }}
+            </td>
+            <td>
+              <span class="badge status-badge {% if u.is_active %}text-bg-success{% else %}text-bg-danger{% endif %}">
+                {% if u.is_active %}
+                <i class="bi bi-check-circle me-1"></i>Hoạt động
+                {% else %}
+                <i class="bi bi-lock me-1"></i>Đã khóa
+                {% endif %}
+              </span>
+            </td>
+            <td class="text-end">
+              {% if u.role != 'admin' %}
+              <button type="button" class="btn {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %} btn-sm py-1 px-2 toggle-lock-btn" onclick="toggleUserLock({{ u.id }}, this)">
+                {% if u.is_active %}
+                <i class="bi bi-lock me-1"></i>Khóa
+                {% else %}
+                <i class="bi bi-unlock me-1"></i>Mở khóa
+                {% endif %}
+              </button>
+              {% else %}
+              <span class="text-body-secondary small italic">Bảo vệ</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="8" class="text-center py-4 text-body-secondary">Không tìm thấy người dùng nào.</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+/**
+ * Khóa hoặc Mở khóa tài khoản người dùng trực tiếp vào Database
+ */
+async function toggleUserLock(userId, btn) {
+  btn.disabled = true;
+  const originalHtml = btn.innerHTML;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span>';
+
+  try {
+    const res = await fetch(`/admin/api/users/${userId}/toggle-status`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' }
+    });
+
+    const data = await res.json();
+    if (res.ok && data.success) {
+      const row = btn.closest('tr');
+      const badge = row.querySelector('.status-badge');
+
+      if (data.is_active) {
+        badge.className = 'badge status-badge text-bg-success';
+        badge.innerHTML = '<i class="bi bi-check-circle me-1"></i>Hoạt động';
+        btn.className = 'btn btn-outline-danger btn-sm py-1 px-2 toggle-lock-btn';
+        btn.innerHTML = '<i class="bi bi-lock me-1"></i>Khóa';
+      } else {
+        badge.className = 'badge status-badge text-bg-danger';
+        badge.innerHTML = '<i class="bi bi-lock me-1"></i>Đã khóa';
+        btn.className = 'btn btn-outline-success btn-sm py-1 px-2 toggle-lock-btn';
+        btn.innerHTML = '<i class="bi bi-unlock me-1"></i>Mở khóa';
+      }
+      showToast(data.message, data.is_active ? 'success' : 'warn');
+    } else {
+      showToast(data.message || 'Thao tác thất bại', 'warn');
+      btn.innerHTML = originalHtml;
+    }
+  } catch (err) {
+    showToast('Lỗi kết nối: ' + err.message, 'warn');
+    btn.innerHTML = originalHtml;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/**
+ * Tìm kiếm nhanh trên bảng
+ */
+function filterUserTable(term) {
+  const query = term.toLowerCase().trim();
+  const rows = document.querySelectorAll('#userTableBody tr');
+  rows.forEach(r => {
+    const text = r.textContent.toLowerCase();
+    r.style.display = text.includes(query) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

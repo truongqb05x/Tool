@@ -1,0 +1,124 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Lịch Sử Tệp Xử Lý — ToolHub Admin{% endblock %}
+{% block page_title %}Lịch sử tệp xử lý hệ thống{% endblock %}
+{% block page_subtitle %}Danh sách tệp tin kết quả được lưu trữ trong CSDL và hỗ trợ xóa giải phóng dung lượng máy chủ{% endblock %}
+
+{% block page_actions %}
+<button type="button" class="btn btn-sm btn-outline-secondary" onclick="location.reload()">
+  <i class="bi bi-arrow-clockwise me-1"></i> Làm mới
+</button>
+{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0 rounded-3">
+  
+  <div class="card-header bg-white border-bottom py-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
+    <div class="input-group" style="max-width:380px;">
+      <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
+      <input type="text" class="form-control border-start-0 ps-0" id="fileSearchInput" placeholder="Tìm kiếm tên file, công cụ..." value="{{ search_query or '' }}" oninput="filterFileTable(this.value)">
+    </div>
+    <div>
+      <span class="badge text-bg-secondary fs-6 fw-normal">Tổng: {{ files|length }} tệp</span>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0" id="filesTable">
+      <thead class="table-light small text-uppercase text-body-secondary">
+        <tr>
+          <th>Mã tệp</th>
+          <th>Tên tệp</th>
+          <th>Công cụ</th>
+          <th>Dung lượng</th>
+          <th>Chủ sở hữu</th>
+          <th>Thời điểm tạo</th>
+          <th class="text-end">Hành động</th>
+        </tr>
+      </thead>
+      <tbody id="fileTableBody">
+        {% if files and files|length > 0 %}
+          {% for f in files %}
+          <tr id="fileRow-{{ f.id }}">
+            <td><span class="font-monospace fw-bold">#F-{{ "%04d"|format(f.id) }}</span></td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi {% if f.file_type == 'pdf' %}bi-filetype-pdf text-danger{% elif f.file_type in ['jpg','jpeg','png','webp'] %}bi-filetype-png text-success{% else %}bi-file-earmark text-primary{% endif %} fs-5"></i>
+                <div class="text-truncate" style="max-width: 260px;" title="{{ f.original_name }}">
+                  <strong class="text-dark d-block text-truncate">{{ f.file_name }}</strong>
+                  <small class="text-body-secondary text-truncate d-block">{{ f.original_name }}</small>
+                </div>
+              </div>
+            </td>
+            <td><span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ f.tool_title }}</span></td>
+            <td class="font-monospace fw-bold text-dark">{{ f.file_size_formatted }}</td>
+            <td><span class="small text-body">{{ f.user_email }}</span></td>
+            <td class="small text-body-secondary">{{ f.created_at[:10] if f.created_at else "---" }}</td>
+            <td class="text-end">
+              <a href="{{ f.download_url }}" class="btn btn-sm btn-outline-primary me-1" title="Tải về"><i class="bi bi-download"></i></a>
+              <button class="btn btn-sm btn-outline-danger" onclick="deleteFileItem({{ f.id }}, this)" title="Xóa vĩnh viễn"><i class="bi bi-trash"></i></button>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="7" class="text-center py-4 text-body-secondary">Chưa có tệp tin nào được lưu trong cơ sở dữ liệu.</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+/**
+ * Xóa vĩnh viễn tệp tin khỏi đĩa cứng và DB
+ */
+async function deleteFileItem(fileId, btn) {
+  if (!confirm(`Bạn có chắc chắn muốn xóa vĩnh viễn tệp tin #F-${fileId} khỏi máy chủ?`)) {
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span>';
+
+  try {
+    const res = await fetch(`/admin/api/files/${fileId}`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' }
+    });
+
+    const data = await res.json();
+    if (res.ok && data.success) {
+      const row = document.getElementById(`fileRow-${fileId}`) || btn.closest('tr');
+      row.style.transition = 'all 0.3s ease';
+      row.style.opacity = '0';
+      setTimeout(() => row.remove(), 300);
+      showToast(data.message, 'success');
+    } else {
+      showToast(data.message || 'Xóa tệp thất bại', 'warn');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="bi bi-trash"></i>';
+    }
+  } catch (err) {
+    showToast('Lỗi khi xóa tệp: ' + err.message, 'warn');
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-trash"></i>';
+  }
+}
+
+/**
+ * Lọc nhanh bảng tệp tin
+ */
+function filterFileTable(term) {
+  const query = term.toLowerCase().trim();
+  const rows = document.querySelectorAll('#fileTableBody tr');
+  rows.forEach(r => {
+    const text = r.textContent.toLowerCase();
+    r.style.display = text.includes(query) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

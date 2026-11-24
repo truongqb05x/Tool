@@ -39,6 +39,7 @@ class User(Base):
     id = Column(Integer, primary_key=True, autoincrement=True)
     email = Column(String(255), unique=True, nullable=False, index=True)
     password_hash = Column(String(255), nullable=False)
+    role = Column(String(50), default='user', nullable=False)  # 'admin' hoặc 'user'
     is_active = Column(Boolean, default=True, nullable=False)
     last_login_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
@@ -66,6 +67,8 @@ class User(Base):
             'id': self.id,
             'email': self.email,
             'name': display_name.capitalize(),
+            'role': self.role or 'user',
+            'is_admin': (self.role == 'admin'),
             'is_active': self.is_active,
             'last_login_at': (self.last_login_at.isoformat() + 'Z') if self.last_login_at else None,
             'created_at': (self.created_at.isoformat() + 'Z') if self.created_at else None
@@ -123,3 +126,106 @@ class UserFile(Base):
 
     def __repr__(self):
         return f"<UserFile id={self.id} user_id={self.user_id} file_name='{self.file_name}'>"
+
+
+class ToolConfig(Base):
+    """
+    Bảng cấu hình công cụ hệ thống (tool_configs):
+    Quản lý danh sách các công cụ, phân loại, trạng thái Bật/Tắt (is_enabled).
+    """
+    __tablename__ = 'tool_configs'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    slug = Column(String(100), unique=True, nullable=False, index=True)
+    title = Column(String(150), nullable=False)
+    category = Column(String(50), default='pdf', nullable=False)  # pdf, image, dev, text, utility
+    description = Column(String(255), nullable=True)
+    icon = Column(String(100), default='bi-tools')
+    route_url = Column(String(150), nullable=True)
+    is_enabled = Column(Boolean, default=True, nullable=False)
+    disabled_reason = Column(String(255), nullable=True)  # Lý do / Thông báo khi công cụ bị tạm tắt
+    sort_order = Column(Integer, default=0)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    def to_dict(self) -> dict:
+        return {
+            'id': self.id,
+            'slug': self.slug,
+            'title': self.title,
+            'category': self.category,
+            'description': self.description or '',
+            'icon': self.icon or 'bi-tools',
+            'route_url': self.route_url or f"/{self.category}/{self.slug}",
+            'is_enabled': self.is_enabled,
+            'disabled_reason': self.disabled_reason or '',
+            'sort_order': self.sort_order,
+            'created_at': (self.created_at.isoformat() + 'Z') if self.created_at else None,
+            'updated_at': (self.updated_at.isoformat() + 'Z') if self.updated_at else None
+        }
+
+    def __repr__(self):
+        return f"<ToolConfig slug='{self.slug}' enabled={self.is_enabled}>"
+
+
+class ToolUsageLog(Base):
+    """
+    Bảng nhật ký sử dụng công cụ & lưu lượng (tool_usage_logs):
+    Ghi nhận mỗi lượt thực thi công cụ để phục vụ báo cáo, thống kê lưu lượng và lượt dùng theo chu kỳ.
+    """
+    __tablename__ = 'tool_usage_logs'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    tool_slug = Column(String(100), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True)
+    status = Column(String(20), default='success', nullable=False)  # 'success', 'error'
+    file_size = Column(Integer, default=0, nullable=False)          # Dung lượng dữ liệu xử lý (bytes)
+    duration_ms = Column(Integer, default=0, nullable=False)        # Thời gian xử lý (mili giây)
+    ip_address = Column(String(50), nullable=True)
+    error_message = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+
+    user = relationship('User', backref=backref('usage_logs', lazy='dynamic'))
+
+    def to_dict(self) -> dict:
+        return {
+            'id': self.id,
+            'tool_slug': self.tool_slug,
+            'user_id': self.user_id,
+            'status': self.status,
+            'file_size': self.file_size,
+            'file_size_formatted': format_size(self.file_size),
+            'duration_ms': self.duration_ms,
+            'duration_sec': round(self.duration_ms / 1000.0, 2) if self.duration_ms else 0,
+            'ip_address': self.ip_address,
+            'created_at': (self.created_at.isoformat() + 'Z') if self.created_at else None
+        }
+
+    def __repr__(self):
+        return f"<ToolUsageLog id={self.id} tool='{self.tool_slug}' status='{self.status}'>"
+
+
+class SystemSetting(Base):
+    """
+    Bảng cấu hình hệ thống (system_settings):
+    Lưu trữ cấu hình toàn cục: dung lượng upload, chế độ bảo trì, thời gian lưu file...
+    """
+    __tablename__ = 'system_settings'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    key = Column(String(100), unique=True, nullable=False, index=True)
+    value = Column(Text, nullable=False)
+    description = Column(String(255), nullable=True)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    def to_dict(self) -> dict:
+        return {
+            'id': self.id,
+            'key': self.key,
+            'value': self.value,
+            'description': self.description,
+            'updated_at': (self.updated_at.isoformat() + 'Z') if self.updated_at else None
+        }
+
+    def __repr__(self):
+        return f"<SystemSetting key='{self.key}' value='{self.value}'>"
