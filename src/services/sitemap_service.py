@@ -30,12 +30,12 @@ STATIC_PAGES = [
 FALLBACK_TOOL_URLS = [
     # PDF Tools
     "/pdf/nen-pdf", "/pdf/gop-pdf", "/pdf/tach-pdf", "/pdf/xoay-pdf",
-    "/pdf/them-so-trang-pdf", "/pdf/them-watermark-pdf", "/pdf/pdf-sang-word",
-    "/pdf/word-sang-pdf", "/pdf/pdf-sang-excel", "/pdf/excel-sang-pdf",
-    "/pdf/pdf-sang-powerpoint", "/pdf/powerpoint-sang-pdf", "/pdf/pdf-sang-anh",
+    "/pdf/them-so-trang-pdf", "/pdf/them-watermark-pdf",
+    "/pdf/word-sang-pdf", "/pdf/excel-sang-pdf",
+    "/pdf/powerpoint-sang-pdf", "/pdf/pdf-sang-anh",
     "/pdf/anh-sang-pdf", "/pdf/xoa-trang-pdf", "/pdf/sap-xep-trang-pdf",
     "/pdf/trich-xuat-trang-pdf", "/pdf/chinh-sua-pdf", "/pdf/bao-ve-pdf",
-    "/pdf/mo-khoa-pdf", "/pdf/ky-pdf", "/pdf/so-sanh-pdf", "/pdf/ocr-pdf", "/pdf/doc-thong-tin-pdf",
+    "/pdf/mo-khoa-pdf",
 
     # Image Tools
     "/anh/nen-anh", "/anh/thay-doi-kich-thuoc", "/anh/cat-anh",
@@ -89,7 +89,7 @@ def get_all_sitemap_urls(base_url: str = "") -> List[Dict[str, Any]]:
 
             route = t.route_url or f"/{t.category}/{t.slug}"
             full_loc = f"{clean_base}{route}"
-            prio = "0.9" if t.slug in ("nen-pdf", "gop-pdf", "pdf-sang-word", "nen-anh") else "0.8"
+            prio = "0.9" if t.slug in ("nen-pdf", "gop-pdf", "nen-anh") else "0.8"
             lastmod = t.updated_at.strftime("%Y-%m-%d") if t.updated_at else today_str
 
             urls_map[full_loc] = {

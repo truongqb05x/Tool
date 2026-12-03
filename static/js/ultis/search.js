@@ -10,9 +10,6 @@ const TOOL_DATA = [
   { name: 'Xóa trang PDF', key: 'xoa-trang-pdf', icon: 'fa-trash-alt', cat: 'Công cụ PDF', url: '/pdf/xoa-trang-pdf' },
   { name: 'Sắp xếp trang PDF', key: 'sap-xep-trang-pdf', icon: 'fa-sort-amount-down', cat: 'Công cụ PDF', url: '/pdf/sap-xep-trang-pdf' },
   { name: 'Trích xuất trang PDF', key: 'trich-xuat-trang-pdf', icon: 'fa-file-export', cat: 'Công cụ PDF', url: '/pdf/trich-xuat-trang-pdf' },
-  { name: 'Chuyển PDF sang Word', key: 'pdf-sang-word', icon: 'fa-file-word', cat: 'Công cụ PDF', url: '/pdf/pdf-sang-word' },
-  { name: 'Chuyển PDF sang Excel', key: 'pdf-sang-excel', icon: 'fa-file-excel', cat: 'Công cụ PDF', url: '/pdf/pdf-sang-excel' },
-  { name: 'Chuyển PDF sang PowerPoint', key: 'pdf-sang-powerpoint', icon: 'fa-file-powerpoint', cat: 'Công cụ PDF', url: '/pdf/pdf-sang-powerpoint' },
   { name: 'Chuyển Word sang PDF', key: 'word-sang-pdf', icon: 'fa-file-word', cat: 'Công cụ PDF', url: '/pdf/word-sang-pdf' },
   { name: 'Chuyển Excel sang PDF', key: 'excel-sang-pdf', icon: 'fa-file-excel', cat: 'Công cụ PDF', url: '/pdf/excel-sang-pdf' },
   { name: 'Chuyển PowerPoint sang PDF', key: 'powerpoint-sang-pdf', icon: 'fa-file-powerpoint', cat: 'Công cụ PDF', url: '/pdf/powerpoint-sang-pdf' },
@@ -23,10 +20,6 @@ const TOOL_DATA = [
   { name: 'Thêm watermark PDF', key: 'them-watermark-pdf', icon: 'fa-stamp', cat: 'Công cụ PDF', url: '/pdf/them-watermark-pdf' },
   { name: 'Bảo vệ PDF bằng mật khẩu', key: 'bao-ve-pdf', icon: 'fa-lock', cat: 'Công cụ PDF', url: '/pdf/bao-ve-pdf' },
   { name: 'Mở khóa PDF', key: 'mo-khoa-pdf', icon: 'fa-unlock-alt', cat: 'Công cụ PDF', url: '/pdf/mo-khoa-pdf' },
-  { name: 'Ký PDF', key: 'ky-pdf', icon: 'fa-signature', cat: 'Công cụ PDF', url: '/pdf/ky-pdf' },
-  { name: 'So sánh PDF', key: 'so-sanh-pdf', icon: 'fa-columns', cat: 'Công cụ PDF', url: '/pdf/so-sanh-pdf' },
-  { name: 'OCR PDF', key: 'ocr-pdf', icon: 'fa-eye', cat: 'Công cụ PDF', url: '/pdf/ocr-pdf' },
-  { name: 'Đọc thông tin PDF', key: 'doc-thong-tin-pdf', icon: 'fa-info-circle', cat: 'Công cụ PDF', url: '/pdf/doc-thong-tin-pdf' },
 
   // CÁC CÔNG CỤ DANH MỤC KHÁC
   { name: 'Cắt & xoay ảnh', key: 'cat-xoay-anh', icon: 'fa-crop-alt', cat: 'Chỉnh sửa ảnh', url: '/anh/cat-anh' },

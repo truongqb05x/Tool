@@ -1,7 +1,7 @@
 """
 =========================================================
 VIEW ROUTES CHO CÔNG CỤ PDF - VIEW_ROUTES.PY
-Quản lý giao diện, danh mục và điều hướng cho 24 công cụ PDF
+Quản lý giao diện, danh mục và điều hướng cho 17 công cụ PDF
 =========================================================
 """
 
@@ -16,9 +16,6 @@ PDF_TOOLS = [
     ('xoa-trang-pdf', 'Xóa trang PDF'),
     ('sap-xep-trang-pdf', 'Sắp xếp trang PDF'),
     ('trich-xuat-trang-pdf', 'Trích xuất trang PDF'),
-    ('pdf-sang-word', 'Chuyển PDF sang Word'),
-    ('pdf-sang-excel', 'Chuyển PDF sang Excel'),
-    ('pdf-sang-powerpoint', 'Chuyển PDF sang PowerPoint'),
     ('word-sang-pdf', 'Chuyển Word sang PDF'),
     ('excel-sang-pdf', 'Chuyển Excel sang PDF'),
     ('powerpoint-sang-pdf', 'Chuyển PowerPoint sang PDF'),
@@ -28,11 +25,7 @@ PDF_TOOLS = [
     ('them-so-trang-pdf', 'Thêm số trang PDF'),
     ('them-watermark-pdf', 'Thêm watermark PDF'),
     ('bao-ve-pdf', 'Bảo vệ PDF bằng mật khẩu'),
-    ('mo-khoa-pdf', 'Mở khóa PDF'),
-    ('ky-pdf', 'Ký PDF'),
-    ('so-sanh-pdf', 'So sánh PDF'),
-    ('ocr-pdf', 'OCR PDF'),
-    ('doc-thong-tin-pdf', 'Đọc thông tin PDF')
+    ('mo-khoa-pdf', 'Mở khóa PDF')
 ]
 
 
@@ -55,5 +48,5 @@ def register_view_routes(bp):
     @bp.route('/', methods=['GET'])
     @bp.route('/index.html', methods=['GET'])
     def pdf_index():
-        """Trang danh mục tổng hợp toàn bộ 24 công cụ PDF."""
+        """Trang danh mục tổng hợp toàn bộ 17 công cụ PDF."""
         return render_template('pdf/index.html')

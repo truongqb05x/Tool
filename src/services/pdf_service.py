@@ -19,20 +19,13 @@ from .pdf import (
     edit_pdf,
     add_page_numbers,
     add_watermark,
-    pdf_to_word,
-    pdf_to_excel,
-    pdf_to_powerpoint,
     word_to_pdf,
     excel_to_pdf,
     powerpoint_to_pdf,
     pdf_to_images,
     images_to_pdf,
     protect_pdf,
-    unlock_pdf,
-    sign_pdf,
-    compare_pdfs,
-    ocr_pdf,
-    get_pdf_info
+    unlock_pdf
 )
 
 __all__ = [
@@ -48,18 +41,11 @@ __all__ = [
     'edit_pdf',
     'add_page_numbers',
     'add_watermark',
-    'pdf_to_word',
-    'pdf_to_excel',
-    'pdf_to_powerpoint',
     'word_to_pdf',
     'excel_to_pdf',
     'powerpoint_to_pdf',
     'pdf_to_images',
     'images_to_pdf',
     'protect_pdf',
-    'unlock_pdf',
-    'sign_pdf',
-    'compare_pdfs',
-    'ocr_pdf',
-    'get_pdf_info'
+    'unlock_pdf'
 ]

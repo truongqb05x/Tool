@@ -518,15 +518,6 @@ function initLiveSimulatedRegistrations() {
   }
 }
 
-function fakeSocialLogin(provider) {
-  const demoName = provider === 'Google' ? 'Google User' : 'Facebook User';
-  const demoEmail = provider.toLowerCase() + '.user@example.com';
-  if (typeof setLoggedIn === 'function') {
-    setLoggedIn({ name: demoName, email: demoEmail, remember: true });
-  }
-  closeModal();
-}
-
 function initAuthModal() {
   const authModal = document.getElementById('authModal');
   if (!authModal) return;

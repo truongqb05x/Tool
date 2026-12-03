@@ -131,19 +131,19 @@ class UserFile(Base):
 class ToolConfig(Base):
     """
     Bảng cấu hình công cụ hệ thống (tool_configs):
-    Quản lý danh sách các công cụ, phân loại, trạng thái Bật/Tắt (is_enabled).
+    Quản lý danh sách các công cụ, phân loại và thông tin hiển thị.
     """
     __tablename__ = 'tool_configs'
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     slug = Column(String(100), unique=True, nullable=False, index=True)
     title = Column(String(150), nullable=False)
-    category = Column(String(50), default='pdf', nullable=False)  # pdf, image, dev, text, utility
+    category = Column(String(50), default='pdf', nullable=False)  # pdf, image, developer, text
     description = Column(String(255), nullable=True)
     icon = Column(String(100), default='bi-tools')
     route_url = Column(String(150), nullable=True)
     is_enabled = Column(Boolean, default=True, nullable=False)
-    disabled_reason = Column(String(255), nullable=True)  # Lý do / Thông báo khi công cụ bị tạm tắt
+    disabled_reason = Column(String(255), nullable=True)
     sort_order = Column(Integer, default=0)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)

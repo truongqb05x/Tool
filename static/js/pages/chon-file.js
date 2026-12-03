@@ -18,13 +18,6 @@ const TOOLS = {
     accept: '.pdf,application/pdf',
     acceptText: 'Hỗ trợ: PDF · Tối đa 50 MB'
   },
-  'pdf-sang-word': {
-    title: 'Chuyển PDF sang Word',
-    desc: 'Chuyển đổi PDF sang DOCX có thể chỉnh sửa.',
-    icon: 'fa-file-signature',
-    accept: '.pdf,application/pdf',
-    acceptText: 'Hỗ trợ: PDF · Tối đa 50 MB'
-  },
   'ghep-anh': {
     title: 'Ghép ảnh',
     desc: 'Ghép nhiều ảnh thành một bức ảnh lớn theo bố cục.',

@@ -35,19 +35,6 @@ function initAdminLogin() {
 }
 
 /**
- * Điền nhanh tài khoản demo
- */
-function fillDemoAdmin() {
-  const emailInput = document.getElementById('adminEmail');
-  const pwdInput = document.getElementById('adminPassword');
-
-  if (emailInput) emailInput.value = 'admin@toolhub.com';
-  if (pwdInput) pwdInput.value = 'admin123';
-
-  showAdminAlert('Đã điền tài khoản quản trị Demo!', 'success');
-}
-
-/**
  * Xử lý đăng nhập thực tế qua Backend Flask API
  */
 async function handleAdminLoginSubmit() {

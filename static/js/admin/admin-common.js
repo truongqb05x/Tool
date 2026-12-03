@@ -105,7 +105,6 @@ const ADMIN_NAV_MENUS = [
   { name: 'Bảng điều khiển', url: '/admin/dashboard', icon: 'bi-speedometer2', desc: 'KPI tổng quan, lưu lượng và hoạt động hệ thống' },
   { name: 'Quản lý người dùng', url: '/admin/users', icon: 'bi-people', desc: 'Danh sách tài khoản, khóa / mở khóa và đổi quyền' },
   { name: 'Lịch sử tệp xử lý', url: '/admin/files', icon: 'bi-file-earmark-text', desc: 'Danh sách tệp tin kết quả, tải xuống và xóa tệp' },
-  { name: 'Quản lý công cụ', url: '/admin/tools', icon: 'bi-tools', desc: 'Bật / tắt công cụ và cập nhật lý do bảo trì' },
   { name: 'Báo cáo & Thống kê lưu lượng', url: '/admin/analytics', icon: 'bi-graph-up-arrow', desc: 'Biểu đồ lượt dùng và băng thông theo chu kỳ' },
   { name: 'Cài đặt hệ thống', url: '/admin/settings', icon: 'bi-sliders', desc: 'Cấu hình tham số máy chủ, bảo mật và lưu trữ' }
 ];
@@ -132,7 +131,6 @@ async function loadAdminFeatures() {
       { slug: 'them-so-trang-pdf', title: 'Đánh số trang PDF', category: 'pdf', icon: 'bi-123', is_enabled: true },
       { slug: 'them-watermark-pdf', title: 'Thêm Watermark PDF', category: 'pdf', icon: 'bi-shield-shaded', is_enabled: true },
       { slug: 'pdf-sang-jpg', title: 'PDF sang JPG', category: 'pdf', icon: 'bi-file-earmark-image', is_enabled: true },
-      { slug: 'pdf-sang-word', title: 'PDF sang Word', category: 'pdf', icon: 'bi-file-earmark-word', is_enabled: true },
       { slug: 'nen-anh', title: 'Nén ảnh', category: 'image', icon: 'bi-image', is_enabled: true },
       { slug: 'cat-anh', title: 'Cắt ảnh', category: 'image', icon: 'bi-crop', is_enabled: true },
       { slug: 'xoa-phong-nen', title: 'Xóa phông nền ảnh', category: 'image', icon: 'bi-person-bounding-box', is_enabled: true },
@@ -214,7 +212,6 @@ function clearAdminSearch() {
 
   if (typeof filterUserTable === 'function') filterUserTable('');
   if (typeof filterFileTable === 'function') filterFileTable('');
-  if (typeof filterToolsTable === 'function') filterToolsTable('');
 }
 
 /**
@@ -270,16 +267,11 @@ function renderGlobalSearchResults(term) {
     featureSection.classList.remove('d-none');
     if (featureCountBadge) featureCountBadge.textContent = matchedFeatures.length;
     featureContainer.innerHTML = matchedFeatures.map(f => {
-      const isEnabled = f.is_enabled !== false;
-      const statusBadge = isEnabled
-        ? '<span class="badge text-bg-success py-1 px-2 fw-semibold" style="font-size:0.68rem;"><i class="bi bi-check-circle me-1"></i>Đang bật</span>'
-        : '<span class="badge text-bg-danger py-1 px-2 fw-semibold" style="font-size:0.68rem;"><i class="bi bi-pause-circle me-1"></i>Tạm dừng</span>';
-      
       const routeUrl = f.route_url || ('/' + (f.category || 'pdf') + '/' + f.slug);
 
       return `
-        <div class="dropdown-item rounded-2 py-2 px-3 d-flex align-items-center justify-content-between gap-2 mb-1" style="background:#ffffff; border:1px solid #e2e8f0; cursor:pointer; transition:all 0.15s ease;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#ffffff'">
-          <div class="d-flex align-items-center gap-3 overflow-hidden flex-grow-1" onclick="window.location.href='/admin/tools?q=${encodeURIComponent(f.slug)}'">
+        <a href="${routeUrl}" target="_blank" class="dropdown-item rounded-2 py-2 px-3 d-flex align-items-center justify-content-between gap-2 mb-1 text-decoration-none" style="background:#ffffff; border:1px solid #e2e8f0; transition:all 0.15s ease;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#ffffff'">
+          <div class="d-flex align-items-center gap-3 overflow-hidden flex-grow-1">
             <span class="badge bg-success text-white p-2 rounded-2 fs-6 shadow-sm">
               <i class="bi ${f.icon || 'bi-tools'}"></i>
             </span>
@@ -288,13 +280,10 @@ function renderGlobalSearchResults(term) {
               <div class="text-secondary font-monospace" style="color: #64748b !important; font-size: 0.74rem;">${f.slug} &bull; <span class="badge bg-secondary-subtle text-dark border px-1" style="font-size:0.65rem;">${(f.category || 'pdf').toUpperCase()}</span></div>
             </div>
           </div>
-          <div class="d-flex align-items-center gap-2">
-            ${statusBadge}
-            <a href="${routeUrl}" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:0.75rem; text-decoration:none;" title="Xem trang người dùng" onclick="event.stopPropagation()">
-              Xem web <i class="bi bi-box-arrow-up-right" style="font-size:0.68rem;"></i>
-            </a>
-          </div>
-        </div>
+          <span class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:0.75rem;">
+            Xem web <i class="bi bi-box-arrow-up-right" style="font-size:0.68rem;"></i>
+          </span>
+        </a>
       `;
     }).join('');
   } else {

@@ -5,148 +5,362 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{ tool_title }} Trực Tuyến — Tiện Ích Developer | ToolHub</title>
   <meta name="description" content="{{ tool_desc }} Dành cho lập trình viên, nhanh chóng, chuẩn cú pháp và bảo mật cao.">
+  <meta name="keywords" content="{{ tool_title|lower }}, cong cu developer, lap trinh vien, json, base64, url encode, toolhub">
+  
+  <!-- Font Awesome & CSS Layout Dùng Chung -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="../../static/css/layout/layout.css">
   <link rel="stylesheet" href="../../static/css/layout/modal.css">
-  <link rel="stylesheet" href="../../static/css/pages/catalog-list.css">
   <link rel="icon" type="image/png" href="../../static/img/logo.png">
+
+  <!-- Khôi phục sớm trạng thái đăng nhập để tránh chớp nháy giao diện -->
+  <script>
+    (function() {
+      try {
+        if (localStorage.getItem('toolhub_current_user') || sessionStorage.getItem('toolhub_current_user')) {
+          document.documentElement.classList.add('logged-in');
+          document.addEventListener('DOMContentLoaded', function() {
+            if (document.body) document.body.classList.add('logged-in');
+          });
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Structured Data: BreadcrumbList (SEO Chuẩn Google & Bing) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Trang chủ",
+        "item": "{{ request.url_root }}"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Công cụ Developer",
+        "item": "{{ request.url_root }}developer"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "{{ tool_title }}",
+        "item": "{{ request.url }}"
+      }
+    ]
+  }
+  </script>
+
   <style>
     .tool-workspace {
-      max-width: 1000px;
+      max-width: 1040px;
       margin: 24px auto 48px;
       padding: 0 16px;
     }
     .workspace-card {
       background: #fff;
       border: 1px solid #d4d4cc;
-      border-radius: 4px;
-      padding: 24px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      border-radius: 6px;
+      padding: 24px 28px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
     }
     .workspace-header {
       display: flex;
       align-items: center;
-      gap: 12px;
-      border-bottom: 1px solid #eee;
-      padding-bottom: 16px;
-      margin-bottom: 20px;
+      gap: 16px;
+      border-bottom: 1px solid #edf2f7;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
     }
     .workspace-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 6px;
+      width: 50px;
+      height: 50px;
+      border-radius: 8px;
       background: #eef4fb;
       color: #1e5b9c;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.3rem;
+      font-size: 1.4rem;
+      flex-shrink: 0;
     }
     .workspace-title {
-      font-size: 1.35rem;
-      color: #222;
+      font-size: 1.4rem;
+      color: #1f2937;
       font-weight: 700;
       margin: 0;
+      line-height: 1.3;
     }
     .workspace-desc {
-      color: #666;
-      font-size: 0.88rem;
-      margin: 4px 0 0;
+      color: #64748b;
+      font-size: 0.9rem;
+      margin: 5px 0 0;
+      line-height: 1.45;
     }
     .workspace-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin-bottom: 18px;
+      gap: 18px;
+      margin-bottom: 20px;
     }
     @media (max-width: 768px) {
       .workspace-grid {
         grid-template-columns: 1fr;
+      }
+      .workspace-card {
+        padding: 18px 16px;
       }
     }
     .box-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
-      font-size: 0.85rem;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
       font-weight: 700;
-      color: #444;
+      color: #374151;
     }
     .code-textarea {
       width: 100%;
-      height: 260px;
-      padding: 12px;
-      font-size: 0.86rem;
+      height: 280px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
       font-family: Consolas, Monaco, "Courier New", monospace;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      background: #fafaf8;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      background: #fafafa;
       resize: vertical;
       outline: none;
       box-sizing: border-box;
-      line-height: 1.45;
+      line-height: 1.5;
+      transition: all 0.2s ease;
     }
     .code-textarea:focus {
       background: #fff;
       border-color: #1e5b9c;
-      box-shadow: 0 0 0 2px rgba(30, 91, 156, 0.15);
+      box-shadow: 0 0 0 3px rgba(30, 91, 156, 0.12);
     }
     .action-row {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
-      margin-top: 14px;
+      margin-top: 16px;
+      align-items: center;
     }
     .btn-tool-action {
       background: #1e5b9c;
       color: #fff;
       border: 1px solid #154374;
-      padding: 9px 18px;
-      border-radius: 3px;
+      padding: 10px 22px;
+      border-radius: 4px;
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
+      transition: background 0.2s;
     }
     .btn-tool-action:hover {
       background: #154374;
     }
     .btn-tool-secondary {
-      background: #fbfbf9;
-      color: #444;
-      border: 1px solid #ccc;
+      background: #f8fafc;
+      color: #334155;
+      border: 1px solid #cbd5e1;
       padding: 9px 16px;
-      border-radius: 3px;
+      border-radius: 4px;
       font-weight: 600;
       font-size: 0.88rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      transition: all 0.2s;
     }
     .btn-tool-secondary:hover {
-      background: #f0f0ea;
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: #ecfdf5;
+      color: #059669;
+    }
+    .status-badge.error {
+      background: #fef2f2;
+      color: #dc2626;
     }
   </style>
 </head>
 <body>
 
-  <!-- HEADER -->
+  <!-- ===== HEADER CHUẨN (ĐỒNG BỘ 100% VỚI INDEX.HTML) ===== -->
   <header class="header">
     <div class="container">
       <a href="/" class="logo" style="text-decoration:none;">
         <img src="../../static/img/logo.png" alt="ToolHub Logo" class="logo-img">
         <div class="logo-text">ToolHub</div>
       </a>
-      <div class="header-actions">
-        <a href="/developer" class="btn btn-secondary" style="font-size:0.85rem;"><i class="fas fa-arrow-left"></i> Tất cả công cụ Developer</a>
+
+      <div class="header-search-wrap">
+        <div class="header-search">
+          <input type="text" id="searchInput" placeholder="Tìm công cụ: nén PDF, ghép ảnh, chuyển đổi..." autocomplete="off">
+          <button type="button" id="searchSubmitBtn" aria-label="Tìm kiếm"><i class="fas fa-search"></i></button>
+        </div>
+        <div class="search-suggestions" id="searchSuggestions"></div>
+      </div>
+
+      <div class="header-actions" id="headerActions">
+        <div id="guestActions" style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-login" onclick="openModal('login')">Đăng nhập</button>
+          <button type="button" class="btn btn-register" onclick="openModal('register')">Đăng ký</button>
+        </div>
+
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Mở menu công cụ">
+          <i class="fas fa-bars"></i>
+        </button>
+
+        <div id="userActions" class="user-menu" style="display:none;">
+          <div class="user-menu-trigger" id="userMenuTrigger">
+            <div class="user-avatar" id="headerAvatar">U</div>
+            <span class="user-name" id="headerUserName">Người dùng</span>
+            <i class="fas fa-chevron-down caret"></i>
+          </div>
+          <div class="user-dropdown" id="userDropdown">
+            <div class="user-dropdown-header">
+              <strong id="dropdownName">Người dùng</strong>
+              <small id="dropdownEmail">user@example.com</small>
+            </div>
+            <a href="/" class="user-dropdown-item">
+              <i class="fas fa-history"></i> Lịch sử xử lý
+            </a>
+            <a href="/" class="user-dropdown-item">
+              <i class="fas fa-cog"></i> Cài đặt tài khoản
+            </a>
+            <div class="user-dropdown-divider"></div>
+            <a href="#" class="user-dropdown-item danger" onclick="logout(); return false;">
+              <i class="fas fa-sign-out-alt"></i> Đăng xuất
+            </a>
+          </div>
+        </div>
       </div>
     </div>
   </header>
 
+  <!-- Lớp phủ màn hình khi mở Menu Drawer trên Mobile -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Drawer Menu dành riêng cho Mobile trên các trang con -->
+  <aside class="sidebar drawer-only" id="sidebar">
+    <div class="sidebar-drawer-header">
+      <div class="sidebar-drawer-brand">
+        <img src="../../static/img/logo.png" alt="ToolHub Logo" class="logo-img">
+        <span>Danh mục công cụ</span>
+      </div>
+      <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Đóng menu">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <!-- Auth Box bên trong Mobile Drawer -->
+    <div class="sidebar-auth-box">
+      <div id="drawerGuestActions" class="drawer-guest-actions">
+        <button type="button" class="btn btn-login" onclick="closeMobileSidebar(); openModal('login');">
+          <i class="fas fa-sign-in-alt"></i> Đăng nhập
+        </button>
+        <button type="button" class="btn btn-register" onclick="closeMobileSidebar(); openModal('register');">
+          <i class="fas fa-user-plus"></i> Đăng ký
+        </button>
+      </div>
+      <div id="drawerUserActions" class="drawer-user-actions" style="display:none;">
+        <div class="drawer-user-info">
+          <div class="user-avatar" id="drawerAvatar">U</div>
+          <div class="drawer-user-details">
+            <strong id="drawerUserName">Người dùng</strong>
+            <small id="drawerUserEmail">user@example.com</small>
+          </div>
+        </div>
+        <a href="#" class="drawer-logout-btn" onclick="logout(); closeMobileSidebar(); return false;">
+          <i class="fas fa-sign-out-alt"></i> Đăng xuất
+        </a>
+      </div>
+    </div>
+
+    <div class="side-box">
+      <div class="side-box-header"><i class="fas fa-list" style="margin-right:6px;"></i> Danh mục công cụ</div>
+      <div class="side-box-body">
+        <ul class="side-menu">
+          <li>
+            <a href="/" class="menu-toggle">
+              <i class="fas fa-home"></i>
+              <span>Trang chủ</span>
+            </a>
+          </li>
+          <li>
+            <a href="/pdf" class="menu-toggle">
+              <i class="fas fa-file-pdf"></i>
+              <span>Công cụ PDF</span>
+            </a>
+          </li>
+          <li>
+            <a href="/anh" class="menu-toggle">
+              <i class="fas fa-image"></i>
+              <span>Chỉnh sửa ảnh</span>
+            </a>
+          </li>
+          <li>
+            <a href="/txt" class="menu-toggle">
+              <i class="fas fa-file-lines"></i>
+              <span>Công cụ TXT</span>
+            </a>
+          </li>
+          <li>
+            <a href="/van-ban" class="menu-toggle">
+              <i class="fas fa-file-alt"></i>
+              <span>Văn bản &amp; Danh sách</span>
+            </a>
+          </li>
+          <li>
+            <a href="/developer" class="menu-toggle active">
+              <i class="fas fa-laptop-code"></i>
+              <span>Công cụ Developer</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== BREADCRUMB (SEO & ACCESSIBILITY - ẨN KHỎI GIAO DIỆN TRỰC QUAN) ===== -->
+  <nav class="breadcrumb-nav sr-only" aria-label="Breadcrumb" itemscope itemtype="https://schema.org/BreadcrumbList">
+    <span itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+      <a itemprop="item" href="/"><span itemprop="name">Trang chủ</span></a>
+      <meta itemprop="position" content="1" />
+    </span>
+    <span>/</span>
+    <span itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+      <a itemprop="item" href="/developer"><span itemprop="name">Công cụ Developer</span></a>
+      <meta itemprop="position" content="2" />
+    </span>
+    <span>/</span>
+    <span itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+      <span itemprop="name">{{ tool_title }}</span>
+      <meta itemprop="position" content="3" />
+    </span>
+  </nav>
+
+  <!-- ===== VÙNG LÀM VIỆC CỦA CÔNG CỤ (WORKSPACE) ===== -->
   <div class="tool-workspace">
     <div class="workspace-card">
       <div class="workspace-header">
@@ -161,15 +375,17 @@
         <div>
           <div class="box-header">
             <span><i class="fas fa-code"></i> Dữ liệu / Mã nguồn đầu vào</span>
-            <button type="button" id="btnSample" style="border:none; background:none; color:#1e5b9c; cursor:pointer; font-size:0.8rem; text-decoration:underline;">Dữ liệu mẫu</button>
+            <button type="button" id="btnSample" style="border:none; background:none; color:#1e5b9c; cursor:pointer; font-size:0.82rem; font-weight:600; text-decoration:underline;">
+              <i class="fas fa-magic" style="margin-right:3px;"></i> Dữ liệu mẫu
+            </button>
           </div>
           <textarea id="devInput" class="code-textarea" placeholder="Dán mã nguồn, dữ liệu JSON/XML hoặc văn bản tại đây..."></textarea>
         </div>
 
         <div>
           <div class="box-header">
-            <span><i class="fas fa-terminal"></i> Kết quả</span>
-            <span id="statusTag" style="font-size:0.75rem; color:#27ae60; font-weight:normal;">Sẵn sàng</span>
+            <span><i class="fas fa-terminal"></i> Kết quả xử lý</span>
+            <span id="statusTag" class="status-badge"><i class="fas fa-check-circle"></i> Sẵn sàng</span>
           </div>
           <textarea id="devOutput" class="code-textarea" placeholder="Kết quả xử lý sẽ xuất hiện tại đây..." readonly></textarea>
         </div>
@@ -186,12 +402,175 @@
           <i class="fas fa-trash-alt"></i> Xóa hết
         </button>
         <a href="/developer" class="btn-tool-secondary" style="text-decoration:none; margin-left:auto;">
-          <i class="fas fa-th-list"></i> Xem công cụ khác
+          <i class="fas fa-th-list"></i> Xem 25 công cụ khác
         </a>
       </div>
     </div>
   </div>
 
+  <!-- ===== FOOTER CHUẨN (ĐỒNG BỘ 100% VỚI INDEX.HTML) ===== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-cols">
+        <div class="footer-col footer-about">
+          <div class="footer-logo">
+            <img src="../../static/img/logo.png" alt="ToolHub Logo" class="logo-img" style="width:26px; height:26px;">
+            <div class="footer-logo-text">ToolHub</div>
+          </div>
+          <p>ToolHub là nền tảng tổng hợp công cụ tiện ích trực tuyến miễn phí, giúp bạn xử lý PDF, hình ảnh và công cụ web ngay trên trình duyệt — an toàn và bảo mật 100%.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Công cụ PDF</h4>
+          <ul>
+            <li><a href="/pdf/nen-pdf"><i class="fas fa-angle-right"></i> Nén PDF</a></li>
+            <li><a href="/pdf/gop-pdf"><i class="fas fa-angle-right"></i> Gộp PDF</a></li>
+            <li><a href="/pdf/tach-pdf"><i class="fas fa-angle-right"></i> Tách PDF</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Chỉnh sửa ảnh &amp; Tiện ích</h4>
+          <ul>
+            <li><a href="/anh/nen-anh"><i class="fas fa-angle-right"></i> Nén ảnh</a></li>
+            <li><a href="/anh/cat-anh"><i class="fas fa-angle-right"></i> Cắt &amp; xoay ảnh</a></li>
+            <li><a href="/anh/xoa-phong"><i class="fas fa-angle-right"></i> Xóa phông</a></li>
+            <li><a href="/anh/nang-cap-anh"><i class="fas fa-angle-right"></i> Nâng cấp ảnh AI</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Hỗ trợ &amp; Điều khoản</h4>
+          <ul>
+            <li><a href="/trogiup"><i class="fas fa-angle-right"></i> Trung tâm trợ giúp</a></li>
+            <li><a href="/dieukhoan"><i class="fas fa-angle-right"></i> Điều khoản sử dụng</a></li>
+            <li><a href="/dieukhoan"><i class="fas fa-angle-right"></i> Chính sách bảo mật</a></li>
+            <li><a href="/trogiup"><i class="fas fa-angle-right"></i> Câu hỏi thường gặp</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== THANH DƯỚI FOOTER (BOTTOM BAR) ===== -->
+  <div class="bottom-bar">
+    <div class="container">
+      <div>© 2025 ToolHub — Nền tảng tiện ích trực tuyến</div>
+      <div>
+        <a href="/sitemap">Sơ đồ trang (Sitemap)</a>
+        <a href="/trogiup">Trợ giúp</a>
+        <a href="/dieukhoan">Điều khoản</a>
+        <a href="/dieukhoan">Bảo mật</a>
+        <a href="#"><i class="fas fa-globe"></i> Ngôn ngữ: VI</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL ĐĂNG NHẬP / ĐĂNG KÝ (ĐỒNG BỘ VỚI INDEX.HTML) ===== -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle"><i class="fas fa-user-circle"></i> <span id="modalTitleText">Đăng nhập</span></h3>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="modal-tab active" id="tabLogin" onclick="switchTab('login')">Đăng nhập</button>
+        <button class="modal-tab" id="tabRegister" onclick="switchTab('register')">Đăng ký</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-error" id="formError"></div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label for="loginEmail">Email</label>
+            <div class="input-wrap">
+              <i class="fas fa-envelope"></i>
+              <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Mật khẩu</label>
+            <div class="input-wrap">
+              <i class="fas fa-lock"></i>
+              <input type="password" id="loginPassword" placeholder="Nhập mật khẩu" autocomplete="current-password">
+              <button type="button" class="toggle-pw" onclick="togglePw('loginPassword', this)"><i class="fas fa-eye"></i></button>
+            </div>
+          </div>
+          <div class="form-row">
+            <label><input type="checkbox" id="rememberMe"> Ghi nhớ đăng nhập</label>
+            <a href="#" onclick="openForgotPassword(event)">Quên mật khẩu?</a>
+          </div>
+          <button type="submit" class="btn-submit" id="loginSubmitBtn">Đăng nhập</button>
+        </form>
+
+        <form id="registerForm" style="display:none;" onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label for="regEmail">Email</label>
+            <div class="input-wrap">
+              <i class="fas fa-envelope"></i>
+              <input type="email" id="regEmail" placeholder="you@example.com" autocomplete="email">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="regPassword">Mật khẩu</label>
+            <div class="input-wrap">
+              <i class="fas fa-lock"></i>
+              <input type="password" id="regPassword" placeholder="Tối thiểu 6 ký tự" autocomplete="new-password">
+              <button type="button" class="toggle-pw" onclick="togglePw('regPassword', this)"><i class="fas fa-eye"></i></button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="regPasswordConfirm">Xác nhận mật khẩu</label>
+            <div class="input-wrap">
+              <i class="fas fa-lock"></i>
+              <input type="password" id="regPasswordConfirm" placeholder="Nhập lại mật khẩu" autocomplete="new-password">
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="terms-label">
+                <input type="checkbox" id="agreeTerms">
+                Tôi đã đọc và đồng ý với
+                <a href="/dieukhoan" target="_blank">Điều khoản sử dụng</a>
+                của dịch vụ.
+            </label>          
+          </div>
+          <button type="submit" class="btn-submit" id="registerSubmitBtn">Tạo tài khoản</button>
+        </form>
+
+        <!-- FORM QUÊN MẬT KHẨU -->
+        <form id="forgotForm" style="display:none;" onsubmit="handleForgotPassword(event)">
+          <div class="forgot-notice">
+            <i class="fas fa-info-circle"></i>
+            <div>Nhập địa chỉ email của bạn. Hệ thống sẽ tạo liên kết và mật khẩu tạm thời để bạn khôi phục quyền truy cập.</div>
+          </div>
+          <div class="form-group">
+            <label for="forgotEmail">Email đã đăng ký</label>
+            <div class="input-wrap">
+              <i class="fas fa-envelope"></i>
+              <input type="email" id="forgotEmail" placeholder="you@example.com" autocomplete="email">
+            </div>
+          </div>
+          <button type="submit" class="btn-submit" id="forgotSubmitBtn">Gửi yêu cầu khôi phục</button>
+          <div class="form-row" style="justify-content:center; margin-top:14px;">
+            <a href="#" onclick="switchTab('login')"><i class="fas fa-arrow-left" style="margin-right:4px;"></i> Quay lại Đăng nhập</a>
+          </div>
+        </form>
+
+        <div class="modal-divider">hoặc tiếp tục với</div>
+
+        <div class="social-login">
+          <button type="button"><i class="fab fa-google" style="color:#db4437;"></i> Google</button>
+          <button type="button"><i class="fab fa-facebook-f" style="color:#1877f2;"></i> Facebook</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== NẠP JAVASCRIPT HỆ THỐNG TOOLHUB ===== -->
+  <script src="../../static/js/app.js"></script>
+
+  <!-- ===== LOGIC XỬ LÝ CÔNG CỤ DEVELOPER ===== -->
   <script>
     document.addEventListener('DOMContentLoaded', function() {
       const inputEl = document.getElementById('devInput');
@@ -203,90 +582,280 @@
       const statusTag = document.getElementById('statusTag');
       const slug = '{{ tool_slug }}';
 
+      // 1. Cung cấp dữ liệu mẫu phong phú theo từng loại công cụ
       btnSample.addEventListener('click', function() {
-        if (slug.includes('json')) {
-          inputEl.value = '{"title":"ToolHub","features":["PDF","Image","TXT","Developer"],"active":true,"version":2.0}';
-        } else if (slug.includes('xml') || slug.includes('html')) {
-          inputEl.value = '<root><item id="1"><name>ToolHub</name></item></root>';
-        } else if (slug.includes('base64')) {
-          inputEl.value = 'Xin chào thế giới! ToolHub Developer Tools.';
-        } else if (slug.includes('url')) {
-          inputEl.value = 'https://toolhub.vn/search?query=công cụ lập trình&category=all';
+        if (slug.includes('json-formatter') || slug.includes('json-minifier') || slug.includes('json-validator') || slug.includes('json-to-txt')) {
+          inputEl.value = '{\n  "appName": "ToolHub",\n  "version": 2.0,\n  "author": "ToolHub Dev Team",\n  "features": ["PDF Tools", "Image Tools", "TXT Tools", "Developer Tools"],\n  "status": "active",\n  "config": {\n    "maxFileSizeMb": 50,\n    "allowAnonymous": true\n  }\n}';
+        } else if (slug.includes('xml')) {
+          inputEl.value = '<?xml version="1.0" encoding="UTF-8"?>\n<toolhub>\n  <app version="2.0">\n    <name>ToolHub Developer Suite</name>\n    <category id="dev">Developer Tools</category>\n    <active>true</active>\n  </app>\n</toolhub>';
+        } else if (slug.includes('html')) {
+          inputEl.value = '<!DOCTYPE html>\n<html>\n<head><title>ToolHub Demo</title></head>\n<body>\n  <header><h1>Chào mừng đến với ToolHub</h1></header>\n  <main><p>Xử lý dữ liệu lập trình viên siêu tốc.</p></main>\n</body>\n</html>';
+        } else if (slug.includes('css')) {
+          inputEl.value = 'body { font-family: sans-serif; background: #f4f4ee; margin: 0; padding: 0; }\n.header { background: #1e5b9c; color: #ffffff; padding: 16px 24px; }\n.card { border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }';
+        } else if (slug.includes('javascript')) {
+          inputEl.value = 'function calculateSum(a, b) {\n  const result = a + b;\n  console.log("Tổng là: " + result);\n  return result;\n}\ncalculateSum(15, 25);';
+        } else if (slug.includes('base64-encode') || slug.includes('unicode-encode') || slug.includes('text-to-binary') || slug.includes('text-to-hex') || slug.includes('text-to-qr-code')) {
+          inputEl.value = 'Xin chào thế giới! ToolHub Developer Tools - Tiện ích xử lý chuỗi và dữ liệu trực tuyến.';
+        } else if (slug === 'base64-decode') {
+          inputEl.value = 'WGluIGNow6BvIHRow6ogZ2nhu5tpISBUb29sSHViIERldmVsb3BlciBUb29scyAtIFRpyrduIMOtY2ggeOG7rSBsw70gY2h14buXaSB2w6AgZOG7ryBsaeG7h3UgdHLhu7FjIHR1eeG6v24u';
+        } else if (slug === 'url-encode') {
+          inputEl.value = 'https://toolhub.vn/search?q=công cụ lập trình developer&lang=vi&sort=phổ biến#ket-qua';
+        } else if (slug === 'url-decode') {
+          inputEl.value = 'https://toolhub.vn/search?q=c%C3%B4ng%20c%E1%BB%A5%20l%E1%BA%ADp%20tr%C3%ACnh%20developer&lang=vi&sort=ph%E1%BB%95%20bi%E1%BA%BFn#ket-qua';
+        } else if (slug.includes('escape-text')) {
+          inputEl.value = '<div class="alert" onclick="alert(\'Hello ToolHub!\')">Nội dung có ký tự đặc biệt: & " \' < ></div>';
+        } else if (slug.includes('unescape-text')) {
+          inputEl.value = '&lt;div class=&quot;alert&quot;&gt;Nội dung có ký tự đặc biệt: &amp; &quot; &#39; &lt; &gt;&lt;/div&gt;';
+        } else if (slug === 'binary-to-text') {
+          inputEl.value = '01010100 01101111 01101111 01101100 01001000 01110101 01100010';
+        } else if (slug === 'hex-to-text') {
+          inputEl.value = '54 6f 6f 6c 48 75 62 20 44 65 76';
         } else {
-          inputEl.value = 'ToolHub Developer text utility demo';
+          inputEl.value = 'ToolHub Developer Suite: Tiện ích lập trình trực tuyến bảo mật và nhanh chóng.';
         }
       });
 
+      // 2. Bộ xử lý chạy thực thi các công cụ Developer
       btnRun.addEventListener('click', function() {
         const val = inputEl.value;
         if (!val.trim()) {
-          alert('Vui lòng nhập dữ liệu cần xử lý!');
+          alert('Vui lòng nhập dữ liệu đầu vào cần xử lý!');
           return;
         }
 
         try {
           let res = val;
+          let successMessage = 'Đã hoàn thành';
+
+          // A. NHÓM JSON
           if (slug === 'json-formatter') {
             const obj = JSON.parse(val);
             res = JSON.stringify(obj, null, 2);
-            statusTag.textContent = 'JSON hợp lệ (Valid)';
-            statusTag.style.color = '#27ae60';
+            successMessage = 'Đã định dạng JSON chuẩn (Prettified)';
           } else if (slug === 'json-minifier') {
             const obj = JSON.parse(val);
             res = JSON.stringify(obj);
-            statusTag.textContent = 'Đã nén JSON';
-            statusTag.style.color = '#27ae60';
+            successMessage = 'Đã nén JSON (Compact)';
           } else if (slug === 'json-validator') {
             JSON.parse(val);
-            res = 'Cú pháp JSON hoàn toàn hợp lệ (Valid JSON)!';
-            statusTag.textContent = 'Hợp lệ 100%';
-            statusTag.style.color = '#27ae60';
-          } else if (slug === 'base64-encode') {
+            res = '✓ Cú pháp JSON hoàn toàn hợp lệ (Valid JSON)!\nTổng số ký tự: ' + val.length;
+            successMessage = 'Hợp lệ 100%';
+          } else if (slug === 'json-to-txt') {
+            const obj = JSON.parse(val);
+            res = flattenJsonToText(obj);
+            successMessage = 'Đã chuyển JSON thành văn bản thô';
+          }
+          // B. NHÓM XML & HTML
+          else if (slug === 'xml-formatter') {
+            res = formatXml(val);
+            successMessage = 'Đã định dạng XML';
+          } else if (slug === 'xml-minifier') {
+            res = val.replace(/>\s+<(?!\/?[cdata])/gi, '><').trim();
+            successMessage = 'Đã nén XML';
+          } else if (slug === 'html-formatter') {
+            res = formatHtml(val);
+            successMessage = 'Đã định dạng HTML';
+          } else if (slug === 'html-minifier') {
+            res = val.replace(/<!--[\s\S]*?-->/g, '').replace(/>\s+</g, '><').trim();
+            successMessage = 'Đã nén HTML';
+          }
+          // C. NHÓM CSS & JS
+          else if (slug === 'css-formatter') {
+            res = formatCss(val);
+            successMessage = 'Đã định dạng CSS';
+          } else if (slug === 'css-minifier') {
+            res = val.replace(/\/\*[\s\S]*?\*\//g, '')
+                     .replace(/\s*([{}:;,])\s*/g, '$1')
+                     .replace(/;}/g, '}')
+                     .trim();
+            successMessage = 'Đã nén CSS';
+          } else if (slug === 'javascript-formatter') {
+            res = formatSimpleJs(val);
+            successMessage = 'Đã định dạng JavaScript';
+          } else if (slug === 'javascript-minifier') {
+            res = val.replace(/\/\*[\s\S]*?\*\//g, '')
+                     .replace(/\/\/[^\n\r]*/g, '')
+                     .replace(/\s+/g, ' ')
+                     .replace(/\s*([{};,:=+\-*/])\s*/g, '$1')
+                     .trim();
+            successMessage = 'Đã nén JavaScript';
+          }
+          // D. NHÓM MÃ HÓA & GIẢI MÃ
+          else if (slug === 'base64-encode') {
             res = btoa(unescape(encodeURIComponent(val)));
-            statusTag.textContent = 'Đã mã hóa Base64';
+            successMessage = 'Đã mã hóa Base64';
           } else if (slug === 'base64-decode') {
             res = decodeURIComponent(escape(atob(val.trim())));
-            statusTag.textContent = 'Đã giải mã Base64';
+            successMessage = 'Đã giải mã Base64';
           } else if (slug === 'url-encode') {
             res = encodeURIComponent(val);
-            statusTag.textContent = 'Đã URL Encode';
+            successMessage = 'Đã URL Encode';
           } else if (slug === 'url-decode') {
             res = decodeURIComponent(val);
-            statusTag.textContent = 'Đã URL Decode';
-          } else if (slug === 'escape-text') {
-            res = JSON.stringify(val).slice(1, -1);
-            statusTag.textContent = 'Đã Escape';
+            successMessage = 'Đã URL Decode';
+          } else if (slug === 'unicode-encode') {
+            res = val.split('').map(function(ch) {
+              const code = ch.charCodeAt(0);
+              return code > 127 ? '\\u' + ('0000' + code.toString(16)).slice(-4) : ch;
+            }).join('');
+            successMessage = 'Đã mã hóa Unicode (\\uXXXX)';
+          } else if (slug === 'unicode-decode') {
+            res = val.replace(/\\u([0-9a-fA-F]{4})/g, function(match, hex) {
+              return String.fromCharCode(parseInt(hex, 16));
+            });
+            successMessage = 'Đã giải mã Unicode';
+          }
+          // E. ESCAPE & UNESCAPE
+          else if (slug === 'escape-text') {
+            res = val.replace(/&/g, '&amp;')
+                     .replace(/</g, '&lt;')
+                     .replace(/>/g, '&gt;')
+                     .replace(/"/g, '&quot;')
+                     .replace(/'/g, '&#039;');
+            successMessage = 'Đã Escape ký tự đặc biệt';
           } else if (slug === 'unescape-text') {
-            res = JSON.parse('"' + val.replace(/"/g, '\\"') + '"');
-            statusTag.textContent = 'Đã Unescape';
+            res = val.replace(/&amp;/g, '&')
+                     .replace(/&lt;/g, '<')
+                     .replace(/&gt;/g, '>')
+                     .replace(/&quot;/g, '"')
+                     .replace(/&#039;/g, "'")
+                     .replace(/&#39;/g, "'");
+            successMessage = 'Đã Unescape văn bản';
+          }
+          // F. HỆ ĐẾM & NHỊ PHÂN
+          else if (slug === 'text-to-binary') {
+            res = val.split('').map(function(char) {
+              return char.charCodeAt(0).toString(2).padStart(8, '0');
+            }).join(' ');
+            successMessage = 'Đã chuyển sang Nhị phân (Binary)';
+          } else if (slug === 'binary-to-text') {
+            res = val.trim().split(/\s+/).map(function(bin) {
+              return String.fromCharCode(parseInt(bin, 2));
+            }).join('');
+            successMessage = 'Đã chuyển từ Nhị phân sang Văn bản';
+          } else if (slug === 'text-to-hex') {
+            res = val.split('').map(function(char) {
+              return char.charCodeAt(0).toString(16).padStart(2, '0');
+            }).join(' ');
+            successMessage = 'Đã chuyển sang Thập lục phân (Hex)';
+          } else if (slug === 'hex-to-text') {
+            res = val.trim().replace(/\s+/g, '').match(/.{1,2}/g)?.map(function(hex) {
+              return String.fromCharCode(parseInt(hex, 16));
+            }).join('') || '';
+            successMessage = 'Đã chuyển từ Hex sang Văn bản';
+          } else if (slug === 'text-to-qr-code') {
+            const encoded = encodeURIComponent(val);
+            res = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encoded;
+            successMessage = 'Đã tạo liên kết ảnh QR Code';
           } else {
             res = val;
-            statusTag.textContent = 'Hoàn thành';
+            successMessage = 'Đã xử lý xong';
           }
+
           outputEl.value = res;
+          statusTag.className = 'status-badge';
+          statusTag.innerHTML = '<i class="fas fa-check-circle"></i> ' + successMessage;
+
         } catch (err) {
-          statusTag.textContent = 'Lỗi cú pháp';
-          statusTag.style.color = '#c0392b';
-          outputEl.value = 'Lỗi xử lý: ' + err.message;
+          statusTag.className = 'status-badge error';
+          statusTag.innerHTML = '<i class="fas fa-exclamation-circle"></i> Lỗi cú pháp';
+          outputEl.value = 'Lỗi trong quá trình xử lý: ' + err.message;
         }
       });
 
+      // 3. Sao chép kết quả vào Clipboard
       btnCopy.addEventListener('click', function() {
         if (!outputEl.value) {
-          alert('Chưa có nội dung để sao chép!');
+          alert('Chưa có nội dung kết quả để sao chép!');
           return;
         }
-        navigator.clipboard.writeText(outputEl.value).then(() => {
-          alert('Đã sao chép vào bộ nhớ tạm!');
+        navigator.clipboard.writeText(outputEl.value).then(function() {
+          const originalText = btnCopy.innerHTML;
+          btnCopy.innerHTML = '<i class="fas fa-check" style="color:#059669;"></i> Đã chép!';
+          setTimeout(function() {
+            btnCopy.innerHTML = originalText;
+          }, 2000);
         });
       });
 
+      // 4. Xóa trắng form
       btnClear.addEventListener('click', function() {
         inputEl.value = '';
         outputEl.value = '';
-        statusTag.textContent = 'Sẵn sàng';
-        statusTag.style.color = '#27ae60';
+        statusTag.className = 'status-badge';
+        statusTag.innerHTML = '<i class="fas fa-check-circle"></i> Sẵn sàng';
       });
+
+      // Helper: Làm phẳng JSON sang Text
+      function flattenJsonToText(obj, prefix = '') {
+        let lines = [];
+        for (let key in obj) {
+          if (Object.prototype.hasOwnProperty.call(obj, key)) {
+            const val = obj[key];
+            const fullKey = prefix ? prefix + '.' + key : key;
+            if (val !== null && typeof val === 'object') {
+              lines.push(flattenJsonToText(val, fullKey));
+            } else {
+              lines.push(fullKey + ': ' + val);
+            }
+          }
+        }
+        return lines.join('\n');
+      }
+
+      // Helper: Định dạng XML
+      function formatXml(xml) {
+        let formatted = '';
+        let indent = '';
+        const tab = '  ';
+        xml.split(/>\s*</).forEach(function(node) {
+          if (node.match(/^\/\w/)) indent = indent.substring(tab.length);
+          formatted += indent + '<' + node + '>\r\n';
+          if (node.match(/^<?\w[^>]*[^\/]$/)) indent += tab;
+        });
+        return formatted.substring(1, formatted.length - 3);
+      }
+
+      // Helper: Định dạng HTML
+      function formatHtml(html) {
+        let tab = '  ';
+        let result = '';
+        let indent = '';
+        html.split(/>\s*</).forEach(function(element) {
+          if (element.match(/^\/\w/)) {
+            indent = indent.substring(tab.length);
+          }
+          result += indent + '<' + element + '>\r\n';
+          if (element.match(/^<?\w[^>]*[^\/]$/) && !element.startsWith("input") && !element.startsWith("img") && !element.startsWith("br") && !element.startsWith("hr")) {
+            indent += tab;
+          }
+        });
+        return result.substring(1, result.length - 3);
+      }
+
+      // Helper: Định dạng CSS
+      function formatCss(css) {
+        return css.replace(/\s*([\{\}\:\;\,])\s*/g, '$1')
+                  .replace(/\{/g, ' {\n  ')
+                  .replace(/\;/g, ';\n  ')
+                  .replace(/\s*\}\s*/g, '\n}\n\n')
+                  .replace(/\n\s*\n/g, '\n')
+                  .trim();
+      }
+
+      // Helper: Định dạng JavaScript đơn giản
+      function formatSimpleJs(js) {
+        let tab = '  ';
+        let level = 0;
+        let lines = js.split('\n');
+        return lines.map(function(line) {
+          line = line.trim();
+          if (line.endsWith('}') || line.startsWith('}')) level = Math.max(0, level - 1);
+          let res = tab.repeat(level) + line;
+          if (line.endsWith('{')) level++;
+          return res;
+        }).join('\n');
+      }
     });
   </script>
 

@@ -34,7 +34,6 @@ from ..services.admin_service import (
     get_admin_files_list,
     delete_file_admin,
     get_admin_tools_list,
-    toggle_tool_status,
     get_system_settings_dict,
     save_system_settings
 )
@@ -203,21 +202,6 @@ def files():
     )
 
 
-@admin_bp.route('/tools', strict_slashes=False)
-@admin_required
-def tools():
-    """Trang Quản lý danh sách và trạng thái Bật/Tắt công cụ."""
-    tools_list = get_admin_tools_list()
-    enabled_count = sum(1 for t in tools_list if t['is_enabled'])
-    return render_template(
-        'admin/tools.html',
-        active_page='tools',
-        tools=tools_list,
-        enabled_count=enabled_count,
-        total_count=len(tools_list)
-    )
-
-
 @admin_bp.route('/analytics', strict_slashes=False)
 @admin_required
 def analytics():
@@ -300,22 +284,12 @@ def api_delete_file(file_id):
     return jsonify({'success': True, 'message': message})
 
 
-@admin_bp.route('/api/tools/<slug>/toggle', methods=['POST'], strict_slashes=False)
+@admin_bp.route('/api/tools', methods=['GET'], strict_slashes=False)
 @admin_required
-def api_toggle_tool(slug):
-    """API Bật hoặc Tắt trạng thái công cụ trong DB kèm thông báo lý do tắt."""
-    data = request.get_json(silent=True) or {}
-    is_enabled = data.get('is_enabled')
-    disabled_reason = data.get('disabled_reason')
-    success, message, current_status, reason = toggle_tool_status(slug, is_enabled, disabled_reason)
-    if not success:
-        return jsonify({'success': False, 'message': message}), 404
-    return jsonify({
-        'success': True,
-        'message': message,
-        'is_enabled': current_status,
-        'disabled_reason': reason
-    })
+def api_tools():
+    """API lấy danh sách công cụ phục vụ tìm kiếm nhanh Admin."""
+    search = request.args.get('q', '').strip()
+    return jsonify(get_admin_tools_list(search=search))
 
 
 @admin_bp.route('/api/settings', methods=['POST'], strict_slashes=False)

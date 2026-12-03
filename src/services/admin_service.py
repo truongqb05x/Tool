@@ -42,7 +42,6 @@ DEFAULT_TOOLS = [
     {"slug": "them-watermark-pdf", "title": "Thêm Watermark PDF", "category": "pdf", "description": "Chèn đóng dấu văn bản hoặc logo bản quyền", "icon": "bi-shield-shaded", "route_url": "/pdf/them-watermark-pdf"},
     {"slug": "pdf-sang-jpg", "title": "PDF sang JPG", "category": "pdf", "description": "Chuyển trang PDF thành ảnh JPG sắc nét", "icon": "bi-file-earmark-image", "route_url": "/pdf/pdf-sang-jpg"},
     {"slug": "pdf-sang-png", "title": "PDF sang PNG", "category": "pdf", "description": "Xuất trang PDF sang ảnh trong suốt PNG", "icon": "bi-filetype-png", "route_url": "/pdf/pdf-sang-png"},
-    {"slug": "pdf-sang-word", "title": "PDF sang Word", "category": "pdf", "description": "Chuyển đổi tài liệu PDF sang Word (.docx)", "icon": "bi-file-earmark-word", "route_url": "/pdf/pdf-sang-word"},
     {"slug": "mo-khoa-pdf", "title": "Mở khóa PDF", "category": "pdf", "description": "Gỡ bỏ mật khẩu bảo vệ trên file PDF", "icon": "bi-unlock", "route_url": "/pdf/mo-khoa-pdf"},
     {"slug": "dat-mat-khau-pdf", "title": "Bảo vệ PDF", "category": "pdf", "description": "Mã hóa và đặt mật khẩu bảo mật PDF", "icon": "bi-lock", "route_url": "/pdf/dat-mat-khau-pdf"},
 
@@ -97,7 +96,7 @@ def seed_initial_data():
             admin_user.role = 'admin'
             session.commit()
 
-        # 2. Seed danh sách công cụ ToolConfig
+        # 2. Seed danh sách công cụ ToolConfig (nếu bảng trống)
         existing_tools_count = session.query(ToolConfig).count()
         if existing_tools_count == 0:
             for idx, tool_data in enumerate(DEFAULT_TOOLS):
@@ -541,49 +540,24 @@ def delete_file_admin(file_id: int) -> Tuple[bool, str]:
 
 
 # ==============================================================================
-# 7. QUẢN LÝ CÔNG CỤ (TOOLS CRUD)
+# 7. DANH SÁCH CÔNG CỤ HỆ THỐNG
 # ==============================================================================
 
-def get_admin_tools_list() -> List[Dict[str, Any]]:
-    """Lấy danh sách tất cả các công cụ hệ thống."""
+def get_admin_tools_list(search: str = '') -> List[Dict[str, Any]]:
+    """Lấy danh sách các công cụ hệ thống."""
     session = db_session()
-    tools = session.query(ToolConfig).order_by(ToolConfig.sort_order.asc(), ToolConfig.id.asc()).all()
+    query = session.query(ToolConfig)
+
+    if search and search.strip():
+        pattern = f"%{search.strip().lower()}%"
+        query = query.filter(
+            (ToolConfig.title.ilike(pattern)) |
+            (ToolConfig.slug.ilike(pattern)) |
+            (ToolConfig.description.ilike(pattern))
+        )
+
+    tools = query.order_by(ToolConfig.sort_order.asc(), ToolConfig.id.asc()).all()
     return [t.to_dict() for t in tools]
-
-
-def toggle_tool_status(slug: str, is_enabled: Optional[bool] = None, disabled_reason: Optional[str] = None) -> Tuple[bool, str, bool, Optional[str]]:
-    """Bật hoặc Tắt trạng thái hoạt động của một công cụ trong DB, kèm lý do thông báo khi tắt."""
-    session = db_session()
-    tool = session.query(ToolConfig).filter(ToolConfig.slug == slug).first()
-    if not tool:
-        return False, f"Không tìm thấy công cụ '{slug}'.", False, None
-
-    if is_enabled is not None:
-        tool.is_enabled = is_enabled
-    else:
-        tool.is_enabled = not tool.is_enabled
-
-    if not tool.is_enabled and disabled_reason:
-        tool.disabled_reason = disabled_reason.strip()
-    elif tool.is_enabled:
-        tool.disabled_reason = None
-
-    session.commit()
-    status_text = "Đã BẬT" if tool.is_enabled else "Đã TẮT"
-    return True, f"{status_text} công cụ '{tool.title}'.", tool.is_enabled, tool.disabled_reason
-
-
-def get_disabled_tools_map() -> Dict[str, str]:
-    """Lấy danh sách các công cụ đang bị tạm tắt kèm thông báo hiển thị cho người dùng."""
-    session = db_session()
-    tools = session.query(ToolConfig).filter(ToolConfig.is_enabled == False).all()
-    result = {}
-    for t in tools:
-        reason = t.disabled_reason or "Tính năng này hiện đang được tạm dừng để bảo trì nâng cấp, vui lòng quay lại sau."
-        result[t.slug] = reason
-        if t.route_url:
-            result[t.route_url] = reason
-    return result
 
 
 # ==============================================================================

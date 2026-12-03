@@ -18,7 +18,6 @@ document.addEventListener('DOMContentLoaded', function() {
 function initAdminDashboard() {
   loadAdminProfile();
   initNavigationTabs();
-  initToolSwitches();
   initBootstrapCharts();
 }
 
@@ -227,20 +226,6 @@ function initBootstrapCharts() {
       </div>
     `).join('');
   }
-}
-
-/**
- * Xử lý Bật/Tắt công cụ ToolHub
- */
-function initToolSwitches() {
-  const switches = document.querySelectorAll('.tool-status-switch');
-  switches.forEach(sw => {
-    sw.addEventListener('change', function() {
-      const toolName = this.dataset.toolName || 'Công cụ';
-      const isEnabled = this.checked;
-      showToast(`${toolName} đã được ${isEnabled ? 'BẬT' : 'TẠM TẮT'} thành công!`, isEnabled ? 'success' : 'warn');
-    });
-  });
 }
 
 /**

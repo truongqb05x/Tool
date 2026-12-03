@@ -15,24 +15,6 @@ from ..services.sitemap_service import (
 
 main_bp = Blueprint('main', __name__)
 
-@main_bp.app_context_processor
-def inject_tool_status():
-    """Inject danh sách các công cụ bị tắt vào tất cả các template Jinja2."""
-    try:
-        from ..services.admin_service import get_disabled_tools_map
-        return {'disabled_tools_map': get_disabled_tools_map()}
-    except Exception:
-        return {'disabled_tools_map': {}}
-
-@main_bp.route('/api/tools/status', methods=['GET'])
-def get_tools_status_api():
-    """API trả về danh sách các công cụ bị tạm dừng để frontend cập nhật hiển thị."""
-    from ..services.admin_service import get_disabled_tools_map
-    return jsonify({
-        'success': True,
-        'disabled_tools': get_disabled_tools_map()
-    })
-
 @main_bp.route('/uploads/<path:filename>')
 def uploaded_file(filename):
     """Phục vụ file từ thư mục uploads (logo, tài liệu tĩnh)."""

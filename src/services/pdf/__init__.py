@@ -8,8 +8,7 @@ Gói nghiệp vụ PDF phân tách thành các module chuyên biệt:
 - split_service: Dịch vụ bóc tách PDF linh hoạt (Phạm vi / Theo trang / Dung lượng)
 - organize_service: Xoay, xóa, sắp xếp, trích xuất, đánh số trang, watermark
 - convert_service: Chuyển đổi PDF sang Office (Word, Excel, PowerPoint), ảnh và ngược lại
-- security_service: Đặt mật khẩu, mở khóa, ký PDF
-- advanced_service: So sánh PDF, OCR, đọc thông tin siêu dữ liệu
+- security_service: Đặt mật khẩu, mở khóa PDF
 =========================================================
 """
 
@@ -27,9 +26,6 @@ from .organize_service import (
     add_watermark
 )
 from .convert_service import (
-    pdf_to_word,
-    pdf_to_excel,
-    pdf_to_powerpoint,
     word_to_pdf,
     excel_to_pdf,
     powerpoint_to_pdf,
@@ -39,19 +35,13 @@ from .convert_service import (
 )
 from .security_service import (
     protect_pdf,
-    unlock_pdf,
-    sign_pdf
-)
-from .advanced_service import (
-    compare_pdfs,
-    ocr_pdf,
-    get_pdf_info
+    unlock_pdf
 )
 
 
 class PdfService:
     """
-    Lớp facade đại diện cho toàn bộ 24 nghiệp vụ PDF của ToolHub.
+    Lớp facade đại diện cho toàn bộ 17 nghiệp vụ PDF của ToolHub.
     Giúp duy trì tính tương thích 100% với các route hiện tại đồng thời
     chuyển tiếp lời gọi xử lý vào các file logic nhỏ tương ứng.
     """
@@ -76,16 +66,7 @@ class PdfService:
     # 7. Trích xuất trang PDF
     extract_pages = staticmethod(extract_pages)
 
-    # 8. Chuyển PDF sang Word
-    pdf_to_word = staticmethod(pdf_to_word)
-
-    # 9. Chuyển PDF sang Excel
-    pdf_to_excel = staticmethod(pdf_to_excel)
-
-    # 10. Chuyển PDF sang PowerPoint
-    pdf_to_powerpoint = staticmethod(pdf_to_powerpoint)
-
-    # 11. Chuyển Word sang PDF
+    # 8. Chuyển Word sang PDF
     word_to_pdf = staticmethod(word_to_pdf)
 
     # 12. Chuyển Excel sang PDF
@@ -116,18 +97,6 @@ class PdfService:
     # 20. Mở khóa PDF
     unlock_pdf = staticmethod(unlock_pdf)
 
-    # 21. Ký PDF
-    sign_pdf = staticmethod(sign_pdf)
-
-    # 22. So sánh PDF
-    compare_pdfs = staticmethod(compare_pdfs)
-
-    # 23. OCR PDF
-    ocr_pdf = staticmethod(ocr_pdf)
-
-    # 24. Đọc thông tin PDF
-    get_pdf_info = staticmethod(get_pdf_info)
-
 
 __all__ = [
     'PdfService',
@@ -142,18 +111,11 @@ __all__ = [
     'edit_pdf',
     'add_page_numbers',
     'add_watermark',
-    'pdf_to_word',
-    'pdf_to_excel',
-    'pdf_to_powerpoint',
     'word_to_pdf',
     'excel_to_pdf',
     'powerpoint_to_pdf',
     'pdf_to_images',
     'images_to_pdf',
     'protect_pdf',
-    'unlock_pdf',
-    'sign_pdf',
-    'compare_pdfs',
-    'ocr_pdf',
-    'get_pdf_info'
+    'unlock_pdf'
 ]
