@@ -31,10 +31,9 @@ FALLBACK_TOOL_URLS = [
     # PDF Tools
     "/pdf/nen-pdf", "/pdf/gop-pdf", "/pdf/tach-pdf", "/pdf/xoay-pdf",
     "/pdf/them-so-trang-pdf", "/pdf/them-watermark-pdf",
-    "/pdf/word-sang-pdf", "/pdf/excel-sang-pdf",
-    "/pdf/powerpoint-sang-pdf", "/pdf/pdf-sang-anh",
+    "/pdf/word-sang-pdf", "/pdf/pdf-sang-anh",
     "/pdf/anh-sang-pdf", "/pdf/xoa-trang-pdf", "/pdf/sap-xep-trang-pdf",
-    "/pdf/trich-xuat-trang-pdf", "/pdf/chinh-sua-pdf", "/pdf/bao-ve-pdf",
+    "/pdf/trich-xuat-trang-pdf", "/pdf/bao-ve-pdf",
     "/pdf/mo-khoa-pdf",
 
     # Image Tools

@@ -21,14 +21,11 @@ from .organize_service import (
     delete_pages,
     reorder_pages,
     extract_pages,
-    edit_pdf,
     add_page_numbers,
     add_watermark
 )
 from .convert_service import (
     word_to_pdf,
-    excel_to_pdf,
-    powerpoint_to_pdf,
     pdf_to_images,
     extract_pdf_embedded_images,
     images_to_pdf
@@ -41,7 +38,7 @@ from .security_service import (
 
 class PdfService:
     """
-    Lớp facade đại diện cho toàn bộ 17 nghiệp vụ PDF của ToolHub.
+    Lớp facade đại diện cho toàn bộ 14 nghiệp vụ PDF của ToolHub.
     Giúp duy trì tính tương thích 100% với các route hiện tại đồng thời
     chuyển tiếp lời gọi xử lý vào các file logic nhỏ tương ứng.
     """
@@ -69,21 +66,12 @@ class PdfService:
     # 8. Chuyển Word sang PDF
     word_to_pdf = staticmethod(word_to_pdf)
 
-    # 12. Chuyển Excel sang PDF
-    excel_to_pdf = staticmethod(excel_to_pdf)
-
-    # 13. Chuyển PowerPoint sang PDF
-    powerpoint_to_pdf = staticmethod(powerpoint_to_pdf)
-
     # 14. PDF sang ảnh
     pdf_to_images = staticmethod(pdf_to_images)
     extract_pdf_embedded_images = staticmethod(extract_pdf_embedded_images)
 
     # 15. Ảnh sang PDF
     images_to_pdf = staticmethod(images_to_pdf)
-
-    # 16. Chỉnh sửa PDF
-    edit_pdf = staticmethod(edit_pdf)
 
     # 17. Thêm số trang PDF
     add_page_numbers = staticmethod(add_page_numbers)
@@ -108,12 +96,9 @@ __all__ = [
     'delete_pages',
     'reorder_pages',
     'extract_pages',
-    'edit_pdf',
     'add_page_numbers',
     'add_watermark',
     'word_to_pdf',
-    'excel_to_pdf',
-    'powerpoint_to_pdf',
     'pdf_to_images',
     'images_to_pdf',
     'protect_pdf',

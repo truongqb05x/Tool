@@ -21,9 +21,6 @@ from .mo_khoa_pdf import register_mo_khoa_pdf_routes
 from .pdf_sang_anh import register_pdf_sang_anh_routes
 from .anh_sang_pdf import register_anh_sang_pdf_routes
 from .word_sang_pdf import register_word_sang_pdf_routes
-from .excel_sang_pdf import register_excel_sang_pdf_routes
-from .powerpoint_sang_pdf import register_powerpoint_sang_pdf_routes
-from .chinh_sua_pdf import register_chinh_sua_pdf_routes
 from .download_routes import register_download_routes
 from .fallback_routes import register_fallback_routes
 
@@ -46,9 +43,6 @@ register_mo_khoa_pdf_routes(pdf_bp)
 register_pdf_sang_anh_routes(pdf_bp)
 register_anh_sang_pdf_routes(pdf_bp)
 register_word_sang_pdf_routes(pdf_bp)
-register_excel_sang_pdf_routes(pdf_bp)
-register_powerpoint_sang_pdf_routes(pdf_bp)
-register_chinh_sua_pdf_routes(pdf_bp)
 register_download_routes(pdf_bp)
 register_fallback_routes(pdf_bp)
 

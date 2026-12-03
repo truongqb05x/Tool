@@ -1,7 +1,7 @@
 """
 =========================================================
 VIEW ROUTES CHO CÔNG CỤ PDF - VIEW_ROUTES.PY
-Quản lý giao diện, danh mục và điều hướng cho 17 công cụ PDF
+Quản lý giao diện, danh mục và điều hướng cho 14 công cụ PDF
 =========================================================
 """
 
@@ -17,11 +17,8 @@ PDF_TOOLS = [
     ('sap-xep-trang-pdf', 'Sắp xếp trang PDF'),
     ('trich-xuat-trang-pdf', 'Trích xuất trang PDF'),
     ('word-sang-pdf', 'Chuyển Word sang PDF'),
-    ('excel-sang-pdf', 'Chuyển Excel sang PDF'),
-    ('powerpoint-sang-pdf', 'Chuyển PowerPoint sang PDF'),
     ('pdf-sang-anh', 'PDF sang ảnh'),
     ('anh-sang-pdf', 'Ảnh sang PDF'),
-    ('chinh-sua-pdf', 'Chỉnh sửa PDF'),
     ('them-so-trang-pdf', 'Thêm số trang PDF'),
     ('them-watermark-pdf', 'Thêm watermark PDF'),
     ('bao-ve-pdf', 'Bảo vệ PDF bằng mật khẩu'),
@@ -48,5 +45,5 @@ def register_view_routes(bp):
     @bp.route('/', methods=['GET'])
     @bp.route('/index.html', methods=['GET'])
     def pdf_index():
-        """Trang danh mục tổng hợp toàn bộ 17 công cụ PDF."""
+        """Trang danh mục tổng hợp toàn bộ 14 công cụ PDF."""
         return render_template('pdf/index.html')
