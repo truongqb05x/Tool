@@ -473,7 +473,7 @@ function executeToolAction() {
   formData.append('is_italic', currentIsItalic ? 'true' : 'false');
   formData.append('is_underline', currentIsUnderline ? 'true' : 'false');
 
-  fetch('/pdf/api/them-watermark-pdf', {
+  fetch('/api/them-watermark-pdf', {
     method: 'POST',
     body: formData
   })

@@ -34,16 +34,16 @@ from ..database import (
 
 DEFAULT_TOOLS = [
     # Nhóm PDF
-    {"slug": "nen-pdf", "title": "Nén PDF", "category": "pdf", "description": "Giảm dung lượng tệp PDF giữ nguyên độ nét", "icon": "bi-file-earmark-zip", "route_url": "/pdf/nen-pdf"},
-    {"slug": "gop-pdf", "title": "Gộp PDF", "category": "pdf", "description": "Ghép nhiều file PDF thành một tệp duy nhất", "icon": "bi-files", "route_url": "/pdf/gop-pdf"},
-    {"slug": "tach-pdf", "title": "Tách PDF", "category": "pdf", "description": "Trích xuất từng trang hoặc dải trang PDF", "icon": "bi-scissors", "route_url": "/pdf/tach-pdf"},
-    {"slug": "xoay-pdf", "title": "Xoay PDF", "category": "pdf", "description": "Xoay trang PDF 90, 180 hoặc 270 độ", "icon": "bi-arrow-clockwise", "route_url": "/pdf/xoay-pdf"},
-    {"slug": "them-so-trang-pdf", "title": "Đánh số trang PDF", "category": "pdf", "description": "Chèn số trang với vị trí, font và định dạng tùy chỉnh", "icon": "bi-123", "route_url": "/pdf/them-so-trang-pdf"},
-    {"slug": "them-watermark-pdf", "title": "Thêm Watermark PDF", "category": "pdf", "description": "Chèn đóng dấu văn bản hoặc logo bản quyền", "icon": "bi-shield-shaded", "route_url": "/pdf/them-watermark-pdf"},
-    {"slug": "pdf-sang-jpg", "title": "PDF sang JPG", "category": "pdf", "description": "Chuyển trang PDF thành ảnh JPG sắc nét", "icon": "bi-file-earmark-image", "route_url": "/pdf/pdf-sang-jpg"},
-    {"slug": "pdf-sang-png", "title": "PDF sang PNG", "category": "pdf", "description": "Xuất trang PDF sang ảnh trong suốt PNG", "icon": "bi-filetype-png", "route_url": "/pdf/pdf-sang-png"},
-    {"slug": "mo-khoa-pdf", "title": "Mở khóa PDF", "category": "pdf", "description": "Gỡ bỏ mật khẩu bảo vệ trên file PDF", "icon": "bi-unlock", "route_url": "/pdf/mo-khoa-pdf"},
-    {"slug": "dat-mat-khau-pdf", "title": "Bảo vệ PDF", "category": "pdf", "description": "Mã hóa và đặt mật khẩu bảo mật PDF", "icon": "bi-lock", "route_url": "/pdf/dat-mat-khau-pdf"},
+    {"slug": "nen-pdf", "title": "Nén PDF", "category": "pdf", "description": "Giảm dung lượng tệp PDF giữ nguyên độ nét", "icon": "bi-file-earmark-zip", "route_url": "/nen-pdf"},
+    {"slug": "gop-pdf", "title": "Gộp PDF", "category": "pdf", "description": "Ghép nhiều file PDF thành một tệp duy nhất", "icon": "bi-files", "route_url": "/gop-pdf"},
+    {"slug": "tach-pdf", "title": "Tách PDF", "category": "pdf", "description": "Trích xuất từng trang hoặc dải trang PDF", "icon": "bi-scissors", "route_url": "/tach-pdf"},
+    {"slug": "xoay-pdf", "title": "Xoay PDF", "category": "pdf", "description": "Xoay trang PDF 90, 180 hoặc 270 độ", "icon": "bi-arrow-clockwise", "route_url": "/xoay-pdf"},
+    {"slug": "them-so-trang-pdf", "title": "Đánh số trang PDF", "category": "pdf", "description": "Chèn số trang với vị trí, font và định dạng tùy chỉnh", "icon": "bi-123", "route_url": "/them-so-trang-pdf"},
+    {"slug": "them-watermark-pdf", "title": "Thêm Watermark PDF", "category": "pdf", "description": "Chèn đóng dấu văn bản hoặc logo bản quyền", "icon": "bi-shield-shaded", "route_url": "/them-watermark-pdf"},
+    {"slug": "pdf-sang-jpg", "title": "PDF sang JPG", "category": "pdf", "description": "Chuyển trang PDF thành ảnh JPG sắc nét", "icon": "bi-file-earmark-image", "route_url": "/pdf-sang-jpg"},
+    {"slug": "pdf-sang-png", "title": "PDF sang PNG", "category": "pdf", "description": "Xuất trang PDF sang ảnh trong suốt PNG", "icon": "bi-filetype-png", "route_url": "/pdf-sang-png"},
+    {"slug": "mo-khoa-pdf", "title": "Mở khóa PDF", "category": "pdf", "description": "Gỡ bỏ mật khẩu bảo vệ trên file PDF", "icon": "bi-unlock", "route_url": "/mo-khoa-pdf"},
+    {"slug": "dat-mat-khau-pdf", "title": "Bảo vệ PDF", "category": "pdf", "description": "Mã hóa và đặt mật khẩu bảo mật PDF", "icon": "bi-lock", "route_url": "/dat-mat-khau-pdf"},
 
     # Nhóm Ảnh (Image)
     {"slug": "nen-anh", "title": "Nén ảnh", "category": "image", "description": "Giảm dung lượng ảnh JPG, PNG, WebP nhanh chóng", "icon": "bi-image", "route_url": "/anh/nen-anh"},

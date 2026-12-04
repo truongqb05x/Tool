@@ -24,8 +24,8 @@ from .word_sang_pdf import register_word_sang_pdf_routes
 from .download_routes import register_download_routes
 from .fallback_routes import register_fallback_routes
 
-# Tạo Blueprint chính cho toàn bộ tính năng PDF
-pdf_bp = Blueprint('pdf', __name__, url_prefix='/pdf')
+# Tạo Blueprint chính cho toàn bộ tính năng PDF (không dùng prefix /pdf để URL công cụ là /nen-pdf, /api/nen-pdf, ...)
+pdf_bp = Blueprint('pdf', __name__)
 
 # Đăng ký các module chức năng con
 register_view_routes(pdf_bp)

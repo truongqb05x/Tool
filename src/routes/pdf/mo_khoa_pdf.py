@@ -66,7 +66,7 @@ def api_unlock_pdf():
 
         saved_in_account = False
         user_file_id = None
-        download_url = f"/pdf/download/{task_id}/{download_name}"
+        download_url = f"/download/{task_id}/{download_name}"
 
         if user and user.is_active:
             user_storage_dir = os.path.join(upload_dir, 'users', str(user.id))

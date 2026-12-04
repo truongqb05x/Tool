@@ -240,7 +240,7 @@ function executeToolAction() {
   formData.append('file', currentSelectedFile);
   formData.append('password', pw);
 
-  fetch('/pdf/api/bao-ve-pdf', {
+  fetch('/api/bao-ve-pdf', {
     method: 'POST',
     body: formData
   })

@@ -228,8 +228,8 @@ function executeToolAction() {
   formData.append('angle', currentRotationAngle);
 
   const uploadPromise = (window.UserFiles && typeof window.UserFiles.uploadAndProcess === 'function')
-    ? window.UserFiles.uploadAndProcess('/pdf/api/xoay-pdf', formData)
-    : fetch('/pdf/api/xoay-pdf', { method: 'POST', body: formData, credentials: 'same-origin' });
+    ? window.UserFiles.uploadAndProcess('/api/xoay-pdf', formData)
+    : fetch('/api/xoay-pdf', { method: 'POST', body: formData, credentials: 'same-origin' });
 
   uploadPromise
     .then(function(res) {

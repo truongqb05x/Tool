@@ -41,9 +41,9 @@ def register_view_routes(bp):
         bp.add_url_rule(f'/{slug}', view_func=func, methods=['GET'])
         bp.add_url_rule(f'/{slug}.html', view_func=func, methods=['GET'])
 
-    @bp.route('', methods=['GET'])
-    @bp.route('/', methods=['GET'])
-    @bp.route('/index.html', methods=['GET'])
+    @bp.route('/pdf', methods=['GET'])
+    @bp.route('/pdf/', methods=['GET'])
+    @bp.route('/pdf/index.html', methods=['GET'])
     def pdf_index():
         """Trang danh mục tổng hợp toàn bộ 14 công cụ PDF."""
         return render_template('pdf/index.html')

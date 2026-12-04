@@ -95,7 +95,7 @@ async function executeToolAction() {
     const formData = new FormData();
     formData.append('file', currentSelectedFile);
 
-    const response = await fetch('/pdf/api/word-sang-pdf', {
+    const response = await fetch('/api/word-sang-pdf', {
       method: 'POST',
       body: formData
     });

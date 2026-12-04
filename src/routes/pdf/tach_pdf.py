@@ -102,7 +102,7 @@ def api_split_pdf():
         saved_in_account = False
         user_file_id = None
         download_name = result['download_name']
-        download_url = f"/pdf/download/{task_id}/{download_name}"
+        download_url = f"/download/{task_id}/{download_name}"
 
         # NẾU ĐÃ ĐĂNG NHẬP: Tự động lưu file vào kho tài khoản người dùng
         if user and user.is_active:

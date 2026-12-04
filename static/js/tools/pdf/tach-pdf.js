@@ -444,8 +444,8 @@ function executeToolAction() {
 
   // Gửi request lên Backend Flask
   const uploadPromise = (window.UserFiles && typeof window.UserFiles.uploadAndProcess === 'function')
-    ? window.UserFiles.uploadAndProcess('/pdf/api/tach-pdf', formData)
-    : fetch('/pdf/api/tach-pdf', { method: 'POST', body: formData, credentials: 'same-origin' });
+    ? window.UserFiles.uploadAndProcess('/api/tach-pdf', formData)
+    : fetch('/api/tach-pdf', { method: 'POST', body: formData, credentials: 'same-origin' });
 
   uploadPromise
     .then(function(res) {

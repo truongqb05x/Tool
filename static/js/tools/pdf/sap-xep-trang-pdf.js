@@ -463,8 +463,8 @@ function executeToolAction() {
   formData.append('new_order', JSON.stringify(newOrder));
 
   const uploadPromise = (window.UserFiles && typeof window.UserFiles.uploadAndProcess === 'function')
-    ? window.UserFiles.uploadAndProcess('/pdf/api/sap-xep-trang-pdf', formData)
-    : fetch('/pdf/api/sap-xep-trang-pdf', { method: 'POST', body: formData, credentials: 'same-origin' });
+    ? window.UserFiles.uploadAndProcess('/api/sap-xep-trang-pdf', formData)
+    : fetch('/api/sap-xep-trang-pdf', { method: 'POST', body: formData, credentials: 'same-origin' });
 
   uploadPromise
     .then(function(res) {

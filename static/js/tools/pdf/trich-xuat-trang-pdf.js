@@ -579,7 +579,7 @@ function executeToolAction() {
   formData.append('pages', JSON.stringify(selectedPagesList));
   formData.append('extract_mode', extractMode);
 
-  fetch('/pdf/api/trich-xuat-trang-pdf', {
+  fetch('/api/trich-xuat-trang-pdf', {
     method: 'POST',
     body: formData
   })

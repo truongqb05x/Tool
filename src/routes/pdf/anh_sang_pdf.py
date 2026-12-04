@@ -112,7 +112,7 @@ def api_images_to_pdf():
             except Exception as user_err:
                 current_app.logger.warning(f"Lỗi khi lưu file vào tài khoản: {user_err}")
 
-        download_url = f"/pdf/download/{task_id}/{download_name}"
+        download_url = f"/download/{task_id}/{download_name}"
 
         return jsonify({
             'status': 'success',

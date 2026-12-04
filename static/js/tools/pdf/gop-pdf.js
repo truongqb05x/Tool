@@ -306,8 +306,8 @@ function startMergePdf() {
 
   // Gửi request lên Backend Flask
   const uploadPromise = (window.UserFiles && typeof window.UserFiles.uploadAndProcess === 'function')
-    ? window.UserFiles.uploadAndProcess('/pdf/api/gop-pdf', formData)
-    : fetch('/pdf/api/gop-pdf', { method: 'POST', body: formData, credentials: 'same-origin' });
+    ? window.UserFiles.uploadAndProcess('/api/gop-pdf', formData)
+    : fetch('/api/gop-pdf', { method: 'POST', body: formData, credentials: 'same-origin' });
 
   uploadPromise
     .then(function(res) {

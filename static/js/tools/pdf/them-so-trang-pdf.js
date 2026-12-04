@@ -369,7 +369,7 @@ function executeToolAction() {
   formData.append('is_underline', currentIsUnderline ? 'true' : 'false');
   formData.append('font_color', currentFontColor);
 
-  fetch('/pdf/api/them-so-trang-pdf', {
+  fetch('/api/them-so-trang-pdf', {
     method: 'POST',
     body: formData
   })

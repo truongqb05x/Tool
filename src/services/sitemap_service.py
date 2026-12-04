@@ -29,12 +29,12 @@ STATIC_PAGES = [
 # Danh sách URL chi tiết các công cụ nếu DB chưa có
 FALLBACK_TOOL_URLS = [
     # PDF Tools
-    "/pdf/nen-pdf", "/pdf/gop-pdf", "/pdf/tach-pdf", "/pdf/xoay-pdf",
-    "/pdf/them-so-trang-pdf", "/pdf/them-watermark-pdf",
-    "/pdf/word-sang-pdf", "/pdf/pdf-sang-anh",
-    "/pdf/anh-sang-pdf", "/pdf/xoa-trang-pdf", "/pdf/sap-xep-trang-pdf",
-    "/pdf/trich-xuat-trang-pdf", "/pdf/bao-ve-pdf",
-    "/pdf/mo-khoa-pdf",
+    "/nen-pdf", "/gop-pdf", "/tach-pdf", "/xoay-pdf",
+    "/them-so-trang-pdf", "/them-watermark-pdf",
+    "/word-sang-pdf", "/pdf-sang-anh",
+    "/anh-sang-pdf", "/xoa-trang-pdf", "/sap-xep-trang-pdf",
+    "/trich-xuat-trang-pdf", "/bao-ve-pdf",
+    "/mo-khoa-pdf",
 
     # Image Tools
     "/anh/nen-anh", "/anh/thay-doi-kich-thuoc", "/anh/cat-anh",

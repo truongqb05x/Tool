@@ -533,8 +533,8 @@ function executeToolAction() {
   formData.append('pages_to_remove', JSON.stringify(Array.from(pagesSet)));
 
   const uploadPromise = (window.UserFiles && typeof window.UserFiles.uploadAndProcess === 'function')
-    ? window.UserFiles.uploadAndProcess('/pdf/api/xoa-trang-pdf', formData)
-    : fetch('/pdf/api/xoa-trang-pdf', { method: 'POST', body: formData, credentials: 'same-origin' });
+    ? window.UserFiles.uploadAndProcess('/api/xoa-trang-pdf', formData)
+    : fetch('/api/xoa-trang-pdf', { method: 'POST', body: formData, credentials: 'same-origin' });
 
   uploadPromise
     .then(function(res) {

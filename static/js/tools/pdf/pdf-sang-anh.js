@@ -197,7 +197,7 @@ async function executeToolAction() {
     formData.append('format', 'jpg');
     formData.append('dpi', currentDpi);
 
-    const response = await fetch('/pdf/api/pdf-sang-anh', {
+    const response = await fetch('/api/pdf-sang-anh', {
       method: 'POST',
       body: formData
     });

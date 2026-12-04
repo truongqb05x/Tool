@@ -128,7 +128,7 @@ async function executeToolAction() {
     formData.append('file', currentSelectedFile);
     formData.append('password', password);
 
-    const response = await fetch('/pdf/api/mo-khoa-pdf', {
+    const response = await fetch('/api/mo-khoa-pdf', {
       method: 'POST',
       body: formData
     });

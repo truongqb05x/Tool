@@ -116,8 +116,8 @@ function startCompression() {
 
   // Sử dụng UserFiles helper chung (tự động gắn user_id và session nếu đã đăng nhập)
   const uploadPromise = (window.UserFiles && typeof window.UserFiles.uploadAndProcess === 'function')
-    ? window.UserFiles.uploadAndProcess('/pdf/api/nen-pdf', formData)
-    : fetch('/pdf/api/nen-pdf', { method: 'POST', body: formData, credentials: 'same-origin' });
+    ? window.UserFiles.uploadAndProcess('/api/nen-pdf', formData)
+    : fetch('/api/nen-pdf', { method: 'POST', body: formData, credentials: 'same-origin' });
 
   uploadPromise
   .then(function(res) {

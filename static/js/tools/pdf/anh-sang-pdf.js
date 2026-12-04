@@ -267,7 +267,7 @@ async function executeToolAction() {
     formData.append('orientation', currentOrientation);
     formData.append('margin', currentMargin);
 
-    const response = await fetch('/pdf/api/anh-sang-pdf', {
+    const response = await fetch('/api/anh-sang-pdf', {
       method: 'POST',
       body: formData
     });
