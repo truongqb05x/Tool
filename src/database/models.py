@@ -229,3 +229,43 @@ class SystemSetting(Base):
 
     def __repr__(self):
         return f"<SystemSetting key='{self.key}' value='{self.value}'>"
+
+
+class Feedback(Base):
+    """
+    Bảng báo lỗi và góp ý từ người dùng (feedbacks):
+    Lưu trữ các phản hồi về lỗi công cụ hoặc đề xuất tính năng mới.
+    """
+    __tablename__ = 'feedbacks'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(Integer, ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True)
+    feedback_type = Column(String(30), default='bug', nullable=False)  # 'bug', 'suggestion', 'other'
+    tool_name = Column(String(120), nullable=True)
+    extra_info = Column(String(255), nullable=True)
+    subject = Column(String(200), nullable=False)
+    message = Column(Text, nullable=False)
+    contact_email = Column(String(255), nullable=True)
+    page_url = Column(String(300), nullable=True)
+    status = Column(String(30), default='new', nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+
+    user = relationship('User', backref=backref('feedbacks', lazy='dynamic'))
+
+    def to_dict(self) -> dict:
+        return {
+            'id': self.id,
+            'user_id': self.user_id,
+            'feedback_type': self.feedback_type,
+            'tool_name': self.tool_name or '',
+            'extra_info': self.extra_info or '',
+            'subject': self.subject,
+            'message': self.message,
+            'contact_email': self.contact_email or '',
+            'page_url': self.page_url or '',
+            'status': self.status,
+            'created_at': (self.created_at.isoformat() + 'Z') if self.created_at else None
+        }
+
+    def __repr__(self):
+        return f"<Feedback id={self.id} type='{self.feedback_type}' status='{self.status}'>"

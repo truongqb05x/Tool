@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Báo lỗi &amp; Góp ý - ToolHub</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- CSS LAYOUT DÙNG CHUNG -->
+  <link rel="stylesheet" href="../static/css/layout/layout.css">
+  <link rel="stylesheet" href="../static/css/pages/gop-y.css">
+  <link rel="icon" type="image/png" href="../static/img/logo.png">
+</head>
+<body>
+
+  <!-- ===== HEADER CHUẨN ===== -->
+  <header class="header">
+    <div class="container">
+      <a href="/" class="logo" style="text-decoration:none;">
+        <img src="../static/img/logo.png" alt="ToolHub Logo" class="logo-img">
+        <div class="logo-text">ToolHub</div>
+      </a>
+
+      <div class="header-search-wrap">
+        <div class="header-search">
+          <input type="text" id="searchInput" placeholder="Tìm công cụ: nén PDF, ghép ảnh, chuyển đổi..." autocomplete="off">
+          <button type="button" id="searchSubmitBtn" aria-label="Tìm kiếm"><i class="fas fa-search"></i></button>
+        </div>
+        <div class="search-suggestions" id="searchSuggestions"></div>
+      </div>
+
+      <div class="header-actions" id="headerActions">
+        <div id="guestActions" style="display:flex; gap:8px;">
+          <a href="/?auth=login" class="btn btn-login">Đăng nhập</a>
+          <a href="/?auth=register" class="btn btn-register">Đăng ký</a>
+        </div>
+
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Mở menu công cụ">
+          <i class="fas fa-bars"></i>
+        </button>
+
+        <div id="userActions" class="user-menu" style="display:none;">
+          <div class="user-menu-trigger" id="userMenuTrigger">
+            <div class="user-avatar" id="headerAvatar">U</div>
+            <span class="user-name" id="headerUserName">Người dùng</span>
+            <i class="fas fa-chevron-down caret"></i>
+          </div>
+          <div class="user-dropdown" id="userDropdown">
+            <div class="user-dropdown-header">
+              <strong id="dropdownName">Người dùng</strong>
+              <small id="dropdownEmail">user@example.com</small>
+            </div>
+            <a href="/" class="user-dropdown-item">
+              <i class="fas fa-history"></i> Lịch sử xử lý
+            </a>
+            <a href="/" class="user-dropdown-item">
+              <i class="fas fa-cog"></i> Cài đặt tài khoản
+            </a>
+            <div class="user-dropdown-divider"></div>
+            <a href="#" class="user-dropdown-item danger" onclick="logout(); return false;">
+              <i class="fas fa-sign-out-alt"></i> Đăng xuất
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Lớp phủ màn hình khi mở Menu Drawer trên Mobile -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Drawer Menu dành riêng cho Mobile -->
+  <aside class="sidebar drawer-only" id="sidebar">
+    <div class="sidebar-drawer-header">
+      <div class="sidebar-drawer-brand">
+        <img src="../static/img/logo.png" alt="ToolHub Logo" class="logo-img">
+        <span>Danh mục công cụ</span>
+      </div>
+      <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Đóng menu">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="sidebar-auth-box">
+      <div id="drawerGuestActions" class="drawer-guest-actions">
+        <a href="/?auth=login" class="btn btn-login">
+          <i class="fas fa-sign-in-alt"></i> Đăng nhập
+        </a>
+        <a href="/?auth=register" class="btn btn-register">
+          <i class="fas fa-user-plus"></i> Đăng ký
+        </a>
+      </div>
+      <div id="drawerUserActions" class="drawer-user-actions" style="display:none;">
+        <div class="drawer-user-info">
+          <div class="user-avatar" id="drawerAvatar">U</div>
+          <div class="drawer-user-details">
+            <strong id="drawerUserName">Người dùng</strong>
+            <small id="drawerUserEmail">user@example.com</small>
+          </div>
+        </div>
+        <a href="#" class="drawer-logout-btn" onclick="logout(); closeMobileSidebar(); return false;">
+          <i class="fas fa-sign-out-alt"></i> Đăng xuất
+        </a>
+      </div>
+    </div>
+
+    <div class="side-box">
+      <div class="side-box-header"><i class="fas fa-list" style="margin-right:6px;"></i> Danh mục công cụ</div>
+      <div class="side-box-body">
+        <ul class="side-menu">
+          <li>
+            <a href="#" class="menu-toggle active">
+              <i class="fas fa-file-pdf"></i>
+              <span>Công cụ PDF</span>
+              <i class="fas fa-chevron-right arrow"></i>
+            </a>
+            <ul class="submenu show">
+              <li><a href="/nen-pdf"><i class="fas fa-compress-alt"></i> Nén PDF</a></li>
+              <li><a href="/gop-pdf"><i class="fas fa-object-group"></i> Gộp PDF</a></li>
+              <li><a href="/tach-pdf"><i class="fas fa-cut"></i> Tách PDF</a></li>
+              <li><a href="/xoay-pdf"><i class="fas fa-redo"></i> Xoay PDF</a></li>
+              <li><a href="/word-sang-pdf"><i class="fas fa-file-word"></i> Word sang PDF</a></li>
+              <li><a href="/pdf-sang-anh"><i class="fas fa-file-image"></i> PDF sang ảnh</a></li>
+              <li><a href="/anh-sang-pdf"><i class="fas fa-images"></i> Ảnh sang PDF</a></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== NỘI DUNG CHÍNH ===== -->
+  <main class="container feedback-page">
+    <nav class="feedback-breadcrumb sr-only" aria-label="Breadcrumb">
+      <a href="/"><i class="fas fa-home"></i> Trang chủ</a>
+      <span>&rsaquo;</span>
+      <strong>Báo lỗi &amp; Góp ý</strong>
+    </nav>
+
+    <div class="feedback-wrap">
+      <section class="feedback-hero">
+        <h1>Báo lỗi &amp; Góp ý</h1>
+        <p>Gặp sự cố khi sử dụng công cụ hoặc muốn đề xuất tính năng mới? Hãy gửi thông tin qua biểu mẫu dưới đây để ToolHub cải thiện nhanh chóng.</p>
+      </section>
+
+      <section class="feedback-card">
+        <div class="fb-alert" id="feedbackError" role="alert">
+          <i class="fas fa-exclamation-circle"></i>
+          <span id="feedbackErrorText"></span>
+        </div>
+
+        <form id="feedbackForm" onsubmit="handleFeedbackSubmit(event)" novalidate>
+          <div class="fb-group">
+            <label class="fb-label">Loại phản hồi <span class="fb-required">*</span></label>
+            <div class="fb-type-group">
+              <label class="fb-type-option selected" onclick="selectFeedbackType(this)">
+                <input type="radio" name="feedback_type" value="bug" checked>
+                Báo lỗi
+              </label>
+              <label class="fb-type-option" onclick="selectFeedbackType(this)">
+                <input type="radio" name="feedback_type" value="suggestion">
+                Góp ý tính năng
+              </label>
+              <label class="fb-type-option" onclick="selectFeedbackType(this)">
+                <input type="radio" name="feedback_type" value="other">
+                Khác
+              </label>
+            </div>
+          </div>
+
+          <!-- FORM TAB 1: BÁO LỖI -->
+          <div class="fb-tab-panel active" data-panel="bug">
+            <div class="fb-row-2">
+              <div class="fb-group">
+                <label class="fb-label" for="bugToolName">Công cụ gặp lỗi <span class="fb-optional">(không bắt buộc)</span></label>
+                <select id="bugToolName" name="tool_name" class="fb-select">
+                  <option value="">-- Chọn công cụ gặp lỗi --</option>
+                  <option value="Nén PDF">Nén PDF</option>
+                  <option value="Gộp PDF">Gộp PDF</option>
+                  <option value="Tách PDF">Tách PDF</option>
+                  <option value="Xoay PDF">Xoay PDF</option>
+                  <option value="Xóa trang PDF">Xóa trang PDF</option>
+                  <option value="Sắp xếp trang PDF">Sắp xếp trang PDF</option>
+                  <option value="Trích xuất trang PDF">Trích xuất trang PDF</option>
+                  <option value="Word sang PDF">Chuyển Word sang PDF</option>
+                  <option value="PDF sang ảnh">PDF sang ảnh</option>
+                  <option value="Ảnh sang PDF">Ảnh sang PDF</option>
+                  <option value="Thêm số trang PDF">Thêm số trang PDF</option>
+                  <option value="Thêm watermark PDF">Thêm watermark PDF</option>
+                  <option value="Bảo vệ PDF">Bảo vệ PDF bằng mật khẩu</option>
+                  <option value="Mở khóa PDF">Mở khóa PDF</option>
+                  <option value="Giao diện / Tài khoản">Giao diện chung / Tài khoản</option>
+                  <option value="Khác">Khác</option>
+                </select>
+              </div>
+              <div class="fb-group">
+                <label class="fb-label" for="bugExtraInfo">File / Thiết bị đang dùng <span class="fb-optional">(không bắt buộc)</span></label>
+                <input type="text" id="bugExtraInfo" name="extra_info" class="fb-input" maxlength="255" placeholder="Ví dụ: File .docx 12MB, Chrome trên Windows">
+              </div>
+            </div>
+
+            <div class="fb-group">
+              <label class="fb-label" for="bugSubject">Tiêu đề lỗi <span class="fb-required">*</span></label>
+              <input type="text" id="bugSubject" name="subject" class="fb-input" maxlength="200" placeholder="Ví dụ: Bấm Gộp PDF nhưng không tải được file kết quả" required>
+            </div>
+
+            <div class="fb-group">
+              <label class="fb-label" for="bugMessage">Các bước tái hiện &amp; mô tả lỗi <span class="fb-required">*</span></label>
+              <textarea id="bugMessage" name="message" class="fb-textarea" maxlength="5000" placeholder="Mô tả thao tác bạn đã thực hiện và thông báo lỗi hiển thị (nếu có)..." required></textarea>
+              <div class="fb-meta-row">
+                <span>Thông tin chi tiết giúp đội ngũ tìm và sửa lỗi nhanh hơn.</span>
+                <span class="fb-char-count">0 / 5000</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- FORM TAB 2: GÓP Ý TÍNH NĂNG -->
+          <div class="fb-tab-panel" data-panel="suggestion">
+            <div class="fb-row-2">
+              <div class="fb-group">
+                <label class="fb-label" for="sugArea">Nhóm công cụ / Lĩnh vực <span class="fb-optional">(không bắt buộc)</span></label>
+                <select id="sugArea" name="tool_name" class="fb-select" disabled>
+                  <option value="">-- Chọn nhóm phù hợp --</option>
+                  <option value="Công cụ PDF">Công cụ PDF</option>
+                  <option value="Chỉnh sửa ảnh">Chỉnh sửa ảnh</option>
+                  <option value="Văn bản & TXT">Văn bản &amp; TXT</option>
+                  <option value="Công cụ Developer">Công cụ Developer</option>
+                  <option value="Tính năng mới hoàn toàn">Tính năng mới hoàn toàn</option>
+                  <option value="Giao diện / Trải nghiệm">Giao diện &amp; Trải nghiệm</option>
+                </select>
+              </div>
+              <div class="fb-group">
+                <label class="fb-label" for="sugExtraInfo">Mức độ cần thiết <span class="fb-optional">(không bắt buộc)</span></label>
+                <select id="sugExtraInfo" name="extra_info" class="fb-select" disabled>
+                  <option value="">-- Chọn mức độ --</option>
+                  <option value="Cần cho công việc hằng ngày">Cần cho công việc hằng ngày</option>
+                  <option value="Tiện ích bổ sung hay">Tiện ích bổ sung hay</option>
+                  <option value="Cải thiện trải nghiệm giao diện">Cải thiện trải nghiệm giao diện</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="fb-group">
+              <label class="fb-label" for="sugSubject">Tên tính năng đề xuất <span class="fb-required">*</span></label>
+              <input type="text" id="sugSubject" name="subject" class="fb-input" maxlength="200" placeholder="Ví dụ: Thêm tùy chọn ghép 2 trang PDF lên 1 tờ A4" required disabled>
+            </div>
+
+            <div class="fb-group">
+              <label class="fb-label" for="sugMessage">Mô tả ý tưởng &amp; lợi ích mong muốn <span class="fb-required">*</span></label>
+              <textarea id="sugMessage" name="message" class="fb-textarea" maxlength="5000" placeholder="Mô tả cách tính năng này nên hoạt động và giúp ích gì cho bạn khi sử dụng..." required disabled></textarea>
+              <div class="fb-meta-row">
+                <span>Mỗi góp ý đều giúp ToolHub hoàn thiện và hữu ích hơn.</span>
+                <span class="fb-char-count">0 / 5000</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- FORM TAB 3: KHÁC -->
+          <div class="fb-tab-panel" data-panel="other">
+            <div class="fb-group">
+              <label class="fb-label" for="otherSubject">Chủ đề liên hệ <span class="fb-required">*</span></label>
+              <input type="text" id="otherSubject" name="subject" class="fb-input" maxlength="200" placeholder="Ví dụ: Hỏi đáp sử dụng, hợp tác hoặc phản hồi chung" required disabled>
+            </div>
+
+            <div class="fb-group">
+              <label class="fb-label" for="otherMessage">Nội dung trao đổi <span class="fb-required">*</span></label>
+              <textarea id="otherMessage" name="message" class="fb-textarea" maxlength="5000" placeholder="Nhập nội dung bạn muốn gửi tới đội ngũ ToolHub..." required disabled></textarea>
+              <div class="fb-meta-row">
+                <span>Chúng tôi luôn sẵn sàng lắng nghe mọi phản hồi từ bạn.</span>
+                <span class="fb-char-count">0 / 5000</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="fb-group">
+            <label class="fb-label" for="contactEmail">Email liên hệ <span class="fb-optional">(không bắt buộc, để nhận phản hồi khi xử lý xong)</span></label>
+            <input type="email" id="contactEmail" class="fb-input" maxlength="255" placeholder="you@example.com" autocomplete="email">
+          </div>
+
+          <div class="fb-actions">
+            <button type="submit" class="fb-btn-submit" id="feedbackSubmitBtn">
+              <i class="fas fa-paper-plane"></i> <span id="feedbackSubmitText">Gửi báo lỗi</span>
+            </button>
+          </div>
+        </form>
+
+        <div class="fb-success-box" id="feedbackSuccess">
+          <div class="fb-success-icon"><i class="fas fa-check"></i></div>
+          <h2>Cảm ơn bạn đã gửi phản hồi!</h2>
+          <p>Thông tin của bạn đã được ghi nhận với mã tham chiếu <strong id="feedbackRefId">#1</strong>. ToolHub sẽ kiểm tra và khắc phục trong thời gian sớm nhất.</p>
+          <div class="fb-success-actions">
+            <button type="button" class="fb-btn-secondary" onclick="resetFeedbackForm()">
+              <i class="fas fa-plus"></i> Gửi phản hồi khác
+            </button>
+            <a href="/" class="fb-btn-secondary">
+              <i class="fas fa-home"></i> Về trang chủ
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===== FOOTER CHUẨN ===== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-cols">
+        <div class="footer-col footer-about">
+          <div class="footer-logo">
+            <img src="../static/img/logo.png" alt="ToolHub Logo" class="logo-img" style="width:26px; height:26px;">
+            <div class="footer-logo-text">ToolHub</div>
+          </div>
+          <p>ToolHub là nền tảng tổng hợp công cụ tiện ích trực tuyến miễn phí, giúp bạn xử lý PDF, hình ảnh và công cụ web ngay trên trình duyệt — an toàn và bảo mật 100%.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Công cụ PDF</h4>
+          <ul>
+            <li><a href="/nen-pdf"><i class="fas fa-angle-right"></i> Nén PDF</a></li>
+            <li><a href="/gop-pdf"><i class="fas fa-angle-right"></i> Gộp PDF</a></li>
+            <li><a href="/tach-pdf"><i class="fas fa-angle-right"></i> Tách PDF</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Chỉnh sửa ảnh &amp; Tiện ích</h4>
+          <ul>
+            <li><a href="/anh/cat-anh"><i class="fas fa-angle-right"></i> Cắt &amp; xoay ảnh</a></li>
+            <li><a href="/anh/ghep-anh"><i class="fas fa-angle-right"></i> Ghép ảnh</a></li>
+            <li><a href="/anh/xoa-phong-nen"><i class="fas fa-angle-right"></i> Xóa phông nền</a></li>
+            <li><a href="/tien-ich/tao-ma-qr"><i class="fas fa-angle-right"></i> Tạo mã QR</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Hỗ trợ &amp; Điều khoản</h4>
+          <ul>
+            <li><a href="/trogiup"><i class="fas fa-angle-right"></i> Trung tâm trợ giúp</a></li>
+            <li><a href="/dieukhoan"><i class="fas fa-angle-right"></i> Điều khoản sử dụng</a></li>
+            <li><a href="/dieukhoan"><i class="fas fa-angle-right"></i> Chính sách bảo mật</a></li>
+            <li><a href="/trogiup"><i class="fas fa-angle-right"></i> Câu hỏi thường gặp</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== THANH DƯỚI FOOTER (BOTTOM BAR) ===== -->
+  <div class="bottom-bar">
+    <div class="container">
+      <div>© 2025 ToolHub — Nền tảng tiện ích trực tuyến</div>
+      <div>
+        <a href="/gop-y">Báo lỗi &amp; Góp ý</a>
+        <a href="#">Ngôn ngữ: VI</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== JAVASCRIPT CHÍNH ===== -->
+  <script src="../static/js/app.js"></script>
+  <script src="../static/js/pages/gop-y.js"></script>
+</body>
+</html>

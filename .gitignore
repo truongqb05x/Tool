@@ -17,7 +17,7 @@ uploads/*
 
 # Operating System Files
 .DS_Store
-Thumbs.db
+Thumbs.dbxo
 
 # Scratch directory
 scratch/

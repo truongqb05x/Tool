@@ -9,6 +9,9 @@
 }
 
 .topbar .container, .bottom-bar .container {
+  width: 100%;
+  max-width: 100%;
+  padding: 0 20px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -24,11 +27,18 @@
   text-decoration: underline;
 }
 
+@media (max-width: 768px) {
+  .topbar .container, .bottom-bar .container {
+    padding: 0 16px;
+  }
+}
+
 @media (max-width: 560px) {
   .topbar .container, .bottom-bar .container {
     flex-direction: column;
     gap: 4px;
     text-align: center;
+    padding: 0 12px;
   }
   .topbar a, .bottom-bar a {
     margin: 0 6px;

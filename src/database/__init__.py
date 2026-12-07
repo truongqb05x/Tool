@@ -13,6 +13,7 @@ from .models import (
     ToolConfig,
     ToolUsageLog,
     SystemSetting,
+    Feedback,
     format_size
 )
 from .connection import (
@@ -30,6 +31,7 @@ __all__ = [
     'ToolConfig',
     'ToolUsageLog',
     'SystemSetting',
+    'Feedback',
     'format_size',
     'get_engine',
     'init_db',

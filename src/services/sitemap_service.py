@@ -23,7 +23,8 @@ STATIC_PAGES = [
     {"path": "/txt", "changefreq": "weekly", "priority": "0.8", "title": "Công Cụ Tệp TXT"},
     {"path": "/tien-ich", "changefreq": "weekly", "priority": "0.7", "title": "Tiện Ích & QR Code"},
     {"path": "/trogiup", "changefreq": "monthly", "priority": "0.5", "title": "Trung Tâm Trợ Giúp & FAQ"},
-    {"path": "/dieukhoan", "changefreq": "monthly", "priority": "0.3", "title": "Điều Khoản & Chính Sách Bảo Mật"}
+    {"path": "/dieukhoan", "changefreq": "monthly", "priority": "0.3", "title": "Điều Khoản & Chính Sách Bảo Mật"},
+    {"path": "/gop-y", "changefreq": "monthly", "priority": "0.4", "title": "Báo Lỗi & Góp Ý"}
 ]
 
 # Danh sách URL chi tiết các công cụ nếu DB chưa có

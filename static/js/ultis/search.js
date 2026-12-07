@@ -49,30 +49,72 @@ function highlightMatch(text, query) {
   return text.slice(0, idx) + '<mark>' + text.slice(idx, idx + query.length) + '</mark>' + text.slice(idx + query.length);
 }
 
+function detectCurrentToolCategory() {
+  const rawPath = (window.location.pathname || '/').toLowerCase();
+  const normalizedPath = rawPath.replace(/\/index\.html$/, '').replace(/\.html$/, '').replace(/\/+$/, '') || '/';
+
+  // 1. Khớp trực tiếp đường dẫn hiện tại với danh sách công cụ trong TOOL_DATA
+  for (let i = 0; i < TOOL_DATA.length; i++) {
+    if (TOOL_DATA[i].url === normalizedPath) {
+      return TOOL_DATA[i].cat;
+    }
+  }
+
+  // 2. Fallback theo tiền tố nhóm công cụ (dành cho trang danh mục hoặc công cụ cùng nhóm)
+  if (normalizedPath === '/pdf' || normalizedPath.startsWith('/pdf/')) return 'Công cụ PDF';
+  if (normalizedPath === '/anh' || normalizedPath.startsWith('/anh/')) return 'Chỉnh sửa ảnh';
+  if (normalizedPath === '/tien-ich' || normalizedPath.startsWith('/tien-ich/')) return 'Ứng dụng App';
+  if (normalizedPath === '/van-ban' || normalizedPath.startsWith('/van-ban/') || normalizedPath === '/text' || normalizedPath.startsWith('/text/')) return 'Văn bản';
+
+  return null;
+}
+
+function sortToolsAlphabetically(list) {
+  return list.slice().sort(function(a, b) {
+    return a.name.localeCompare(b.name, 'vi', { sensitivity: 'base' });
+  });
+}
+
+function sortToolsWithContext(list) {
+  const currentCat = detectCurrentToolCategory();
+  if (!currentCat) {
+    return sortToolsAlphabetically(list);
+  }
+
+  const sameCategory = [];
+  const otherCategories = [];
+  list.forEach(function(tool) {
+    if (tool.cat === currentCat) {
+      sameCategory.push(tool);
+    } else {
+      otherCategories.push(tool);
+    }
+  });
+  return sortToolsAlphabetically(sameCategory).concat(sortToolsAlphabetically(otherCategories));
+}
+
 function buildSuggestions(query) {
   const normQuery = removeDiacritics(query).toLowerCase().trim();
-  if (!normQuery) return [];
+  if (!normQuery) {
+    return sortToolsWithContext(TOOL_DATA);
+  }
 
-  return TOOL_DATA.filter(function(tool) {
+  const matched = TOOL_DATA.filter(function(tool) {
     const n = removeDiacritics(tool.name).toLowerCase();
     const c = removeDiacritics(tool.cat).toLowerCase();
     return n.indexOf(normQuery) !== -1 || c.indexOf(normQuery) !== -1;
-  }).slice(0, 8);
+  });
+  return sortToolsWithContext(matched).slice(0, 8);
 }
 
 function renderSuggestions(query, suggestionsBox) {
   if (!suggestionsBox) return;
-  currentSuggestions = buildSuggestions(query);
+  const trimmedQuery = (query || '').trim();
+  currentSuggestions = buildSuggestions(trimmedQuery);
   activeSuggestionIndex = -1;
 
-  if (!query.trim()) {
-    suggestionsBox.classList.remove('show');
-    suggestionsBox.innerHTML = '';
-    return;
-  }
-
   if (currentSuggestions.length === 0) {
-    suggestionsBox.innerHTML = '<div class="suggestion-empty"><i class="fas fa-search" style="margin-right:6px;"></i>Không tìm thấy công cụ phù hợp với "' + escapeHtml(query) + '"</div>';
+    suggestionsBox.innerHTML = '<div class="suggestion-empty"><i class="fas fa-search" style="margin-right:6px;"></i>Không tìm thấy công cụ phù hợp với "' + escapeHtml(trimmedQuery) + '"</div>';
     suggestionsBox.classList.add('show');
     return;
   }
@@ -82,7 +124,7 @@ function renderSuggestions(query, suggestionsBox) {
     html += '<div class="suggestion-item" data-index="' + i + '" data-name="' + escapeHtml(tool.name) + '" data-url="' + (tool.url || '#') + '">'
           +   '<div class="s-icon"><i class="fas ' + tool.icon + '"></i></div>'
           +   '<div class="s-body">'
-          +     '<strong>' + highlightMatch(tool.name, query) + '</strong>'
+          +     '<strong>' + highlightMatch(tool.name, trimmedQuery) + '</strong>'
           +     '<span>' + escapeHtml(tool.cat) + '</span>'
           +   '</div>'
           +   '<i class="fas fa-arrow-right s-arrow"></i>'
@@ -186,7 +228,13 @@ function initSearch() {
   });
 
   searchInput.addEventListener('focus', function() {
-    if (this.value.trim() && suggestionsBox) renderSuggestions(this.value, suggestionsBox);
+    if (suggestionsBox) renderSuggestions(this.value, suggestionsBox);
+  });
+
+  searchInput.addEventListener('click', function() {
+    if (suggestionsBox && !suggestionsBox.classList.contains('show')) {
+      renderSuggestions(this.value, suggestionsBox);
+    }
   });
 
   // Tự động tìm kiếm nếu URL có tham số ?search=...
