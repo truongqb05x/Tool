@@ -6,18 +6,19 @@ Bảo toàn định dạng văn bản, hỗ trợ lưu vào tài khoản
 =========================================================
 """
 
+import io
 import os
 import uuid
 import shutil
 from werkzeug.utils import secure_filename
-from flask import request, jsonify, current_app, session
+from flask import request, jsonify, current_app, session, send_file
 from ...services.pdf import PdfService
 from ...services.user_service import get_user_by_id
 from ...services.user_file_service import save_user_file
 
 
-def api_word_to_pdf():
-    """API tiếp nhận file Word (.docx, .doc) và chuyển đổi sang PDF."""
+def _extract_uploaded_word_file():
+    """Kiểm tra và trích xuất tệp Word (.docx, .doc) hợp lệ từ request."""
     file = request.files.get('file')
     if not file or not file.filename:
         files = request.files.getlist('files')
@@ -25,19 +26,72 @@ def api_word_to_pdf():
             file = files[0]
 
     if not file or not file.filename:
-        return jsonify({
+        return None, (jsonify({
             'status': 'error',
             'success': False,
             'message': 'Vui lòng chọn 1 tệp tài liệu Word (.docx, .doc).'
-        }), 400
+        }), 400)
 
     filename_lower = file.filename.lower()
     if not (filename_lower.endswith('.docx') or filename_lower.endswith('.doc')):
-        return jsonify({
+        return None, (jsonify({
             'status': 'error',
             'success': False,
             'message': 'Định dạng không được hỗ trợ. Vui lòng chọn tệp Word (.docx, .doc).'
-        }), 400
+        }), 400)
+
+    return file, None
+
+
+def api_word_to_pdf_preview():
+    """Chuyển đổi tạm tệp Word sang PDF trong bộ nhớ để frontend render bản xem trước bằng PDF.js."""
+    file, error_resp = _extract_uploaded_word_file()
+    if error_resp:
+        return error_resp
+
+    upload_dir = current_app.config.get('UPLOAD_FOLDER', 'uploads')
+    temp_dir = os.path.join(upload_dir, 'converted_pdf', 'temp')
+    os.makedirs(temp_dir, exist_ok=True)
+
+    task_id = str(uuid.uuid4())
+    safe_name = secure_filename(file.filename) or 'tailieu.docx'
+    base_name = os.path.splitext(safe_name)[0]
+
+    temp_input_path = os.path.join(temp_dir, f"{task_id}_preview_{safe_name}")
+    temp_output_path = os.path.join(temp_dir, f"{task_id}_preview.pdf")
+
+    try:
+        file.save(temp_input_path)
+        PdfService.word_to_pdf(input_path=temp_input_path, output_path=temp_output_path)
+
+        with open(temp_output_path, 'rb') as f:
+            pdf_bytes = f.read()
+
+        return send_file(
+            io.BytesIO(pdf_bytes),
+            mimetype='application/pdf',
+            as_attachment=False,
+            download_name=f"{base_name}.pdf"
+        )
+    except ValueError as ve:
+        return jsonify({'status': 'error', 'success': False, 'message': str(ve)}), 400
+    except Exception as e:
+        current_app.logger.error(f"Lỗi tạo preview Word sang PDF: {e}", exc_info=True)
+        return jsonify({'status': 'error', 'success': False, 'message': f'Không thể tạo bản xem trước PDF: {str(e)}'}), 500
+    finally:
+        for path in (temp_input_path, temp_output_path):
+            if os.path.exists(path):
+                try:
+                    os.remove(path)
+                except Exception:
+                    pass
+
+
+def api_word_to_pdf():
+    """API tiếp nhận file Word (.docx, .doc) và chuyển đổi sang PDF."""
+    file, error_resp = _extract_uploaded_word_file()
+    if error_resp:
+        return error_resp
 
     upload_dir = current_app.config.get('UPLOAD_FOLDER', 'uploads')
     converted_dir = os.path.join(upload_dir, 'converted_pdf')
@@ -130,3 +184,4 @@ def api_word_to_pdf():
 def register_word_sang_pdf_routes(bp):
     """Đăng ký route API chuyển Word sang PDF vào blueprint."""
     bp.add_url_rule('/api/word-sang-pdf', view_func=api_word_to_pdf, methods=['POST'])
+    bp.add_url_rule('/api/word-sang-pdf/preview', view_func=api_word_to_pdf_preview, methods=['POST'])

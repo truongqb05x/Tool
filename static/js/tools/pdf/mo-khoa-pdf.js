@@ -228,7 +228,7 @@ function resetFileSelection() {
 function toggleFaqItem(element) {
   const faqItem = element.closest('.tool-faq-item');
   if (faqItem) {
-    faqItem.classList.toggle('active');
+    faqItem.classList.toggle('open');
   }
 }
 

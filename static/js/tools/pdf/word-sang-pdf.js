@@ -6,6 +6,73 @@
 let currentSelectedFile = null;
 let pdfDownloadUrl = null;
 let pdfFileName = null;
+let previewAbortController = null;
+let previewRequestId = 0;
+
+function restoreWordMockupPreview() {
+  if (typeof restoreDefaultMockup === 'function') {
+    restoreDefaultMockup('filePreview');
+  }
+  const container = document.getElementById('filePreview');
+  if (!container) return;
+  container.innerHTML = `
+    <div class="paper-mockup" style="position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+      <div style="font-size:3rem; color:#2b579a; margin-bottom:10px;"><i class="fas fa-file-word"></i></div>
+      <div style="font-size:1.8rem; color:#e74c3c;"><i class="fas fa-file-pdf"></i></div>
+    </div>
+  `;
+}
+
+async function renderWordPdfPreview(file) {
+  const container = document.getElementById('filePreview');
+  if (!container || !file) return;
+
+  if (previewAbortController) {
+    previewAbortController.abort();
+  }
+  previewAbortController = new AbortController();
+  const reqId = ++previewRequestId;
+
+  container.innerHTML = `
+    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; height:100%; color:#1e5b9c;">
+      <i class="fas fa-spinner fa-spin" style="font-size:1.8rem;"></i>
+      <span style="font-size:0.75rem; color:#888;">Đang tạo bản xem trước PDF...</span>
+    </div>
+  `;
+
+  try {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const response = await fetch('/api/word-sang-pdf/preview', {
+      method: 'POST',
+      body: formData,
+      signal: previewAbortController.signal
+    });
+
+    if (!response.ok) {
+      throw new Error('Preview request failed');
+    }
+
+    const pdfBlob = await response.blob();
+    if (reqId !== previewRequestId || currentSelectedFile !== file) return;
+
+    const previewName = file.name.replace(/\.(docx|doc)$/i, '') + '.pdf';
+    const previewFile = new File([pdfBlob], previewName, { type: 'application/pdf' });
+
+    if (typeof renderPdfFirstPageThumbnail === 'function') {
+      renderPdfFirstPageThumbnail(previewFile, 'filePreview');
+    } else {
+      restoreWordMockupPreview();
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    console.warn('Không thể tạo bản xem trước PDF cho file Word:', err);
+    if (reqId === previewRequestId) {
+      restoreWordMockupPreview();
+    }
+  }
+}
 
 function initTool() {
   const fileInput = document.getElementById('fileInput');
@@ -76,6 +143,8 @@ function handleFileSelected(file) {
     toolWorkspace.classList.add('active');
     toolWorkspace.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
+
+  renderWordPdfPreview(file);
 }
 
 async function executeToolAction() {
@@ -170,9 +239,15 @@ function downloadResultFile() {
 }
 
 function resetFileSelection() {
+  if (previewAbortController) {
+    previewAbortController.abort();
+    previewAbortController = null;
+  }
+  previewRequestId++;
   currentSelectedFile = null;
   pdfDownloadUrl = null;
   pdfFileName = null;
+  restoreWordMockupPreview();
 
   const fileInput = document.getElementById('fileInput');
   if (fileInput) fileInput.value = '';
@@ -193,7 +268,7 @@ function resetFileSelection() {
 function toggleFaqItem(element) {
   const faqItem = element.closest('.tool-faq-item');
   if (faqItem) {
-    faqItem.classList.toggle('active');
+    faqItem.classList.toggle('open');
   }
 }
 

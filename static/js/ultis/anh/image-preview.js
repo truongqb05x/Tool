@@ -186,7 +186,7 @@ function selectRadio(el) {
 
 function toggleFaqItem(el) {
   const parent = el.closest('.tool-faq-item');
-  if (parent) parent.classList.toggle('active');
+  if (parent) parent.classList.toggle('open');
 }
 
 /**
