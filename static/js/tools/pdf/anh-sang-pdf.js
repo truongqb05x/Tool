@@ -7,7 +7,7 @@
 let selectedImages = []; // Danh sách phần tử { uid, file, naturalWidth, naturalHeight }
 let imageUidCounter = 1;
 let activePreviewUrls = [];
-let currentPageSize = 'fit';
+let currentPageSize = 'a4';
 let currentOrientation = 'auto';
 let currentMargin = 0;
 let pdfDownloadUrl = null;
@@ -71,7 +71,7 @@ function initTool() {
     });
   }
 
-  // Đồng bộ trạng thái ẩn/hiện tùy chọn Hướng trang ban đầu (mặc định là 'fit')
+  // Đồng bộ trạng thái ẩn/hiện tùy chọn Hướng trang ban đầu (mặc định là 'a4')
   handlePageSizeChange(currentPageSize);
 }
 
@@ -378,16 +378,24 @@ function removeImage(index) {
   }
 }
 
-function handlePageSizeChange(size) {
-  currentPageSize = size;
-  ['optSizeFit', 'optSizeA4', 'optSizeLetter'].forEach(id => {
+function setActiveOptionBox(optionIds, activeId) {
+  optionIds.forEach(id => {
     const el = document.getElementById(id);
     if (el) el.classList.remove('selected');
   });
 
-  const activeId = size === 'fit' ? 'optSizeFit' : (size === 'a4' ? 'optSizeA4' : 'optSizeLetter');
   const activeEl = document.getElementById(activeId);
-  if (activeEl) activeEl.classList.add('selected');
+  if (activeEl) {
+    activeEl.classList.add('selected');
+    const radio = activeEl.querySelector('input[type="radio"]');
+    if (radio) radio.checked = true;
+  }
+}
+
+function handlePageSizeChange(size) {
+  currentPageSize = size;
+  const activeId = size === 'fit' ? 'optSizeFit' : (size === 'a4' ? 'optSizeA4' : 'optSizeLetter');
+  setActiveOptionBox(['optSizeA4', 'optSizeFit', 'optSizeLetter'], activeId);
 
   const orientWrap = document.getElementById('orientationWrap');
   if (orientWrap) {
@@ -400,14 +408,8 @@ function handlePageSizeChange(size) {
 
 function handleOrientationChange(orient) {
   currentOrientation = orient;
-  ['optOrientAuto', 'optOrientPort', 'optOrientLand'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.classList.remove('selected');
-  });
-
   const activeId = orient === 'auto' ? 'optOrientAuto' : (orient === 'portrait' ? 'optOrientPort' : 'optOrientLand');
-  const activeEl = document.getElementById(activeId);
-  if (activeEl) activeEl.classList.add('selected');
+  setActiveOptionBox(['optOrientAuto', 'optOrientPort', 'optOrientLand'], activeId);
 
   updateSummary();
   applyAllPreviewSettings();
@@ -415,14 +417,8 @@ function handleOrientationChange(orient) {
 
 function handleMarginChange(margin) {
   currentMargin = margin;
-  ['optMarginNone', 'optMarginSmall', 'optMarginBig'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.classList.remove('selected');
-  });
-
   const activeId = margin === 0 ? 'optMarginNone' : (margin === 12 ? 'optMarginSmall' : 'optMarginBig');
-  const activeEl = document.getElementById(activeId);
-  if (activeEl) activeEl.classList.add('selected');
+  setActiveOptionBox(['optMarginNone', 'optMarginSmall', 'optMarginBig'], activeId);
 
   updateSummary();
   applyAllPreviewSettings();
@@ -551,7 +547,7 @@ function resetFileSelection() {
   const container = document.getElementById('imageListContainer');
   if (container) container.innerHTML = '';
 
-  handlePageSizeChange('fit');
+  handlePageSizeChange('a4');
   handleOrientationChange('auto');
   handleMarginChange(0);
 

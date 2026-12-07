@@ -203,7 +203,7 @@ def extract_pdf_embedded_images(
 def images_to_pdf(
     image_paths: list[str],
     output_path: str,
-    page_size: str = "fit",
+    page_size: str = "a4",
     orientation: str = "auto",
     margin: int = 0
 ) -> dict:

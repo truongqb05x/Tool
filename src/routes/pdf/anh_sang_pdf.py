@@ -31,7 +31,7 @@ def api_images_to_pdf():
             'message': 'Vui lòng chọn ít nhất 1 tệp hình ảnh (JPG, PNG, WEBP).'
         }), 400
 
-    page_size = request.form.get('pageSize', 'fit').lower().strip()
+    page_size = request.form.get('pageSize', 'a4').lower().strip()
     orientation = request.form.get('orientation', 'auto').lower().strip()
     margin = request.form.get('margin', 0)
 

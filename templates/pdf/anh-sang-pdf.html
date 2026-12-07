@@ -289,16 +289,16 @@
         <div class="form-group" style="margin-bottom:16px;">
           <label class="form-label" style="font-weight:600; margin-bottom:8px; display:block;">Khổ trang PDF</label>
           <div class="ws-option-group" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">
-            <label class="ws-radio-box selected" id="optSizeFit" style="padding:8px 4px; text-align:center; cursor:pointer;">
-              <input type="radio" name="pageSize" value="fit" checked onchange="handlePageSizeChange('fit')">
-              <div class="ws-radio-text">
-                <strong style="font-size:0.83rem;">Vừa ảnh</strong>
-              </div>
-            </label>
-            <label class="ws-radio-box" id="optSizeA4" style="padding:8px 4px; text-align:center; cursor:pointer;">
-              <input type="radio" name="pageSize" value="a4" onchange="handlePageSizeChange('a4')">
+            <label class="ws-radio-box selected" id="optSizeA4" style="padding:8px 4px; text-align:center; cursor:pointer;">
+              <input type="radio" name="pageSize" value="a4" checked onchange="handlePageSizeChange('a4')">
               <div class="ws-radio-text">
                 <strong style="font-size:0.83rem;">Khổ A4</strong>
+              </div>
+            </label>
+            <label class="ws-radio-box" id="optSizeFit" style="padding:8px 4px; text-align:center; cursor:pointer;">
+              <input type="radio" name="pageSize" value="fit" onchange="handlePageSizeChange('fit')">
+              <div class="ws-radio-text">
+                <strong style="font-size:0.83rem;">Vừa ảnh</strong>
               </div>
             </label>
             <label class="ws-radio-box" id="optSizeLetter" style="padding:8px 4px; text-align:center; cursor:pointer;">
