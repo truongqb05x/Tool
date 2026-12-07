@@ -519,6 +519,29 @@
   margin-bottom: 8px;
   position: relative;
 }
+.file-preview.has-page-preview {
+  background: #edf1f5;
+  border-color: #dde3ea;
+  padding: 10px;
+  box-sizing: border-box;
+}
+.pdf-page-mock {
+  background: #fff;
+  border: 1px solid #d0d7de;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: width 0.2s ease, height 0.2s ease, padding 0.2s ease;
+}
+.pdf-page-mock img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 .file-preview .paper-mockup {
   width: 80%;
   height: 90%;

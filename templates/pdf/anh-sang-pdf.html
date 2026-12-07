@@ -248,22 +248,17 @@
     <div class="file-area">
       <!-- Nút nổi thêm ảnh góc phải trên của khung xem trước -->
       <div class="floating-add-wrap">
+        <div class="floating-add-tooltip" id="floatingAddTooltip" onclick="document.getElementById('fileInput').click()">Thêm ảnh khác</div>
         <button type="button" class="btn-floating-add" onclick="document.getElementById('fileInput').click()" title="Thêm hình ảnh khác">
+          <span class="floating-badge" id="floatingBadge">0</span>
           <i class="fas fa-plus"></i>
         </button>
       </div>
 
-      <div class="file-area-content" style="max-height: calc(100vh - 120px); overflow-y: auto; padding: 20px;">
-        <!-- Lưới thumbnail ảnh đã chọn -->
-        <div id="imageListContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px; width: 100%;">
-          <!-- JS sẽ render các thẻ thumbnail ảnh vào đây -->
-        </div>
-
-        <!-- Nút chọn thêm ảnh -->
-        <div style="text-align: center; margin-top: 20px;">
-          <button type="button" class="btn-add-more" onclick="document.getElementById('fileInput').click()">
-            <i class="fas fa-plus-circle"></i> Thêm hình ảnh khác
-          </button>
+      <div class="file-area-content">
+        <!-- Lưới thẻ ảnh đã chọn (dùng layout chuẩn .file-card-wrap) -->
+        <div class="file-card-wrap" id="imageListContainer">
+          <!-- JS sẽ render các thẻ xem trước ảnh vào đây -->
         </div>
       </div>
     </div>
@@ -616,8 +611,9 @@
   </div>
 
   <!-- SCRIPTS -->
-
-<script src="../../static/js/app.js"></script>
+  <script src="../../static/js/ultis/pdf/pdf-preview.js"></script>
+  <script src="../../static/js/ultis/drag-reorder.js"></script>
+  <script src="../../static/js/app.js"></script>
   <script src="../../static/js/tools/pdf/anh-sang-pdf.js"></script>
 
 </body>
