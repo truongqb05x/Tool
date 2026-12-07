@@ -115,10 +115,6 @@ def api_submit_feedback():
         db.close()
 
 
-# ==============================================================================
-# SITEMAP & SEO ROUTES
-# ==============================================================================
-
 @main_bp.route('/sitemap.xml', methods=['GET'])
 def sitemap_xml():
     """Tạo sitemap.xml động chuẩn Google và Bing Webmaster."""
@@ -142,3 +138,9 @@ def sitemap_html():
     base_url = request.url_root.rstrip('/')
     urls = get_all_sitemap_urls(base_url)
     return render_template('sitemap.html', urls=urls)
+
+
+@main_bp.route('/google776e720ad8b8e899.html', methods=['GET'])
+def google_site_verification():
+    """Trang xác minh quyền sở hữu Google Search Console."""
+    return render_template('google776e720ad8b8e899.html')
