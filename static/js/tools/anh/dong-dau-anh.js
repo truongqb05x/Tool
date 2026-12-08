@@ -35,7 +35,7 @@ function executeToolAction() {
   formData.append('opacity', opacityVal);
   formData.append('position', currentWatermarkPos);
 
-  sendImageApi('/anh/api/dong-dau-anh', formData, {
+  sendImageApi('/api/dong-dau-anh', formData, {
     successTitle: 'Đã đóng dấu bản quyền thành công!',
     buildMeta: function(d) {
       return `Nội dung bản quyền: <strong>${text}</strong> — Vị trí: <strong>${currentWatermarkPos}</strong>.`;

@@ -30,7 +30,7 @@ function executeToolAction() {
   formData.append('viewport', currentViewport);
   formData.append('format', 'PNG');
 
-  sendImageApi('/anh/api/html-sang-anh', formData, {
+  sendImageApi('/api/html-sang-anh', formData, {
     successTitle: 'Đã chuyển đổi HTML sang ảnh thành công!',
     buildMeta: function(d) {
       return `Ảnh chụp xuất: <strong>${d.download_name}</strong>.`;

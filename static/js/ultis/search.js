@@ -19,10 +19,10 @@ const TOOL_DATA = [
   { name: 'Mở khóa PDF', key: 'mo-khoa-pdf', icon: 'fa-unlock-alt', cat: 'Công cụ PDF', url: '/mo-khoa-pdf' },
 
   // CÁC CÔNG CỤ DANH MỤC KHÁC
-  { name: 'Cắt & xoay ảnh', key: 'cat-xoay-anh', icon: 'fa-crop-alt', cat: 'Chỉnh sửa ảnh', url: '/anh/cat-anh' },
-  { name: 'Ghép ảnh', key: 'ghep-anh', icon: 'fa-images', cat: 'Chỉnh sửa ảnh', url: '/anh/cat-anh' },
-  { name: 'Xóa phông nền', key: 'xoa-phong-nen', icon: 'fa-magic', cat: 'Chỉnh sửa ảnh', url: '/anh/cat-anh' },
-  { name: 'Chỉnh màu ảnh', key: 'chinh-mau-anh', icon: 'fa-adjust', cat: 'Chỉnh sửa ảnh', url: '/anh/cat-anh' },
+  { name: 'Cắt & xoay ảnh', key: 'cat-xoay-anh', icon: 'fa-crop-alt', cat: 'Chỉnh sửa ảnh', url: '/cat-anh' },
+  { name: 'Ghép ảnh', key: 'ghep-anh', icon: 'fa-images', cat: 'Chỉnh sửa ảnh', url: '/cat-anh' },
+  { name: 'Xóa phông nền', key: 'xoa-phong-nen', icon: 'fa-magic', cat: 'Chỉnh sửa ảnh', url: '/cat-anh' },
+  { name: 'Chỉnh màu ảnh', key: 'chinh-mau-anh', icon: 'fa-adjust', cat: 'Chỉnh sửa ảnh', url: '/cat-anh' },
   { name: 'Tạo mã QR', key: 'tao-ma-qr', icon: 'fa-qrcode', cat: 'Ứng dụng App', url: '/tien-ich/tao-ma-qr' },
   { name: 'Máy tính online', key: 'may-tinh-online', icon: 'fa-calculator', cat: 'Ứng dụng App', url: '#' },
   { name: 'Đồng hồ đếm ngược', key: 'dong-ho-dem-nguoc', icon: 'fa-clock', cat: 'Ứng dụng App', url: '#' },
@@ -63,6 +63,12 @@ function detectCurrentToolCategory() {
   // 2. Fallback theo tiền tố nhóm công cụ (dành cho trang danh mục hoặc công cụ cùng nhóm)
   if (normalizedPath === '/pdf' || normalizedPath.startsWith('/pdf/')) return 'Công cụ PDF';
   if (normalizedPath === '/anh' || normalizedPath.startsWith('/anh/')) return 'Chỉnh sửa ảnh';
+  const IMAGE_SLUGS = [
+    '/nen-anh', '/cat-anh', '/chuyen-sang-jpg', '/chuyen-tu-jpg',
+    '/chinh-sua-anh', '/nang-cap-anh', '/xoa-phong', '/dong-dau-anh',
+    '/xoay-anh', '/html-sang-anh', '/lam-mo-mat', '/ghep-anh', '/xoa-phong-nen'
+  ];
+  if (IMAGE_SLUGS.indexOf(normalizedPath) !== -1) return 'Chỉnh sửa ảnh';
   if (normalizedPath === '/tien-ich' || normalizedPath.startsWith('/tien-ich/')) return 'Ứng dụng App';
   if (normalizedPath === '/van-ban' || normalizedPath.startsWith('/van-ban/') || normalizedPath === '/text' || normalizedPath.startsWith('/text/')) return 'Văn bản';
 

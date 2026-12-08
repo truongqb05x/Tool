@@ -28,7 +28,7 @@ function executeToolAction() {
   formData.append('quality', currentJpgQuality);
   formData.append('bg_color', currentJpgBg);
 
-  sendImageApi('/anh/api/chuyen-sang-jpg', formData, {
+  sendImageApi('/api/chuyen-sang-jpg', formData, {
     successTitle: 'Đã chuyển đổi sang định dạng JPG thành công!',
     buildMeta: function(d) {
       return `File xuất: <strong>${d.download_name}</strong> — Dung lượng: <strong>${d.file_size_formatted || ''}</strong>.`;

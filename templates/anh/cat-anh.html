@@ -8,13 +8,13 @@
   <meta name="keywords" content="cắt ảnh, crop ảnh online, cắt ảnh trực tuyến, xén ảnh, chỉnh tỉ lệ ảnh, crop image online">
   <!-- SEO & Open Graph -->
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://tool.dethihocphan.com/anh/cat-anh">
+  <link rel="canonical" href="https://tool.dethihocphan.com/cat-anh">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ToolHub">
   <meta property="og:locale" content="vi_VN">
   <meta property="og:title" content="Cắt Ảnh Trực Tuyến — Cắt Hình Ảnh Theo Tỉ Lệ Khung Hình Miễn Phí | ToolHub">
   <meta property="og:description" content="Cắt ảnh online miễn phí, crop hình ảnh theo các tỉ lệ 1:1, 16:9, 4:3, 9:16 hoặc tự do chọn vùng. Nhanh chóng, chính xác và bảo mật.">
-  <meta property="og:url" content="https://tool.dethihocphan.com/anh/cat-anh">
+  <meta property="og:url" content="https://tool.dethihocphan.com/cat-anh">
   <meta property="og:image" content="https://tool.dethihocphan.com/static/img/logo.png">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Cắt Ảnh Trực Tuyến — Cắt Hình Ảnh Theo Tỉ Lệ Khung Hình Miễn Phí | ToolHub">
@@ -28,6 +28,77 @@
   <link rel="stylesheet" href="../../static/css/layout/modal.css">
   <link rel="stylesheet" href="../../static/css/tools/tool-page.css">
   <link rel="icon" type="image/png" href="../../static/img/logo.png">
+  <style>
+    .crop-stage-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      position: relative;
+    }
+    .crop-container {
+      position: relative;
+      display: inline-block;
+      line-height: 0;
+      overflow: hidden;
+      background: #1e293b;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.2);
+      border-radius: 4px;
+    }
+    .crop-container img {
+      display: block;
+      max-width: 100%;
+      max-height: calc(100vh - 150px);
+      width: auto;
+      height: auto;
+      pointer-events: none;
+      user-select: none;
+    }
+    .crop-box {
+      position: absolute;
+      border: 2px solid #3b82f6;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+      cursor: move;
+      box-sizing: border-box;
+      touch-action: none;
+    }
+    .crop-grid-v,
+    .crop-grid-h {
+      position: absolute;
+      pointer-events: none;
+    }
+    .crop-grid-v {
+      top: 0;
+      bottom: 0;
+      width: 0;
+      border-left: 1px dashed rgba(255, 255, 255, 0.75);
+    }
+    .crop-grid-h {
+      left: 0;
+      right: 0;
+      height: 0;
+      border-top: 1px dashed rgba(255, 255, 255, 0.75);
+    }
+    .crop-handle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #3b82f6;
+      border: 1px solid #fff;
+      box-sizing: border-box;
+      z-index: 3;
+    }
+    .crop-handle[data-handle="nw"] { top: -5px; left: -5px; cursor: nwse-resize; }
+    .crop-handle[data-handle="n"]  { top: -5px; left: 50%; transform: translateX(-50%); cursor: ns-resize; }
+    .crop-handle[data-handle="ne"] { top: -5px; right: -5px; cursor: nesw-resize; }
+    .crop-handle[data-handle="e"]  { top: 50%; right: -5px; transform: translateY(-50%); cursor: ew-resize; }
+    .crop-handle[data-handle="se"] { bottom: -5px; right: -5px; cursor: nwse-resize; }
+    .crop-handle[data-handle="s"]  { bottom: -5px; left: 50%; transform: translateX(-50%); cursor: ns-resize; }
+    .crop-handle[data-handle="sw"] { bottom: -5px; left: -5px; cursor: nesw-resize; }
+    .crop-handle[data-handle="w"]  { top: 50%; left: -5px; transform: translateY(-50%); cursor: ew-resize; }
+  </style>
 </head>
 <body>
 
@@ -148,19 +219,17 @@
             </a>
             <ul class="submenu" style="display:block;">
               <li><a href="/anh" style="font-weight:700; color:#1e5b9c;"><i class="fas fa-th-list"></i> Xem tất cả công cụ ảnh</a></li>
-              <li><a href="/anh/nen-anh"><i class="fas fa-compress-alt"></i> Nén ảnh</a></li>
-              <li><a href="/anh/thay-doi-kich-thuoc"><i class="fas fa-expand-arrows-alt"></i> Thay đổi kích thước</a></li>
-              <li><a href="/anh/cat-anh"><i class="fas fa-crop-alt"></i> Cắt ảnh</a></li>
-              <li><a href="/anh/chuyen-sang-jpg"><i class="fas fa-file-image"></i> Chuyển sang JPG</a></li>
-              <li><a href="/anh/chuyen-tu-jpg"><i class="fas fa-exchange-alt"></i> Chuyển từ JPG</a></li>
-              <li><a href="/anh/chinh-sua-anh"><i class="fas fa-sliders-h"></i> Trình chỉnh sửa ảnh</a></li>
-              <li><a href="/anh/nang-cap-anh"><i class="fas fa-wand-magic-sparkles"></i> Nâng cấp chất lượng ảnh</a></li>
-              <li><a href="/anh/xoa-phong"><i class="fas fa-magic"></i> Xóa phông</a></li>
-              <li><a href="/anh/dong-dau-anh"><i class="fas fa-stamp"></i> Đóng dấu bản quyền</a></li>
-              <li><a href="/anh/tao-anh-che"><i class="fas fa-laugh-squint"></i> Tạo ảnh chế</a></li>
-              <li><a href="/anh/xoay-anh"><i class="fas fa-redo"></i> Xoay ảnh</a></li>
-              <li><a href="/anh/html-sang-anh"><i class="fas fa-code"></i> Chuyển HTML sang ảnh</a></li>
-              <li><a href="/anh/lam-mo-mat"><i class="fas fa-user-secret"></i> Làm mờ khuôn mặt</a></li>
+              <li><a href="/nen-anh"><i class="fas fa-compress-alt"></i> Nén ảnh</a></li>
+              <li><a href="/cat-anh"><i class="fas fa-crop-alt"></i> Cắt ảnh</a></li>
+              <li><a href="/chuyen-sang-jpg"><i class="fas fa-file-image"></i> Chuyển sang JPG</a></li>
+              <li><a href="/chuyen-tu-jpg"><i class="fas fa-exchange-alt"></i> Chuyển từ JPG</a></li>
+              <li><a href="/chinh-sua-anh"><i class="fas fa-sliders-h"></i> Trình chỉnh sửa ảnh</a></li>
+              <li><a href="/nang-cap-anh"><i class="fas fa-wand-magic-sparkles"></i> Nâng cấp chất lượng ảnh</a></li>
+              <li><a href="/xoa-phong"><i class="fas fa-magic"></i> Xóa phông</a></li>
+              <li><a href="/dong-dau-anh"><i class="fas fa-stamp"></i> Đóng dấu bản quyền</a></li>
+              <li><a href="/xoay-anh"><i class="fas fa-redo"></i> Xoay ảnh</a></li>
+              <li><a href="/html-sang-anh"><i class="fas fa-code"></i> Chuyển HTML sang ảnh</a></li>
+              <li><a href="/lam-mo-mat"><i class="fas fa-user-secret"></i> Làm mờ khuôn mặt</a></li>
             </ul>
           </li>
           <li>
@@ -205,29 +274,24 @@
         </button>
       </div>
 
-      <div class="file-area-content">
-        <div class="file-card-wrap" id="fileCardWrap">
-          <div class="file-card" id="fileCard">
-            <!-- Nút xóa file -->
-            <button type="button" class="btn-remove-file" onclick="resetFileSelection()" title="Xóa file">
-              <i class="fas fa-times"></i>
-            </button>
-
-            <!-- Tùy chọn khi hover: Xoay 90 độ & Phóng to -->
-            <div class="file-card-actions">
-              <button type="button" class="btn-card-action" onclick="rotatePreview(90)" title="Xoay 90 độ">
-                <i class="fas fa-redo"></i>
-              </button>
-              <button type="button" class="btn-card-action" onclick="openImageZoomModal()" title="Phóng to xem trước">
-                <i class="fas fa-search-plus"></i>
-              </button>
+      <div class="file-area-content" style="padding:18px;">
+        <div class="crop-stage-wrap" id="cropStageWrap">
+          <div class="crop-container" id="cropContainer">
+            <img id="imagePreview" src="" alt="Xem trước ảnh" draggable="false">
+            <div class="crop-box" id="cropBox">
+              <div class="crop-grid-v" style="left:33.3333%;"></div>
+              <div class="crop-grid-v" style="left:66.6667%;"></div>
+              <div class="crop-grid-h" style="top:33.3333%;"></div>
+              <div class="crop-grid-h" style="top:66.6667%;"></div>
+              <div class="crop-handle" data-handle="nw"></div>
+              <div class="crop-handle" data-handle="n"></div>
+              <div class="crop-handle" data-handle="ne"></div>
+              <div class="crop-handle" data-handle="e"></div>
+              <div class="crop-handle" data-handle="se"></div>
+              <div class="crop-handle" data-handle="s"></div>
+              <div class="crop-handle" data-handle="sw"></div>
+              <div class="crop-handle" data-handle="w"></div>
             </div>
-
-            <div class="file-preview" id="filePreview" style="display:flex; align-items:center; justify-content:center; background:#f0f2f5; min-height:160px; overflow:hidden;">
-              <img id="imagePreview" src="" alt="Xem trước ảnh" style="max-width:100%; max-height:160px; object-fit:contain; transition:transform 0.2s ease;">
-            </div>
-            <div class="file-name" id="selectedFileName">hinh_anh.jpg</div>
-            <div style="font-size:0.75rem; color:#888; margin-top:4px;" id="selectedFileMeta">Kích thước: 1920 x 1080 px</div>
           </div>
         </div>
       </div>
@@ -240,29 +304,32 @@
       </div>
 
       <div class="options-body">
-        <div class="form-group">
-            <label class="form-label">Chọn tỉ lệ khung hình (Aspect Ratio)</label>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-              <button type="button" class="btn btn-outline active ratio-btn" onclick="selectCropRatio(this, 'free')">Tự do (Free)</button>
-              <button type="button" class="btn btn-outline ratio-btn" onclick="selectCropRatio(this, '1:1')">1 : 1 (Vuông - Avatar)</button>
-              <button type="button" class="btn btn-outline ratio-btn" onclick="selectCropRatio(this, '16:9')">16 : 9 (Ngang - YouTube)</button>
-              <button type="button" class="btn btn-outline ratio-btn" onclick="selectCropRatio(this, '4:3')">4 : 3 (Tiêu chuẩn)</button>
-              <button type="button" class="btn btn-outline ratio-btn" onclick="selectCropRatio(this, '9:16')">9 : 16 (Dọc - Story/TikTok)</button>
-              <button type="button" class="btn btn-outline ratio-btn" onclick="selectCropRatio(this, '3:2')">3 : 2 (Nhiếp ảnh)</button>
-            </div>
-          </div>
-          <div class="form-group" style="margin-top:14px;">
-            <label class="form-label">Hỗ trợ xoay ảnh nhanh:</label>
-            <div style="display:flex; gap:8px;">
-              <button type="button" class="btn btn-outline" style="flex:1;" onclick="rotatePreview(-90)"><i class="fas fa-undo"></i> Xoay trái 90°</button>
-              <button type="button" class="btn btn-outline" style="flex:1;" onclick="rotatePreview(90)"><i class="fas fa-redo"></i> Xoay phải 90°</button>
+          <div class="form-group">
+            <label class="form-label">Kích thước &amp; Vị trí cắt (px)</label>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <label for="cropWidthInput" style="font-size:0.85rem; color:#334155; font-weight:500; min-width:85px;">Width</label>
+                <input type="number" id="cropWidthInput" class="form-control" min="1" placeholder="px" style="flex:1; padding:6px 10px; border:1px solid #cbd5e1; border-radius:4px; font-size:0.88rem;">
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <label for="cropHeightInput" style="font-size:0.85rem; color:#334155; font-weight:500; min-width:85px;">Height</label>
+                <input type="number" id="cropHeightInput" class="form-control" min="1" placeholder="px" style="flex:1; padding:6px 10px; border:1px solid #cbd5e1; border-radius:4px; font-size:0.88rem;">
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <label for="cropXInput" style="font-size:0.85rem; color:#334155; font-weight:500; min-width:85px;">Position X</label>
+                <input type="number" id="cropXInput" class="form-control" min="0" value="0" placeholder="0" style="flex:1; padding:6px 10px; border:1px solid #cbd5e1; border-radius:4px; font-size:0.88rem;">
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <label for="cropYInput" style="font-size:0.85rem; color:#334155; font-weight:500; min-width:85px;">Position Y</label>
+                <input type="number" id="cropYInput" class="form-control" min="0" value="0" placeholder="0" style="flex:1; padding:6px 10px; border:1px solid #cbd5e1; border-radius:4px; font-size:0.88rem;">
+              </div>
             </div>
           </div>
       </div>
 
       <div class="action-area">
         <button type="button" class="btn-convert" id="btnExecuteAction" onclick="executeToolAction()">
-          Cắt & Lưu ảnh ngay <i class="fas fa-exchange-alt"></i>
+          Cắt ảnh ngay <i class="fas fa-exchange-alt"></i>
         </button>
       </div>
     </aside>
@@ -445,10 +512,10 @@
         <div class="footer-col">
           <h4>Chỉnh sửa ảnh &amp; Tiện ích</h4>
           <ul>
-            <li><a href="/anh/nen-anh"><i class="fas fa-angle-right"></i> Nén ảnh</a></li>
-            <li><a href="/anh/cat-anh"><i class="fas fa-angle-right"></i> Cắt &amp; xoay ảnh</a></li>
-            <li><a href="/anh/xoa-phong"><i class="fas fa-angle-right"></i> Xóa phông</a></li>
-            <li><a href="/anh/nang-cap-anh"><i class="fas fa-angle-right"></i> Nâng cấp chất lượng ảnh</a></li>
+            <li><a href="/nen-anh"><i class="fas fa-angle-right"></i> Nén ảnh</a></li>
+            <li><a href="/cat-anh"><i class="fas fa-angle-right"></i> Cắt &amp; xoay ảnh</a></li>
+            <li><a href="/xoa-phong"><i class="fas fa-angle-right"></i> Xóa phông</a></li>
+            <li><a href="/nang-cap-anh"><i class="fas fa-angle-right"></i> Nâng cấp chất lượng ảnh</a></li>
           </ul>
         </div>
 

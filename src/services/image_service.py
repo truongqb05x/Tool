@@ -6,7 +6,6 @@ Duy trì tương thích ngược 100%, chuyển tiếp lời gọi sang package 
 from .image import (
     ImageService,
     compress_image,
-    resize_image,
     crop_image,
     convert_to_jpg,
     convert_from_jpg,
@@ -15,7 +14,6 @@ from .image import (
     enhance_image,
     edit_photo,
     blur_faces,
-    create_meme,
     remove_background,
     html_to_image,
     format_size,
@@ -25,7 +23,6 @@ from .image import (
 __all__ = [
     'ImageService',
     'compress_image',
-    'resize_image',
     'crop_image',
     'convert_to_jpg',
     'convert_from_jpg',
@@ -34,7 +31,6 @@ __all__ = [
     'enhance_image',
     'edit_photo',
     'blur_faces',
-    'create_meme',
     'remove_background',
     'html_to_image',
     'format_size',

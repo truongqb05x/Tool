@@ -24,7 +24,7 @@ function executeToolAction() {
   formData.append('file', currentImageFile);
   formData.append('target_format', format.toUpperCase());
 
-  sendImageApi('/anh/api/chuyen-tu-jpg', formData, {
+  sendImageApi('/api/chuyen-tu-jpg', formData, {
     successTitle: `Đã chuyển đổi sang định dạng ${format.toUpperCase()} thành công!`,
     buildMeta: function(d) {
       return `Tệp xuất: <strong>${d.download_name}</strong> — Dung lượng: <strong>${d.file_size_formatted || ''}</strong>.`;

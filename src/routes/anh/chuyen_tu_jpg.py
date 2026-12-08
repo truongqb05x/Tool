@@ -98,7 +98,7 @@ def api_convert_from_jpg():
             'status': 'success',
             'success': True,
             'message': f"Đã chuyển đổi sang định dạng {target_format.upper()} thành công!",
-            'download_url': f"/anh/download/{task_id}/{download_name}",
+            'download_url': f"/download-anh/{task_id}/{download_name}",
             'download_name': download_name,
             'task_id': task_id,
             'data': result,

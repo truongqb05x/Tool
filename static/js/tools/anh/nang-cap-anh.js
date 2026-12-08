@@ -21,7 +21,7 @@ function executeToolAction() {
   formData.append('file', currentImageFile);
   formData.append('mode', currentAiModel);
 
-  sendImageApi('/anh/api/nang-cap-anh', formData, {
+  sendImageApi('/api/nang-cap-anh', formData, {
     successTitle: 'Đã nâng cấp chất lượng ảnh thành công!',
     buildMeta: function(d) {
       return `File xuất: <strong>${d.download_name}</strong> — Chế độ: <strong>${currentAiModel.toUpperCase()}</strong>.`;

@@ -93,7 +93,7 @@ def api_remove_bg():
             'status': 'success',
             'success': True,
             'message': 'Đã tách nền thành công! Hình ảnh đã sẵn sàng lưu dưới dạng PNG trong suốt.',
-            'download_url': f"/anh/download/{task_id}/{download_name}",
+            'download_url': f"/download-anh/{task_id}/{download_name}",
             'download_name': download_name,
             'task_id': task_id,
             'data': result,

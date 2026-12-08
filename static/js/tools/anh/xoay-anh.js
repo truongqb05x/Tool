@@ -44,7 +44,7 @@ function executeToolAction() {
   formData.append('angle', currentRotateAngle);
   formData.append('flip', currentFlipAxis === 'h' ? 'horizontal' : (currentFlipAxis === 'v' ? 'vertical' : 'none'));
 
-  sendImageApi('/anh/api/xoay-anh', formData, {
+  sendImageApi('/api/xoay-anh', formData, {
     successTitle: 'Đã xoay hình ảnh thành công!',
     buildMeta: function(d) {
       return `Bức ảnh mới đã xoay <strong>${currentRotateAngle}°</strong> và sẵn sàng tải về.`;

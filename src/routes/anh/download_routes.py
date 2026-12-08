@@ -57,4 +57,4 @@ def download_image_result(task_id, filename):
 
 def register_download_routes(bp):
     """Đăng ký route tải file ảnh vào blueprint."""
-    bp.add_url_rule('/download/<task_id>/<path:filename>', view_func=download_image_result, methods=['GET'])
+    bp.add_url_rule('/download-anh/<task_id>/<path:filename>', view_func=download_image_result, methods=['GET'])

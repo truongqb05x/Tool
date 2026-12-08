@@ -110,7 +110,7 @@ def api_crop_image():
             'status': 'success',
             'success': True,
             'message': f"Đã cắt ảnh thành công sang kích thước {result.get('cropped_width')} x {result.get('cropped_height')} px.",
-            'download_url': f"/anh/download/{task_id}/{download_name}",
+            'download_url': f"/download-anh/{task_id}/{download_name}",
             'download_name': download_name,
             'task_id': task_id,
             'data': result,

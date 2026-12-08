@@ -46,11 +46,11 @@ DEFAULT_TOOLS = [
     {"slug": "dat-mat-khau-pdf", "title": "Bảo vệ PDF", "category": "pdf", "description": "Mã hóa và đặt mật khẩu bảo mật PDF", "icon": "bi-lock", "route_url": "/dat-mat-khau-pdf"},
 
     # Nhóm Ảnh (Image)
-    {"slug": "nen-anh", "title": "Nén ảnh", "category": "image", "description": "Giảm dung lượng ảnh JPG, PNG, WebP nhanh chóng", "icon": "bi-image", "route_url": "/anh/nen-anh"},
-    {"slug": "cat-anh", "title": "Cắt ảnh", "category": "image", "description": "Cắt khung hình ảnh theo kích thước và tỷ lệ tùy chọn", "icon": "bi-crop", "route_url": "/anh/cat-anh"},
-    {"slug": "doi-kich-thuoc-anh", "title": "Đổi kích thước ảnh", "category": "image", "description": "Thay đổi chiều rộng, chiều cao ảnh chính xác", "icon": "bi-aspect-ratio", "route_url": "/anh/doi-kich-thuoc-anh"},
-    {"slug": "chuyen-doi-dinh-dang-anh", "title": "Chuyển đổi định dạng ảnh", "category": "image", "description": "Chuyển đổi linh hoạt giữa JPG, PNG, WEBP, BMP", "icon": "bi-arrow-repeat", "route_url": "/anh/chuyen-doi-dinh-dang-anh"},
-    {"slug": "xoa-phong-nen", "title": "Xóa phông nền ảnh", "category": "image", "description": "Tách nền ảnh tự động bằng thuật toán AI", "icon": "bi-person-bounding-box", "route_url": "/anh/xoa-phong-nen"},
+    {"slug": "nen-anh", "title": "Nén ảnh", "category": "image", "description": "Giảm dung lượng ảnh JPG, PNG, WebP nhanh chóng", "icon": "bi-image", "route_url": "/nen-anh"},
+    {"slug": "cat-anh", "title": "Cắt ảnh", "category": "image", "description": "Cắt khung hình ảnh theo kích thước và tỷ lệ tùy chọn", "icon": "bi-crop", "route_url": "/cat-anh"},
+    {"slug": "doi-kich-thuoc-anh", "title": "Đổi kích thước ảnh", "category": "image", "description": "Thay đổi chiều rộng, chiều cao ảnh chính xác", "icon": "bi-aspect-ratio", "route_url": "/doi-kich-thuoc-anh"},
+    {"slug": "chuyen-doi-dinh-dang-anh", "title": "Chuyển đổi định dạng ảnh", "category": "image", "description": "Chuyển đổi linh hoạt giữa JPG, PNG, WEBP, BMP", "icon": "bi-arrow-repeat", "route_url": "/chuyen-doi-dinh-dang-anh"},
+    {"slug": "xoa-phong-nen", "title": "Xóa phông nền ảnh", "category": "image", "description": "Tách nền ảnh tự động bằng thuật toán AI", "icon": "bi-person-bounding-box", "route_url": "/xoa-phong-nen"},
 
     # Nhóm Lập trình (Developer)
     {"slug": "json-formatter", "title": "Định dạng JSON", "category": "developer", "description": "Format, làm đẹp và kiểm tra cú pháp JSON", "icon": "bi-code-square", "route_url": "/developer/json-formatter"},

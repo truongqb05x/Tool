@@ -21,7 +21,7 @@ function executeToolAction() {
   formData.append('file', currentImageFile);
   formData.append('bg_color', currentBgType);
 
-  sendImageApi('/anh/api/xoa-phong', formData, {
+  sendImageApi('/api/xoa-phong', formData, {
     successTitle: 'Đã xóa phông nền thành công!',
     buildMeta: function(d) {
       return `Chủ thể đã được tách sắc nét. Tệp xuất: <strong>${d.download_name}</strong>.`;

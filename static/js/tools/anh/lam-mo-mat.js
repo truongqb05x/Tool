@@ -34,7 +34,7 @@ function executeToolAction() {
   formData.append('blur_type', currentBlurStyle);
   formData.append('blur_strength', blurStrength);
 
-  sendImageApi('/anh/api/lam-mo-mat', formData, {
+  sendImageApi('/api/lam-mo-mat', formData, {
     successTitle: 'Đã làm mờ khuôn mặt thành công!',
     buildMeta: function(d) {
       const count = d.faces_detected !== undefined ? d.faces_detected : 0;

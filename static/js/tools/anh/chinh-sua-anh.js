@@ -81,7 +81,7 @@ function executeToolAction() {
   formData.append('contrast', (currentContrast / 100).toFixed(2));
   formData.append('saturation', (currentSaturation / 100).toFixed(2));
 
-  sendImageApi('/anh/api/chinh-sua-anh', formData, {
+  sendImageApi('/api/chinh-sua-anh', formData, {
     successTitle: 'Đã chỉnh sửa hình ảnh thành công!',
     buildMeta: function(d) {
       return `File xuất: <strong>${d.download_name}</strong> — Bộ lọc: <strong>${currentFilterPreset}</strong>.`;

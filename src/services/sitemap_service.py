@@ -38,10 +38,10 @@ FALLBACK_TOOL_URLS = [
     "/mo-khoa-pdf",
 
     # Image Tools
-    "/anh/nen-anh", "/anh/thay-doi-kich-thuoc", "/anh/cat-anh",
-    "/anh/chuyen-sang-jpg", "/anh/chuyen-tu-jpg", "/anh/chinh-sua-anh",
-    "/anh/nang-cap-anh", "/anh/xoa-phong", "/anh/dong-dau-anh",
-    "/anh/tao-anh-che", "/anh/xoay-anh", "/anh/html-sang-anh", "/anh/lam-mo-mat",
+    "/nen-anh", "/cat-anh",
+    "/chuyen-sang-jpg", "/chuyen-tu-jpg", "/chinh-sua-anh",
+    "/nang-cap-anh", "/xoa-phong", "/dong-dau-anh",
+    "/xoay-anh", "/html-sang-anh", "/lam-mo-mat",
 
     # TXT & Văn bản
     "/txt/gop-file-txt", "/txt/tach-file-txt", "/txt/nen-file-txt",

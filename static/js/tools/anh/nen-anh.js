@@ -24,7 +24,7 @@ function executeToolAction() {
   formData.append('level', currentCompressionLevel);
   formData.append('strip_exif', stripExif ? 'true' : 'false');
 
-  sendImageApi('/anh/api/nen-anh', formData, {
+  sendImageApi('/api/nen-anh', formData, {
     successTitle: 'Hình ảnh của bạn đã được nén thành công!',
     buildMeta: function(d) {
       if (d.saved_percent > 0) {

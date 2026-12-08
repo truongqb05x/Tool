@@ -103,7 +103,7 @@ def api_blur_faces():
             'status': 'success',
             'success': True,
             'message': f"Đã phát hiện và làm mờ {result.get('faces_detected', 0)} khuôn mặt bảo vệ riêng tư thành công!",
-            'download_url': f"/anh/download/{task_id}/{download_name}",
+            'download_url': f"/download-anh/{task_id}/{download_name}",
             'download_name': download_name,
             'task_id': task_id,
             'data': result,

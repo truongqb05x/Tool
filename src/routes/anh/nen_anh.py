@@ -100,7 +100,7 @@ def api_compress_image():
             'status': 'success',
             'success': True,
             'message': f"Đã nén thành công! Tiết kiệm {result.get('saved_percent', 0)}% dung lượng.",
-            'download_url': f"/anh/download/{task_id}/{download_name}",
+            'download_url': f"/download-anh/{task_id}/{download_name}",
             'download_name': download_name,
             'task_id': task_id,
             'data': result,
