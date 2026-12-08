@@ -263,18 +263,6 @@ def process_txt_tool(
         with open(out_path, 'w', encoding='utf-8-sig', newline='') as f:
             f.write(buf.getvalue())
 
-    elif slug == 'csv-sang-txt':
-        text = get_primary_text()
-        delim = options.get('delimiter', ',')
-        if delim == '\\t':
-            delim = '\t'
-        reader = csv.reader(io.StringIO(text), delimiter=delim)
-        out_lines = ['\t'.join(row) for row in reader]
-        download_name = 'csv-sang-txt.txt'
-        out_path = os.path.join(output_dir, f"{task_id}_{download_name}")
-        with open(out_path, 'w', encoding='utf-8') as f:
-            f.write('\n'.join(out_lines))
-
     elif slug == 'ma-hoa-file-txt':
         password = (options.get('password') or '').strip()
         if not password:
@@ -318,50 +306,6 @@ def process_txt_tool(
         out_path = os.path.join(output_dir, f"{task_id}_{download_name}")
         with open(out_path, 'w', encoding='utf-8', newline='') as f:
             f.write(text)
-
-    elif slug == 'utf-8-sang-ansi':
-        text = get_primary_text(preferred_enc='utf-8-sig')
-        text = _apply_line_ending(text, options.get('line_ending', 'keep'))
-        download_name = 'chuyen-sang-ansi.txt'
-        out_path = os.path.join(output_dir, f"{task_id}_{download_name}")
-        with open(out_path, 'w', encoding='cp1258', errors='replace', newline='') as f:
-            f.write(text)
-
-    elif slug == 'ansi-sang-utf-8':
-        text = get_primary_text(preferred_enc='cp1258')
-        text = _apply_line_ending(text, options.get('line_ending', 'keep'))
-        download_name = 'chuyen-sang-utf8.txt'
-        out_path = os.path.join(output_dir, f"{task_id}_{download_name}")
-        with open(out_path, 'w', encoding='utf-8', newline='') as f:
-            f.write(text)
-
-    elif slug == 'utf-8-sang-utf-8-bom':
-        text = get_primary_text()
-        text = _apply_line_ending(text, options.get('line_ending', 'keep'))
-        download_name = 'chuyen-sang-utf8-bom.txt'
-        out_path = os.path.join(output_dir, f"{task_id}_{download_name}")
-        with open(out_path, 'w', encoding='utf-8-sig', newline='') as f:
-            f.write(text)
-
-    elif slug == 'doi-ten-hang-loat-file-txt':
-        prefix = options.get('prefix', 'tai-lieu-')
-        suffix = options.get('suffix', '')
-        start_idx = max(1, int(options.get('start_index') or 1))
-        download_name = 'doi-ten-hang-loat-txt.zip'
-        out_path = os.path.join(output_dir, f"{task_id}_{download_name}")
-        count = 0
-        with zipfile.ZipFile(out_path, 'w', zipfile.ZIP_DEFLATED) as zf:
-            if input_paths:
-                for i, p in enumerate(input_paths):
-                    ext = os.path.splitext(p)[1] or '.txt'
-                    new_name = f"{prefix}{start_idx + i}{suffix}{ext}"
-                    zf.write(p, arcname=new_name)
-                    count += 1
-            else:
-                new_name = f"{prefix}{start_idx}{suffix}.txt"
-                zf.writestr(new_name, (text_override or '').encode('utf-8'))
-                count = 1
-        extra_info = {'renamed_count': count}
 
     else:
         raise ValueError(f"Không hỗ trợ công cụ TXT: {slug}")
