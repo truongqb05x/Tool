@@ -1,10 +1,3 @@
-"""
-=========================================================
-VIEW ROUTES CHO CÔNG CỤ VĂN BẢN & DANH SÁCH - TEXT_ROUTES.PY
-Quản lý giao diện, danh mục và điều hướng cho các công cụ văn bản
-=========================================================
-"""
-
 import os
 from flask import Blueprint, render_template, current_app
 

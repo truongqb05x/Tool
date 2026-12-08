@@ -44,8 +44,8 @@ FALLBACK_TOOL_URLS = [
     "/xoay-anh", "/html-sang-anh", "/lam-mo-mat",
 
     # TXT & Văn bản
-    "/txt/gop-file-txt", "/txt/tach-file-txt", "/txt/nen-file-txt",
-    "/txt/txt-sang-pdf", "/txt/pdf-sang-txt", "/van-ban/dem-tu",
+    "/gop-file-txt", "/tach-file-txt", "/nen-file-txt",
+    "/txt-sang-pdf", "/pdf-sang-txt", "/van-ban/dem-tu",
     "/van-ban/dem-ky-tu", "/van-ban/dem-dong", "/van-ban/dem-cau",
 
     # Developer & Tiện ích

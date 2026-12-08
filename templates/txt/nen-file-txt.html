@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nén file txt (.zip) Trực Tuyến Miễn Phí | ToolHub</title>
+  <meta name="description" content="Nén một hoặc nhiều file văn bản txt thành file nén zip tiết kiệm bộ nhớ. Miễn phí 100%, thao tác trực tuyến nhanh chóng, bảo mật cao.">
+  <!-- SEO & Open Graph -->
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://tool.dethihocphan.com/nen-file-txt">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ToolHub">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:title" content="Nén file txt (.zip) Trực Tuyến Miễn Phí | ToolHub">
+  <meta property="og:description" content="Nén một hoặc nhiều file văn bản txt thành file nén zip tiết kiệm bộ nhớ.">
+  <meta property="og:url" content="https://tool.dethihocphan.com/nen-file-txt">
+  <meta property="og:image" content="https://tool.dethihocphan.com/static/img/logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Nén file txt (.zip) Trực Tuyến Miễn Phí | ToolHub">
+  <meta name="twitter:description" content="Nén một hoặc nhiều file văn bản txt thành file nén zip tiết kiệm bộ nhớ.">
+  <meta name="twitter:image" content="https://tool.dethihocphan.com/static/img/logo.png">
+  <!-- End SEO & Open Graph -->
+
+  <!-- Font Awesome & CSS Layout -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../../static/css/layout/layout.css">
+  <link rel="stylesheet" href="../../static/css/layout/modal.css">
+  <link rel="stylesheet" href="../../static/css/tools/tool-page.css">
+  <link rel="icon" type="image/png" href="../../static/img/logo.png">
+  <style>
+    .txt-editor-panel {
+      width: 100%;
+      max-width: 860px;
+      background: #ffffff;
+      border: 1px solid #d4d4cc;
+      border-radius: 4px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .txt-editor-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .txt-files-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex: 1;
+      min-width: 0;
+    }
+    .txt-file-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      padding: 3px 9px;
+      font-size: 0.78rem;
+      color: #334155;
+      font-weight: 600;
+    }
+    .txt-file-pill i {
+      color: #475569;
+    }
+    .txt-editor-textarea {
+      width: 100%;
+      min-height: 360px;
+      border: none;
+      padding: 16px;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #1e293b;
+      background: #ffffff;
+      resize: vertical;
+      outline: none;
+      box-sizing: border-box;
+    }
+    .txt-editor-statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 14px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.76rem;
+      color: #64748b;
+    }
+    .txt-clear-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      padding: 4px 10px;
+      border-radius: 3px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .txt-clear-btn:hover {
+      border-color: #dc2626;
+      color: #dc2626;
+    }
+    .txt-input-field {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      font-size: 0.86rem;
+      box-sizing: border-box;
+      outline: none;
+    }
+    .txt-input-field:focus {
+      border-color: #1e5b9c;
+    }
+    .txt-multi-downloads {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .txt-multi-downloads a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border: 1px solid #1e5b9c;
+      border-radius: 3px;
+      color: #1e5b9c;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      background: #fff;
+    }
+    .txt-multi-downloads a:hover {
+      background: #1e5b9c;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== HEADER CHUẨN ===== -->
+  <header class="header">
+    <div class="container">
+      <a href="/" class="logo" style="text-decoration:none;">
+        <img src="../../static/img/logo.png" alt="ToolHub Logo" class="logo-img">
+        <div class="logo-text">ToolHub</div>
+      </a>
+
+      <div class="header-search-wrap">
+        <div class="header-search">
+          <input type="text" id="searchInput" placeholder="Tìm công cụ: nén PDF, ghép ảnh, chuyển đổi..." autocomplete="off">
+          <button type="button" id="searchSubmitBtn" aria-label="Tìm kiếm"><i class="fas fa-search"></i></button>
+        </div>
+        <div class="search-suggestions" id="searchSuggestions"></div>
+      </div>
+
+      <div class="header-actions" id="headerActions">
+        <div id="guestActions" style="display:flex; gap:8px;">
+          <a href="/?auth=login" class="btn btn-login">Đăng nhập</a>
+          <a href="/?auth=register" class="btn btn-register">Đăng ký</a>
+        </div>
+
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Mở menu công cụ">
+          <i class="fas fa-bars"></i>
+        </button>
+
+        <div id="userActions" class="user-menu" style="display:none;">
+          <div class="user-menu-trigger" id="userMenuTrigger">
+            <div class="user-avatar" id="headerAvatar">U</div>
+            <span class="user-name" id="headerUserName">Người dùng</span>
+            <i class="fas fa-chevron-down caret"></i>
+          </div>
+          <div class="user-dropdown" id="userDropdown">
+            <div class="user-dropdown-header">
+              <strong id="dropdownName">Người dùng</strong>
+              <small id="dropdownEmail">user@example.com</small>
+            </div>
+            <a href="/" class="user-dropdown-item">
+              <i class="fas fa-history"></i> Lịch sử xử lý
+            </a>
+            <a href="/" class="user-dropdown-item">
+              <i class="fas fa-cog"></i> Cài đặt tài khoản
+            </a>
+            <div class="user-dropdown-divider"></div>
+            <a href="#" class="user-dropdown-item danger" onclick="logout(); return false;">
+              <i class="fas fa-sign-out-alt"></i> Đăng xuất
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Lớp phủ màn hình khi mở Menu Drawer trên Mobile -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Drawer Menu dành riêng cho Mobile trên các trang con -->
+  <aside class="sidebar drawer-only" id="sidebar">
+    <div class="sidebar-drawer-header">
+      <div class="sidebar-drawer-brand">
+        <img src="../../static/img/logo.png" alt="ToolHub Logo" class="logo-img">
+        <span>Danh mục công cụ</span>
+      </div>
+      <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Đóng menu">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <!-- Auth Box bên trong Mobile Drawer -->
+    <div class="sidebar-auth-box">
+      <div id="drawerGuestActions" class="drawer-guest-actions">
+        <a href="/?auth=login" class="btn btn-login">
+          <i class="fas fa-sign-in-alt"></i> Đăng nhập
+        </a>
+        <a href="/?auth=register" class="btn btn-register">
+          <i class="fas fa-user-plus"></i> Đăng ký
+        </a>
+      </div>
+      <div id="drawerUserActions" class="drawer-user-actions" style="display:none;">
+        <div class="drawer-user-info">
+          <div class="user-avatar" id="drawerAvatar">U</div>
+          <div class="drawer-user-details">
+            <strong id="drawerUserName">Người dùng</strong>
+            <small id="drawerUserEmail">user@example.com</small>
+          </div>
+        </div>
+        <a href="#" class="drawer-logout-btn" onclick="logout(); closeMobileSidebar(); return false;">
+          <i class="fas fa-sign-out-alt"></i> Đăng xuất
+        </a>
+      </div>
+    </div>
+
+    <div class="side-box">
+      <div class="side-box-header"><i class="fas fa-list" style="margin-right:6px;"></i> Danh mục công cụ</div>
+      <div class="side-box-body">
+        <ul class="side-menu">
+          <li>
+            <a href="/" class="menu-toggle">
+              <i class="fas fa-home"></i>
+              <span>Trang chủ</span>
+            </a>
+          </li>
+          <li>
+            <a href="/pdf" class="menu-toggle">
+              <i class="fas fa-file-pdf"></i>
+              <span>Công cụ PDF</span>
+            </a>
+          </li>
+          <li>
+            <a href="/anh" class="menu-toggle">
+              <i class="fas fa-image"></i>
+              <span>Chỉnh sửa ảnh</span>
+            </a>
+          </li>
+          <li>
+            <a href="/txt" class="menu-toggle active">
+              <i class="fas fa-file-lines"></i>
+              <span>Công cụ TXT</span>
+            </a>
+          </li>
+          <li>
+            <a href="/van-ban" class="menu-toggle">
+              <i class="fas fa-file-alt"></i>
+              <span>Văn bản &amp; Danh sách</span>
+            </a>
+          </li>
+          <li>
+            <a href="/developer" class="menu-toggle">
+              <i class="fas fa-laptop-code"></i>
+              <span>Công cụ Developer</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== BREADCRUMB (SEO) ===== -->
+  <nav class="breadcrumb-nav sr-only" aria-label="Breadcrumb">
+    <a href="/"><i class="fas fa-home"></i> Trang chủ</a>
+    <span>/</span>
+    <a href="/txt">Công cụ TXT</a>
+    <span>/</span>
+    <strong>Nén file txt (.zip)</strong>
+  </nav>
+
+  <div class="tool-hero" id="toolHero">
+    <h1>Nén file txt (.zip)</h1>
+    <p>Nén một hoặc nhiều file văn bản txt thành file nén zip tiết kiệm bộ nhớ.</p>
+  </div>
+
+  <!-- BƯỚC 2: WORKSPACE XỬ LÝ TOÀN CHIỀU RỘNG -->
+  <div class="tool-workspace full-bleed" id="toolWorkspace">
+    <!-- Cột trái: Trình xem & chỉnh sửa nội dung TXT -->
+    <div class="file-area">
+      <div class="floating-add-wrap">
+        <div class="floating-add-tooltip" onclick="document.getElementById('fileInput').click()">Thêm / đổi file</div>
+        <button type="button" class="btn-floating-add" onclick="document.getElementById('fileInput').click()" title="Thêm / đổi file">
+          <span class="floating-badge" id="floatingFileCount">0</span>
+          <i class="fas fa-plus"></i>
+        </button>
+      </div>
+
+      <div class="file-area-content">
+        <div class="txt-editor-panel">
+          <div class="txt-editor-topbar">
+            <div class="txt-files-pills" id="txtFilesList">
+              <span class="txt-file-pill"><i class="fas fa-file-alt"></i> Nhập hoặc tải tệp lên</span>
+            </div>
+            <button type="button" class="txt-clear-btn" onclick="resetFileSelection()">
+              <i class="fas fa-times"></i> Xóa / Chọn lại
+            </button>
+          </div>
+          <textarea id="txtContent" class="txt-editor-textarea" placeholder="Nội dung file văn bản sẽ hiển thị tại đây. Bạn cũng có thể dán hoặc chỉnh sửa trực tiếp..."></textarea>
+          <div class="txt-editor-statusbar">
+            <span id="txtLiveStats">0 dòng · 0 ký tự</span>
+            <span>Định dạng: Plain Text (UTF-8)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cột phải: Bảng tùy chọn sát lề phải -->
+    <aside class="options-area">
+      <div class="options-header">
+        <i class="fas fa-file-archive"></i> Tùy chọn Nén file txt (.zip)
+      </div>
+
+      <div class="options-body">
+        
+          <div class="form-group" style="margin-bottom:14px;">
+            <label class="form-label" style="font-weight:600; margin-bottom:6px; display:block;">Tên file đầu ra</label>
+            <input type="text" id="outputFileName" class="txt-input-field" value="nen-file-txt-ket-qua">
+          </div>
+        
+
+        <div class="ws-info-box" style="margin-top:8px; font-size:0.82rem; line-height:1.5;">
+          <div>Mọi thao tác xử lý văn bản được thực hiện trực tiếp ngay trên trình duyệt, đảm bảo tốc độ nhanh và bảo mật 100%.</div>
+        </div>
+      </div>
+
+      <div class="action-area">
+        <button type="button" class="btn-convert btn-execute" id="btnExecute" onclick="executeToolAction()">
+          <i class="fas fa-bolt" style="margin-right:6px;"></i> Thực hiện ngay
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="tool-container" id="toolContainer">
+
+    <!-- BƯỚC 1: KHUNG TẢI FILE (UPLOAD PANEL) -->
+    <div class="upload-panel" id="uploadPanel">
+      <div class="upload-panel-header">
+        <i class="fas fa-file-archive"></i> Tải tệp lên để thực hiện Nén file txt (.zip)
+      </div>
+      <div class="drop-zone" id="dropZone">
+        <div class="dz-icon"><i class="fas fa-file-archive"></i></div>
+        <h3>Kéo &amp; thả file vào đây</h3>
+        <p>hoặc nhấn vào nút bên dưới để chọn một hoặc nhiều tệp từ thiết bị</p>
+        <button type="button" class="btn-select-file" onclick="document.getElementById('fileInput').click()">
+          <i class="fas fa-folder-open"></i> Chọn tệp TXT / Văn bản
+        </button>
+        <input type="file" id="fileInput" accept=".txt,.log,.csv,.md,text/plain" multiple style="display:none;">
+        <div class="dz-note">Hỗ trợ .txt, .log, .csv, .html, .md · Hỗ trợ chọn nhiều file cùng lúc · Bảo mật 100%</div>
+      </div>
+    </div>
+
+    <!-- BƯỚC 3: THẺ KẾT QUẢ TẢI XUỐNG (DOWNLOAD CARD) -->
+    <div class="download-card" id="downloadCard" style="display:none;">
+      <div class="download-card-icon"><i class="fas fa-check"></i></div>
+      <h3 id="downloadSuccessTitle">Đã xử lý Nén file txt (.zip) thành công!</h3>
+      <p id="downloadMeta">Tệp kết quả đã sẵn sàng để tải xuống thiết bị của bạn.</p>
+      <button type="button" class="btn-download-result" id="btnDownloadResult" onclick="downloadResultFile()">
+        <i class="fas fa-download"></i> Tải xuống kết quả
+      </button>
+      <div id="multiDownloadLinks" class="txt-multi-downloads" style="display:none;"></div>
+      <div>
+        <button type="button" class="btn-redo" onclick="resetFileSelection()">
+          <i class="fas fa-redo"></i> Xử lý tệp khác
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== NỘI DUNG CHUẨN SEO ===== -->
+    <section class="seo-section">
+      <h2>Cách sử dụng Nén file txt (.zip) trực tuyến chỉ trong 3 bước</h2>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h4>Tải tệp văn bản lên</h4>
+          <p>Kéo thả file .txt, .log, .csv từ thiết bị vào khung tải lên hoặc chọn từ máy tính của bạn.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h4>Tùy chỉnh thông số</h4>
+          <p>Điều chỉnh tùy chọn định dạng, ký tự phân cách, bảng mã hoặc mật khẩu ở cột bên phải.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h4>Tải về kết quả</h4>
+          <p>Nhấn "Thực hiện ngay" và tải xuống tệp kết quả hoàn chỉnh về máy tính hoặc điện thoại.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="seo-section">
+      <h2>Bảo mật dữ liệu &amp; Quyền riêng tư tối đa</h2>
+      <p>ToolHub cam kết bảo vệ dữ liệu văn bản của bạn ở mức cao nhất:</p>
+      <div class="security-features">
+        <div class="sec-item">
+          <div>
+            <strong>Xử lý trực tiếp trên trình duyệt</strong>
+            <span>Nội dung tệp TXT được xử lý ngay trên thiết bị của bạn, không tải dữ liệu nhạy cảm ra ngoài.</span>
+          </div>
+        </div>
+        <div class="sec-item">
+          <div>
+            <strong>Không lưu trữ dữ liệu</strong>
+            <span>ToolHub không lưu giữ, sao chép hay chia sẻ nội dung văn bản của người dùng dưới bất kỳ hình thức nào.</span>
+          </div>
+        </div>
+        <div class="sec-item">
+          <div>
+            <strong>An toàn &amp; Miễn phí 100%</strong>
+            <span>Sử dụng không giới hạn số lần và dung lượng tệp mà không cần đăng ký tài khoản.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="seo-section">
+      <h2>Câu hỏi thường gặp về Nén file txt (.zip) (FAQ)</h2>
+      <div class="tool-faq-item">
+        <div class="tool-faq-q" onclick="toggleFaqItem(this)">
+          Công cụ Nén file txt (.zip) có giữ nguyên tiếng Việt có dấu (UTF-8) không?
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="tool-faq-a">
+          Có. Hệ thống hỗ trợ chuẩn Unicode UTF-8 đầy đủ, đảm bảo tiếng Việt có dấu và ký tự đặc biệt luôn hiển thị chính xác sau khi xử lý.
+        </div>
+      </div>
+      <div class="tool-faq-item">
+        <div class="tool-faq-q" onclick="toggleFaqItem(this)">
+          Tôi có thể chọn nhiều tệp TXT cùng lúc không?
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="tool-faq-a">
+          Có. Bạn có thể chọn hoặc kéo thả nhiều tệp cùng lúc từ máy tính hoặc điện thoại để xử lý nhanh chóng.
+        </div>
+      </div>
+      <div class="tool-faq-item">
+        <div class="tool-faq-q" onclick="toggleFaqItem(this)">
+          Tôi có thể sử dụng Nén file txt (.zip) trên điện thoại iPhone hoặc Android không?
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="tool-faq-a">
+          Hoàn toàn được. ToolHub hoạt động trực tiếp trên mọi trình duyệt web hiện đại như Chrome, Safari, Edge trên cả máy tính và điện thoại.
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== BÀI VIẾT GIỚI THIỆU CHỨC NĂNG & TỐI ƯU SEO ===== -->
+    <section class="seo-section seo-article">
+      <h2>Giới thiệu công cụ Nén file txt (.zip) trực tuyến tại ToolHub</h2>
+
+      <p>Trong công việc văn phòng, lập trình và quản lý dữ liệu hàng ngày, tệp văn bản thuần <strong>TXT (Plain Text)</strong> là định dạng nhẹ, linh hoạt và tương thích với hầu hết mọi hệ điều hành từ Windows, macOS đến Linux và thiết bị di động. Tuy nhiên, việc thao tác thủ công trên hàng chục tệp tin hay xử lý bảng mã, tách/gộp nội dung thường tốn rất nhiều thời gian.</p>
+
+      <p><strong>ToolHub</strong> mang đến công cụ <em>Nén file txt (.zip) trực tuyến miễn phí</em> giúp bạn giải quyết nhanh gọn nhu cầu: Nén một hoặc nhiều file văn bản txt thành file nén zip tiết kiệm bộ nhớ. Mọi thao tác diễn ra tức thì ngay trên trình duyệt mà không cần cài đặt phần mềm hỗ trợ.</p>
+
+      <div class="seo-grid-cols">
+        <div class="seo-col-card">
+          <h4><i class="fas fa-bolt"></i> Xử lý tức thì trên trình duyệt</h4>
+          <p>Không cần tải xuống hay cài đặt phần mềm nặng nề. Chỉ mất vài giây để hoàn thành toàn bộ thao tác với tệp TXT.</p>
+        </div>
+        <div class="seo-col-card">
+          <h4><i class="fas fa-font"></i> Chuẩn hóa tiếng Việt UTF-8</h4>
+          <p>Hỗ trợ tốt bảng mã UTF-8, UTF-8 BOM và các định dạng văn bản phổ biến, hạn chế tối đa lỗi font chữ.</p>
+        </div>
+        <div class="seo-col-card">
+          <h4><i class="fas fa-shield-alt"></i> Riêng tư &amp; Bảo mật 100%</h4>
+          <p>Dữ liệu được xử lý cục bộ ngay trên trình duyệt của bạn, đảm bảo an toàn tuyệt đối cho tài liệu nội bộ.</p>
+        </div>
+        <div class="seo-col-card">
+          <h4><i class="fas fa-mobile-alt"></i> Tương thích mọi thiết bị</h4>
+          <p>Giao diện tự động co giãn mượt mà trên máy tính bàn, laptop, máy tính bảng và điện thoại thông minh.</p>
+        </div>
+      </div>
+
+      <h3>Khi nào bạn nên sử dụng Nén file txt (.zip)?</h3>
+      <ul>
+        <li><strong>Xử lý dữ liệu văn bản &amp; log hệ thống:</strong> Dễ dàng gộp, tách, chuyển đổi hoặc chuẩn hóa nhanh các tệp log, ghi chú và dữ liệu text dung lượng lớn.</li>
+        <li><strong>Chuẩn bị tài liệu chia sẻ &amp; lưu trữ:</strong> Chuyển đổi linh hoạt giữa TXT và các định dạng văn phòng, bảng tính hoặc web phổ biến.</li>
+        <li><strong>Khắc phục lỗi hiển thị &amp; bảo vệ nội dung:</strong> Chuẩn hóa bảng mã tiếng Việt hoặc đặt mật khẩu bảo vệ cho văn bản quan trọng.</li>
+      </ul>
+
+      <div class="seo-highlight-box">
+        <strong><i class="fas fa-lightbulb"></i> Mẹo sử dụng hiệu quả:</strong> Bạn có thể kéo thả trực tiếp nhiều tệp vào khung tải lên, chỉnh sửa nhanh nội dung ngay trong trình soạn thảo trước khi nhấn <em>"Thực hiện ngay"</em> để nhận tệp kết quả chuẩn xác nhất.
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ===== FOOTER CHUẨN ===== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-cols">
+        <div class="footer-col footer-about">
+          <div class="footer-logo">
+            <img src="../../static/img/logo.png" alt="ToolHub Logo" class="logo-img" style="width:26px; height:26px;">
+            <div class="footer-logo-text">ToolHub</div>
+          </div>
+          <p>ToolHub là nền tảng tổng hợp công cụ tiện ích trực tuyến miễn phí, giúp bạn xử lý PDF, hình ảnh, file TXT và công cụ web ngay trên trình duyệt — an toàn và bảo mật 100%.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Công cụ PDF</h4>
+          <ul>
+            <li><a href="/nen-pdf"><i class="fas fa-angle-right"></i> Nén PDF</a></li>
+            <li><a href="/gop-pdf"><i class="fas fa-angle-right"></i> Gộp PDF</a></li>
+            <li><a href="/tach-pdf"><i class="fas fa-angle-right"></i> Tách PDF</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Chỉnh sửa ảnh &amp; Tiện ích</h4>
+          <ul>
+            <li><a href="/cat-anh"><i class="fas fa-angle-right"></i> Cắt &amp; xoay ảnh</a></li>
+            <li><a href="/xoa-phong"><i class="fas fa-angle-right"></i> Xóa phông nền</a></li>
+            <li><a href="/txt"><i class="fas fa-angle-right"></i> Công cụ TXT</a></li>
+            <li><a href="/tien-ich/tao-ma-qr"><i class="fas fa-angle-right"></i> Tạo mã QR</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Hỗ trợ &amp; Điều khoản</h4>
+          <ul>
+            <li><a href="/trogiup"><i class="fas fa-angle-right"></i> Trung tâm trợ giúp</a></li>
+            <li><a href="/dieukhoan"><i class="fas fa-angle-right"></i> Điều khoản sử dụng</a></li>
+            <li><a href="/dieukhoan"><i class="fas fa-angle-right"></i> Chính sách bảo mật</a></li>
+            <li><a href="/trogiup"><i class="fas fa-angle-right"></i> Câu hỏi thường gặp</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== THANH DƯỚI FOOTER (BOTTOM BAR) ===== -->
+  <div class="bottom-bar">
+    <div class="container">
+      <div>© 2025 ToolHub — Nền tảng tiện ích trực tuyến</div>
+      <div>
+        <a href="/gop-y">Báo lỗi &amp; Góp ý</a>
+        <a href="#">Ngôn ngữ: VI</a>
+      </div>
+    </div>
+  </div>
+  <!-- SCRIPTS -->
+  <script>
+    window.TXT_TOOL_SLUG = "nen-file-txt";
+    window.TXT_IS_BINARY = false;
+  </script>
+  <script src="../../static/js/app.js"></script>
+  <script src="../../static/js/ultis/txt/txt-tool.js"></script>
+
+</body>
+</html>
