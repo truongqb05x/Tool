@@ -65,7 +65,7 @@ function detectCurrentToolCategory() {
   if (normalizedPath === '/anh' || normalizedPath.startsWith('/anh/')) return 'Chỉnh sửa ảnh';
   const IMAGE_SLUGS = [
     '/nen-anh', '/cat-anh', '/chuyen-sang-jpg', '/chuyen-tu-jpg',
-    '/chinh-sua-anh', '/nang-cap-anh', '/xoa-phong', '/dong-dau-anh',
+    '/nang-cap-anh', '/xoa-phong', '/dong-dau-anh',
     '/xoay-anh', '/html-sang-anh', '/lam-mo-mat', '/ghep-anh', '/xoa-phong-nen'
   ];
   if (IMAGE_SLUGS.indexOf(normalizedPath) !== -1) return 'Chỉnh sửa ảnh';

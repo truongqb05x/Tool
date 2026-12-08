@@ -13,7 +13,6 @@ IMAGE_TOOLS = [
     ('cat-anh', 'Cắt ảnh', 'Cắt xén hình ảnh trực tuyến theo khung tỉ lệ 1:1, 16:9, 4:3 hoặc tự do.', 'fas fa-crop-alt'),
     ('chuyen-sang-jpg', 'Chuyển đổi sang JPG', 'Chuyển đổi các định dạng PNG, GIF, TIF, PSD, SVG, WEBP sang file JPG nhanh chóng.', 'fas fa-file-image'),
     ('chuyen-tu-jpg', 'Chuyển đổi từ JPG', 'Chuyển đổi ảnh JPG sang PNG, GIF, WEBP hoặc các định dạng đồ họa khác.', 'fas fa-exchange-alt'),
-    ('chinh-sua-anh', 'Trình chỉnh sửa ảnh', 'Thêm văn bản, sticker, bộ lọc màu nghệ thuật, hiệu ứng và vẽ lên ảnh online.', 'fas fa-sliders-h'),
     ('nang-cap-anh', 'Nâng cấp chất lượng ảnh', 'Tăng độ phân giải, khử mờ, khử nhiễu và làm sắc nét hình ảnh tự động bằng AI.', 'fas fa-wand-magic-sparkles'),
     ('xoa-phong', 'Xóa phông', 'Tự động tách nền khỏi chủ thể chỉ trong 1 chạm, xuất file PNG trong suốt chất lượng cao.', 'fas fa-magic'),
     ('dong-dau-anh', 'Đóng dấu bản quyền ảnh', 'Chèn Watermark logo hoặc chữ bản quyền lên nhiều bức ảnh để bảo vệ quyền sở hữu.', 'fas fa-stamp'),

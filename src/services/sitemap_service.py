@@ -39,7 +39,7 @@ FALLBACK_TOOL_URLS = [
 
     # Image Tools
     "/nen-anh", "/cat-anh",
-    "/chuyen-sang-jpg", "/chuyen-tu-jpg", "/chinh-sua-anh",
+    "/chuyen-sang-jpg", "/chuyen-tu-jpg",
     "/nang-cap-anh", "/xoa-phong", "/dong-dau-anh",
     "/xoay-anh", "/html-sang-anh", "/lam-mo-mat",
 

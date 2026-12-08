@@ -9,7 +9,6 @@ Gói nghiệp vụ xử lý hình ảnh phân tách thành các module chuyên b
 - transform_service: Xoay 90/180/270 độ và lật gương đối xứng
 - watermark_service: Chèn Watermark chữ hoặc logo hình ảnh
 - enhance_service: Khử mờ, làm nét và nâng cấp chất lượng ảnh
-- effects_service: Bộ lọc màu nghệ thuật và tinh chỉnh ánh sáng
 - face_blur_service: Nhận diện khuôn mặt và làm mờ bảo mật
 - bg_remove_service: Tự động xóa phông tách nền PNG trong suốt
 - html_service: Chuyển đổi HTML sang hình ảnh
@@ -23,7 +22,6 @@ from .convert_service import convert_to_jpg, convert_from_jpg
 from .transform_service import rotate_image
 from .watermark_service import add_watermark_image
 from .enhance_service import enhance_image
-from .effects_service import edit_photo
 from .face_blur_service import blur_faces
 from .bg_remove_service import remove_background
 from .html_service import html_to_image
@@ -46,10 +44,7 @@ class ImageService:
     # 5. Chuyển từ JPG
     convert_from_jpg = staticmethod(convert_from_jpg)
 
-    # 6. Trình chỉnh sửa ảnh
-    edit_photo = staticmethod(edit_photo)
-
-    # 7. Nâng cấp chất lượng ảnh
+    # 6. Nâng cấp chất lượng ảnh
     enhance_image = staticmethod(enhance_image)
 
     # 8. Xóa phông
@@ -83,7 +78,6 @@ __all__ = [
     'rotate_image',
     'add_watermark_image',
     'enhance_image',
-    'edit_photo',
     'blur_faces',
     'remove_background',
     'html_to_image'

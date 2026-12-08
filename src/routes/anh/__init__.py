@@ -12,7 +12,6 @@ from .nen_anh import register_nen_anh_routes
 from .cat_anh import register_cat_anh_routes
 from .chuyen_sang_jpg import register_chuyen_sang_jpg_routes
 from .chuyen_tu_jpg import register_chuyen_tu_jpg_routes
-from .chinh_sua_anh import register_chinh_sua_anh_routes
 from .nang_cap_anh import register_nang_cap_anh_routes
 from .xoa_phong import register_xoa_phong_routes
 from .dong_dau_anh import register_dong_dau_anh_routes
@@ -34,7 +33,6 @@ register_nen_anh_routes(image_bp)
 register_cat_anh_routes(image_bp)
 register_chuyen_sang_jpg_routes(image_bp)
 register_chuyen_tu_jpg_routes(image_bp)
-register_chinh_sua_anh_routes(image_bp)
 register_nang_cap_anh_routes(image_bp)
 register_xoa_phong_routes(image_bp)
 register_dong_dau_anh_routes(image_bp)
