@@ -12,7 +12,6 @@ txt_bp = Blueprint('txt', __name__)
 TXT_TOOLS = [
     ('gop-file-txt', 'Gộp file txt', 'Nối nhiều file text .txt thành một file duy nhất với tùy chọn ngăn cách.', 'fas fa-object-group', 'gop file txt merge txt files join txt'),
     ('tach-file-txt', 'Tách file txt', 'Chia tách file txt dung lượng lớn theo số dòng hoặc số phần bằng nhau.', 'fas fa-cut', 'tach file txt split txt file'),
-    ('nen-file-txt', 'Nén file txt (.zip)', 'Nén một hoặc nhiều file văn bản txt thành file nén zip tiết kiệm bộ nhớ.', 'fas fa-file-archive', 'nen file txt zip txt compress text'),
     ('txt-sang-pdf', 'Chuyển đổi txt sang pdf', 'Chuyển đổi nội dung file TXT thành tài liệu PDF chuẩn định dạng.', 'fas fa-file-pdf', 'chuyen doi txt sang pdf txt to pdf convert'),
     ('pdf-sang-txt', 'Chuyển đổi pdf sang txt', 'Trích xuất toàn bộ văn bản thuần từ tài liệu PDF ra file TXT.', 'fas fa-file-alt', 'chuyen doi pdf sang txt pdf to txt extract text'),
     ('txt-sang-docx', 'Chuyển đổi txt sang docx', 'Chuyển đổi văn bản TXT sang tài liệu Microsoft Word (.docx).', 'fas fa-file-word', 'chuyen doi txt sang docx txt to word docx'),

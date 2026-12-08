@@ -174,26 +174,6 @@ def process_txt_tool(
                     zf.writestr(f'phan_{parts_count}.txt', chunk.encode('utf-8'))
         extra_info = {'parts_count': parts_count, 'total_lines': len(lines)}
 
-    elif slug == 'nen-file-txt':
-        out_name = (options.get('output_name') or 'nen-file-txt.zip').strip()
-        if not out_name.lower().endswith('.zip'):
-            out_name += '.zip'
-        download_name = out_name
-        out_path = os.path.join(output_dir, f"{task_id}_{download_name}")
-        with zipfile.ZipFile(out_path, 'w', zipfile.ZIP_DEFLATED) as zf:
-            if input_paths:
-                used_names = set()
-                for idx, p in enumerate(input_paths, 1):
-                    base = os.path.basename(p).split('_', 1)[-1] or f'file_{idx}.txt'
-                    while base in used_names:
-                        stem, ext = os.path.splitext(base)
-                        base = f"{stem}_{idx}{ext}"
-                    used_names.add(base)
-                    zf.write(p, arcname=base)
-            else:
-                zf.writestr('van-ban.txt', (text_override or '').encode('utf-8'))
-        extra_info = {'file_count': max(1, len(input_paths))}
-
     elif slug == 'txt-sang-pdf':
         text = get_primary_text()
         download_name = 'txt-sang-pdf.pdf'
