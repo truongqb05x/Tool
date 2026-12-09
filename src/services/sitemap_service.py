@@ -45,8 +45,7 @@ FALLBACK_TOOL_URLS = [
 
     # TXT & Văn bản
     "/gop-file-txt", "/tach-file-txt",
-    "/txt-sang-pdf", "/pdf-sang-txt", "/van-ban/dem-tu",
-    "/van-ban/dem-ky-tu", "/van-ban/dem-dong", "/van-ban/dem-cau",
+    "/txt-sang-pdf", "/pdf-sang-txt", "/dem-tu",
 
     # Developer & Tiện ích
     "/developer/json-formatter", "/developer/base64-encode",

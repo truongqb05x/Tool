@@ -71,6 +71,17 @@ function detectCurrentToolCategory() {
   if (IMAGE_SLUGS.indexOf(normalizedPath) !== -1) return 'Chỉnh sửa ảnh';
   if (normalizedPath === '/tien-ich' || normalizedPath.startsWith('/tien-ich/')) return 'Ứng dụng App';
   if (normalizedPath === '/van-ban' || normalizedPath.startsWith('/van-ban/') || normalizedPath === '/text' || normalizedPath.startsWith('/text/')) return 'Văn bản';
+  const VAN_BAN_SLUGS = [
+    '/dem-tu', '/chuyen-chu-thuong', '/loai-bo-khoang-trang-thua', '/loai-bo-dong-trong',
+    '/loai-bo-dong-trung-lap', '/dao-nguoc-tung-dong', '/them-tien-to-tung-dong', '/them-hau-to-tung-dong',
+    '/danh-so-dong', '/xoa-so-thu-tu-dong', '/trich-xuat-email', '/trich-xuat-so-dien-thoai',
+    '/trich-xuat-url', '/trich-xuat-hashtag', '/trich-xuat-tu-khoa', '/so-sanh-van-ban',
+    '/chuyen-van-ban-sang-slug', '/gop-danh-sach', '/tach-danh-sach', '/sap-xep-danh-sach',
+    '/loc-dong-chua-tu-khoa', '/loc-dong-khong-chua-tu-khoa', '/tim-phan-tu-thieu', '/tim-phan-tu-chung',
+    '/chuyen-danh-sach-thanh-csv', '/chuyen-csv-thanh-danh-sach', '/chuyen-danh-sach-thanh-json',
+    '/chuyen-json-thanh-danh-sach', '/them-dau-ngoac-vao-tung-dong'
+  ];
+  if (VAN_BAN_SLUGS.indexOf(normalizedPath) !== -1) return 'Văn bản';
 
   return null;
 }

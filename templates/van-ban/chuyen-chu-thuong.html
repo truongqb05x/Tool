@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chuyển chữ hoa / thường Trực Tuyến Miễn Phí | ToolHub</title>
+  <meta name="description" content="Chuyển đổi văn bản sang chữ thường, chữ hoa, viết hoa đầu câu hoặc đầu mỗi từ. Miễn phí 100%, xử lý trực tiếp trên trình duyệt, nhanh chóng và bảo mật.">
+  <!-- SEO & Open Graph -->
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://tool.dethihocphan.com/chuyen-chu-thuong">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ToolHub">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:title" content="Chuyển chữ hoa / thường Trực Tuyến Miễn Phí | ToolHub">
+  <meta property="og:description" content="Chuyển đổi văn bản sang chữ thường, chữ hoa, viết hoa đầu câu hoặc đầu mỗi từ.">
+  <meta property="og:url" content="https://tool.dethihocphan.com/chuyen-chu-thuong">
+  <meta property="og:image" content="https://tool.dethihocphan.com/static/img/logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Chuyển chữ hoa / thường Trực Tuyến Miễn Phí | ToolHub">
+  <meta name="twitter:description" content="Chuyển đổi văn bản sang chữ thường, chữ hoa, viết hoa đầu câu hoặc đầu mỗi từ.">
+  <meta name="twitter:image" content="https://tool.dethihocphan.com/static/img/logo.png">
+  <!-- End SEO & Open Graph -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../../static/css/layout/layout.css">
+  <link rel="stylesheet" href="../../static/css/layout/modal.css">
+  <link rel="stylesheet" href="../../static/css/tools/tool-page.css">
+  <link rel="icon" type="image/png" href="../../static/img/logo.png">
+  <style>
+    .vanban-card {
+      background: #fff;
+      border: 1px solid #d4d4cc;
+      border-radius: 4px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+    .vanban-options-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      margin-bottom: 16px;
+    }
+    .vanban-opt-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .vanban-opt-group label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #334155;
+    }
+    .vanban-opt-input,
+    .vanban-opt-select {
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      font-size: 0.85rem;
+      background: #fff;
+      outline: none;
+    }
+    .vanban-opt-input:focus,
+    .vanban-opt-select:focus {
+      border-color: #1e5b9c;
+    }
+    .workspace-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 768px) {
+      .workspace-box {
+        grid-template-columns: 1fr;
+      }
+    }
+    .vanban-pane {
+      display: flex;
+      flex-direction: column;
+    }
+    .box-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .box-label i {
+      color: #1e5b9c;
+      margin-right: 4px;
+    }
+    .box-stat {
+      font-weight: 500;
+      font-size: 0.78rem;
+      color: #64748b;
+    }
+    .tool-textarea {
+      width: 100%;
+      min-height: 280px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      font-family: inherit;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      resize: vertical;
+      outline: none;
+      box-sizing: border-box;
+      background: #fff;
+      color: #1e293b;
+    }
+    .tool-textarea.output-area {
+      background: #f8fafc;
+    }
+    .tool-textarea:focus {
+      border-color: #1e5b9c;
+      box-shadow: 0 0 0 2px rgba(30, 91, 156, 0.14);
+    }
+    .secondary-input-wrap {
+      margin-top: 12px;
+    }
+    .secondary-input-wrap .tool-textarea {
+      min-height: 150px;
+    }
+    .action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      padding-top: 4px;
+    }
+    .btn-tool-action {
+      background: #1e5b9c;
+      color: #fff;
+      border: 1px solid #154374;
+      padding: 9px 18px;
+      border-radius: 3px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .btn-tool-action:hover {
+      background: #154374;
+    }
+    .btn-tool-secondary {
+      background: #fbfbf9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 9px 15px;
+      border-radius: 3px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-tool-secondary:hover {
+      background: #eef4fb;
+      border-color: #1e5b9c;
+      color: #1e5b9c;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== HEADER CHUẨN ===== -->
+  <header class="header">
+    <div class="container">
+      <a href="/" class="logo" style="text-decoration:none;">
+        <img src="../../static/img/logo.png" alt="ToolHub Logo" class="logo-img">
+        <div class="logo-text">ToolHub</div>
+      </a>
+
+      <div class="header-search-wrap">
+        <div class="header-search">
+          <input type="text" id="searchInput" placeholder="Tìm công cụ: nén PDF, ghép ảnh, chuyển đổi..." autocomplete="off">
+          <button type="button" id="searchSubmitBtn" aria-label="Tìm kiếm"><i class="fas fa-search"></i></button>
+        </div>
+        <div class="search-suggestions" id="searchSuggestions"></div>
+      </div>
+
+      <div class="header-actions" id="headerActions">
+        <div id="guestActions" style="display:flex; gap:8px;">
+          <a href="/?auth=login" class="btn btn-login">Đăng nhập</a>
+          <a href="/?auth=register" class="btn btn-register">Đăng ký</a>
+        </div>
+
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Mở menu công cụ">
+          <i class="fas fa-bars"></i>
+        </button>
+
+        <div id="userActions" class="user-menu" style="display:none;">
+          <div class="user-menu-trigger" id="userMenuTrigger">
+            <div class="user-avatar" id="headerAvatar">U</div>
+            <span class="user-name" id="headerUserName">Người dùng</span>
+            <i class="fas fa-chevron-down caret"></i>
+          </div>
+          <div class="user-dropdown" id="userDropdown">
+            <div class="user-dropdown-header">
+              <strong id="dropdownName">Người dùng</strong>
+              <small id="dropdownEmail">user@example.com</small>
+            </div>
+            <a href="/" class="user-dropdown-item">
+              <i class="fas fa-history"></i> Lịch sử xử lý
+            </a>
+            <a href="/" class="user-dropdown-item">
+              <i class="fas fa-cog"></i> Cài đặt tài khoản
+            </a>
+            <div class="user-dropdown-divider"></div>
+            <a href="#" class="user-dropdown-item danger" onclick="logout(); return false;">
+              <i class="fas fa-sign-out-alt"></i> Đăng xuất
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Lớp phủ màn hình khi mở Menu Drawer trên Mobile -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Drawer Menu dành riêng cho Mobile trên các trang con -->
+  <aside class="sidebar drawer-only" id="sidebar">
+    <div class="sidebar-drawer-header">
+      <div class="sidebar-drawer-brand">
+        <img src="../../static/img/logo.png" alt="ToolHub Logo" class="logo-img">
+        <span>Danh mục công cụ</span>
+      </div>
+      <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Đóng menu">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <!-- Auth Box bên trong Mobile Drawer -->
+    <div class="sidebar-auth-box">
+      <div id="drawerGuestActions" class="drawer-guest-actions">
+        <a href="/?auth=login" class="btn btn-login">
+          <i class="fas fa-sign-in-alt"></i> Đăng nhập
+        </a>
+        <a href="/?auth=register" class="btn btn-register">
+          <i class="fas fa-user-plus"></i> Đăng ký
+        </a>
+      </div>
+      <div id="drawerUserActions" class="drawer-user-actions" style="display:none;">
+        <div class="drawer-user-info">
+          <div class="user-avatar" id="drawerAvatar">U</div>
+          <div class="drawer-user-details">
+            <strong id="drawerUserName">Người dùng</strong>
+            <small id="drawerUserEmail">user@example.com</small>
+          </div>
+        </div>
+        <a href="#" class="drawer-logout-btn" onclick="logout(); closeMobileSidebar(); return false;">
+          <i class="fas fa-sign-out-alt"></i> Đăng xuất
+        </a>
+      </div>
+    </div>
+
+    <div class="side-box">
+      <div class="side-box-header"><i class="fas fa-list" style="margin-right:6px;"></i> Danh mục công cụ</div>
+      <div class="side-box-body">
+        <ul class="side-menu">
+          <li>
+            <a href="/" class="menu-toggle">
+              <i class="fas fa-home"></i>
+              <span>Trang chủ</span>
+            </a>
+          </li>
+          <li>
+            <a href="/pdf" class="menu-toggle">
+              <i class="fas fa-file-pdf"></i>
+              <span>Công cụ PDF</span>
+            </a>
+          </li>
+          <li>
+            <a href="/anh" class="menu-toggle">
+              <i class="fas fa-image"></i>
+              <span>Chỉnh sửa ảnh</span>
+            </a>
+          </li>
+          <li>
+            <a href="/txt" class="menu-toggle">
+              <i class="fas fa-file-lines"></i>
+              <span>Công cụ TXT</span>
+            </a>
+          </li>
+          <li>
+            <a href="/van-ban" class="menu-toggle active">
+              <i class="fas fa-file-alt"></i>
+              <span>Văn bản &amp; Danh sách</span>
+            </a>
+          </li>
+          <li>
+            <a href="/developer" class="menu-toggle">
+              <i class="fas fa-laptop-code"></i>
+              <span>Công cụ Developer</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== BREADCRUMB (SEO) ===== -->
+  <nav class="breadcrumb-nav sr-only" aria-label="Breadcrumb">
+    <a href="/"><i class="fas fa-home"></i> Trang chủ</a>
+    <span>/</span>
+    <a href="/van-ban">Văn bản &amp; Danh sách</a>
+    <span>/</span>
+    <strong>Chuyển chữ hoa / thường</strong>
+  </nav>
+
+  <div class="tool-hero">
+    <h1>Chuyển chữ hoa / thường</h1>
+    <p>Chuyển đổi văn bản sang chữ thường, chữ hoa, viết hoa đầu câu hoặc đầu mỗi từ.</p>
+  </div>
+
+  <div class="tool-container">
+    <div class="vanban-card">
+      
+      <div class="vanban-options-bar">
+        
+          <div class="vanban-opt-group">
+            <label for="caseMode">Kiểu chữ:</label>
+            <select id="caseMode" class="vanban-opt-select">
+              <option value="lower" selected>chữ thường (lowercase)</option>
+              <option value="upper">CHỮ IN HOA (UPPERCASE)</option>
+              <option value="sentence">Viết hoa đầu câu (Sentence case)</option>
+              <option value="title">Viết Hoa Đầu Mỗi Từ (Title Case)</option>
+            </select>
+          </div>
+        
+      </div>
+      
+
+      <div class="workspace-box">
+        <div class="vanban-pane">
+          <div class="box-label">
+            <span><i class="fas fa-edit"></i> Văn bản đầu vào</span>
+            <span id="charCountLabel" class="box-stat">0 ký tự · 0 từ · 0 dòng</span>
+          </div>
+          <textarea id="inputText" class="tool-textarea" placeholder="Nhập văn bản cần chuyển đổi kiểu chữ (thường, HOA, đầu câu, đầu mỗi từ)..."></textarea>
+
+          
+        </div>
+
+        <div class="vanban-pane">
+          <div class="box-label">
+            <span><i class="fas fa-check-circle"></i> Kết quả xử lý</span>
+            <span id="outCountLabel" class="box-stat">0 ký tự · 0 dòng</span>
+          </div>
+          <textarea id="outputText" class="tool-textarea output-area" placeholder="Kết quả sau khi xử lý sẽ hiển thị tại đây..." readonly></textarea>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button type="button" class="btn-tool-action" id="btnExecute">
+          <i class="fas fa-bolt"></i> Thực hiện xử lý
+        </button>
+        <button type="button" class="btn-tool-secondary" id="btnCopy">
+          <i class="fas fa-copy"></i> Sao chép kết quả
+        </button>
+        <button type="button" class="btn-tool-secondary" id="btnDownloadTxt">
+          <i class="fas fa-download"></i> Tải về (.txt)
+        </button>
+      </div>
+    </div>
+
+    <section class="seo-section">
+      <h2>Cách sử dụng Chuyển chữ hoa / thường trực tuyến chỉ trong 3 bước</h2>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h4>Nhập hoặc dán văn bản</h4>
+          <p>Dán đoạn văn bản hoặc danh sách cần xử lý vào khung bên trái.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h4>Nhấn thực hiện xử lý</h4>
+          <p>Chọn tùy chọn phù hợp (nếu có) và bấm nút "Thực hiện xử lý".</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h4>Sao chép hoặc tải kết quả</h4>
+          <p>Sao chép nhanh kết quả ở khung bên phải hoặc tải về máy dưới dạng tệp .txt.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="seo-section">
+      <h2>Bảo mật dữ liệu &amp; Quyền riêng tư tối đa</h2>
+      <p>ToolHub cam kết bảo vệ dữ liệu văn bản của bạn ở mức cao nhất:</p>
+      <div class="security-features">
+        <div class="sec-item">
+          <div>
+            <strong>Xử lý trực tiếp trên trình duyệt</strong>
+            <span>Toàn bộ nội dung văn bản và danh sách được xử lý ngay trên thiết bị của bạn, không gửi ra ngoài.</span>
+          </div>
+        </div>
+        <div class="sec-item">
+          <div>
+            <strong>Không lưu trữ dữ liệu</strong>
+            <span>ToolHub không lưu giữ, thu thập hay chia sẻ nội dung bạn nhập dưới bất kỳ hình thức nào.</span>
+          </div>
+        </div>
+        <div class="sec-item">
+          <div>
+            <strong>Nhanh chóng &amp; Miễn phí 100%</strong>
+            <span>Sử dụng không giới hạn số lần và độ dài văn bản mà không cần đăng ký tài khoản.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="seo-section">
+      <h2>Câu hỏi thường gặp về Chuyển chữ hoa / thường (FAQ)</h2>
+      <div class="tool-faq-item">
+        <div class="tool-faq-q" onclick="toggleFaqItem(this)">
+          Công cụ Chuyển chữ hoa / thường có hỗ trợ tiếng Việt có dấu chuẩn xác không?
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="tool-faq-a">
+          Có. Hệ thống hỗ trợ đầy đủ bảng mã Unicode tiếng Việt, xử lý chính xác cả chữ hoa, chữ thường, dấu câu và sắp xếp theo bảng chữ cái tiếng Việt.
+        </div>
+      </div>
+      <div class="tool-faq-item">
+        <div class="tool-faq-q" onclick="toggleFaqItem(this)">
+          Dữ liệu tôi dán vào có bị lưu lại trên máy chủ không?
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="tool-faq-a">
+          Hoàn toàn không. Mọi thao tác xử lý diễn ra trực tiếp trên trình duyệt của bạn, đảm bảo riêng tư tuyệt đối cho dữ liệu công việc.
+        </div>
+      </div>
+      <div class="tool-faq-item">
+        <div class="tool-faq-q" onclick="toggleFaqItem(this)">
+          Tôi có thể dùng Chuyển chữ hoa / thường trên điện thoại iPhone hoặc Android không?
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="tool-faq-a">
+          Có. Giao diện tự động co giãn mượt mà trên mọi trình duyệt web như Chrome, Safari, Edge trên máy tính, máy tính bảng và điện thoại di động.
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== BÀI VIẾT GIỚI THIỆU CHỨC NĂNG & TỐI ƯU SEO ===== -->
+    <section class="seo-section seo-article">
+      <h2>Giới thiệu công cụ Chuyển chữ hoa / thường trực tuyến tại ToolHub</h2>
+
+      <p>Trong công việc văn phòng, viết nội dung, SEO, tiếp thị hay lập trình hàng ngày, việc xử lý thủ công các đoạn văn bản dài hoặc danh sách hàng trăm dòng dữ liệu tốn rất nhiều thời gian và dễ sai sót. Việc chuẩn hóa định dạng, lọc trùng, trích xuất thông tin hay chuyển đổi dữ liệu đòi hỏi một công cụ nhanh gọn và chính xác ngay trên trình duyệt.</p>
+
+      <p><strong>ToolHub</strong> phát triển công cụ <em>Chuyển chữ hoa / thường trực tuyến miễn phí</em> giúp bạn giải quyết nhanh nhu cầu: Chuyển đổi văn bản sang chữ thường, chữ hoa, viết hoa đầu câu hoặc đầu mỗi từ. Chỉ với vài thao tác đơn giản, kết quả được trả về tức thì mà không cần cài đặt thêm phần mềm.</p>
+
+      <div class="seo-grid-cols">
+        <div class="seo-col-card">
+          <h4><i class="fas fa-bolt"></i> Xử lý tức thì trên trình duyệt</h4>
+          <p>Trả kết quả ngay lập tức chỉ với một cú nhấp chuột, không cần tải phần mềm hay tiện ích mở rộng.</p>
+        </div>
+        <div class="seo-col-card">
+          <h4><i class="fas fa-language"></i> Hỗ trợ tiếng Việt chuẩn xác</h4>
+          <p>Xử lý mượt mà văn bản tiếng Việt có dấu Unicode, giữ nguyên cấu trúc dòng và ký tự đặc biệt.</p>
+        </div>
+        <div class="seo-col-card">
+          <h4><i class="fas fa-lock"></i> Riêng tư &amp; Bảo mật 100%</h4>
+          <p>Mọi dữ liệu được xử lý cục bộ trên thiết bị người dùng, không gửi hay lưu trữ trên máy chủ.</p>
+        </div>
+        <div class="seo-col-card">
+          <h4><i class="fas fa-mobile-alt"></i> Tương thích mọi thiết bị</h4>
+          <p>Hoạt động ổn định trên Windows, macOS, Linux, Android và iOS với bố cục 2 cột rõ ràng.</p>
+        </div>
+      </div>
+
+      <h3>Khi nào bạn nên sử dụng Chuyển chữ hoa / thường?</h3>
+      <ul>
+        <li><strong>Biên tập nội dung &amp; SEO:</strong> Kiểm tra độ dài, chuẩn hóa kiểu chữ, tạo slug URL hoặc trích xuất từ khóa nhanh chóng.</li>
+        <li><strong>Làm sạch dữ liệu văn phòng:</strong> Lọc bỏ khoảng trắng thừa, dòng trống, dòng trùng lặp hoặc sắp xếp danh sách trước khi đưa vào Excel/Word.</li>
+        <li><strong>Xử lý dữ liệu cho lập trình &amp; marketing:</strong> Trích xuất email, số điện thoại, URL, hashtag hoặc chuyển đổi linh hoạt giữa danh sách, CSV và JSON.</li>
+      </ul>
+
+      <div class="seo-highlight-box">
+        <strong><i class="fas fa-lightbulb"></i> Mẹo sử dụng hiệu quả:</strong> Sau khi bấm <em>"Thực hiện xử lý"</em>, bạn có thể nhấn nút <em>"Sao chép kết quả"</em> để dán ngay vào tài liệu khác hoặc dùng nút <em>"Tải về (.txt)"</em> để lưu trữ kết quả về máy.
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== FOOTER CHUẨN ===== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-cols">
+        <div class="footer-col footer-about">
+          <div class="footer-logo">
+            <img src="../../static/img/logo.png" alt="ToolHub Logo" class="logo-img" style="width:26px; height:26px;">
+            <div class="footer-logo-text">ToolHub</div>
+          </div>
+          <p>ToolHub là nền tảng tổng hợp công cụ tiện ích trực tuyến miễn phí, giúp bạn xử lý PDF, hình ảnh, văn bản và công cụ web ngay trên trình duyệt — an toàn và bảo mật 100%.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Công cụ PDF</h4>
+          <ul>
+            <li><a href="/nen-pdf"><i class="fas fa-angle-right"></i> Nén PDF</a></li>
+            <li><a href="/gop-pdf"><i class="fas fa-angle-right"></i> Gộp PDF</a></li>
+            <li><a href="/tach-pdf"><i class="fas fa-angle-right"></i> Tách PDF</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Chỉnh sửa ảnh &amp; Tiện ích</h4>
+          <ul>
+            <li><a href="/cat-anh"><i class="fas fa-angle-right"></i> Cắt &amp; xoay ảnh</a></li>
+            <li><a href="/xoa-phong"><i class="fas fa-angle-right"></i> Xóa phông nền</a></li>
+            <li><a href="/van-ban"><i class="fas fa-angle-right"></i> Văn bản &amp; Danh sách</a></li>
+            <li><a href="/tien-ich/tao-ma-qr"><i class="fas fa-angle-right"></i> Tạo mã QR</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Hỗ trợ &amp; Điều khoản</h4>
+          <ul>
+            <li><a href="/trogiup"><i class="fas fa-angle-right"></i> Trung tâm trợ giúp</a></li>
+            <li><a href="/dieukhoan"><i class="fas fa-angle-right"></i> Điều khoản sử dụng</a></li>
+            <li><a href="/dieukhoan"><i class="fas fa-angle-right"></i> Chính sách bảo mật</a></li>
+            <li><a href="/trogiup"><i class="fas fa-angle-right"></i> Câu hỏi thường gặp</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== THANH DƯỚI FOOTER (BOTTOM BAR) ===== -->
+  <div class="bottom-bar">
+    <div class="container">
+      <div>© 2025 ToolHub — Nền tảng tiện ích trực tuyến</div>
+      <div>
+        <a href="/gop-y">Báo lỗi &amp; Góp ý</a>
+        <a href="#">Ngôn ngữ: VI</a>
+      </div>
+    </div>
+  </div>
+  <!-- SCRIPTS -->
+  <script>
+    window.TEXT_TOOL_SLUG = "chuyen-chu-thuong";
+  </script>
+  <script src="../../static/js/app.js"></script>
+  <script src="../../static/js/ultis/van-ban/text-tool.js"></script>
+
+</body>
+</html>
