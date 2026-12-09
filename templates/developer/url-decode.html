@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ tool_title }} Trực Tuyến — Tiện Ích Developer | ToolHub</title>
-  <meta name="description" content="{{ tool_desc }} Dành cho lập trình viên, nhanh chóng, chuẩn cú pháp và bảo mật cao.">
-  <meta name="keywords" content="{{ tool_title|lower }}, cong cu developer, lap trinh vien, json, base64, url encode, toolhub">
+  <title>URL Decode Trực Tuyến — Tiện Ích Developer | ToolHub</title>
+  <meta name="description" content="Giải mã các ký tự mã hóa %20, %2F trên liên kết URL về văn bản đọc được. Dành cho lập trình viên, nhanh chóng, chuẩn cú pháp và bảo mật cao.">
+  <meta name="keywords" content="url decode, cong cu developer, lap trinh vien, json, base64, url encode, toolhub">
   <!-- SEO & Open Graph -->
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://tool.dethihocphan.com/developer/{{ tool_slug }}">
+  <link rel="canonical" href="https://tool.dethihocphan.com/url-decode">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ToolHub">
   <meta property="og:locale" content="vi_VN">
-  <meta property="og:title" content="{{ tool_title }} Trực Tuyến — Tiện Ích Developer | ToolHub">
-  <meta property="og:description" content="{{ tool_desc }} Dành cho lập trình viên, nhanh chóng, chuẩn cú pháp và bảo mật cao.">
-  <meta property="og:url" content="https://tool.dethihocphan.com/developer/{{ tool_slug }}">
+  <meta property="og:title" content="URL Decode Trực Tuyến — Tiện Ích Developer | ToolHub">
+  <meta property="og:description" content="Giải mã các ký tự mã hóa %20, %2F trên liên kết URL về văn bản đọc được. Dành cho lập trình viên, nhanh chóng, chuẩn cú pháp và bảo mật cao.">
+  <meta property="og:url" content="https://tool.dethihocphan.com/url-decode">
   <meta property="og:image" content="https://tool.dethihocphan.com/static/img/logo.png">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="{{ tool_title }} Trực Tuyến — Tiện Ích Developer | ToolHub">
-  <meta name="twitter:description" content="{{ tool_desc }} Dành cho lập trình viên, nhanh chóng, chuẩn cú pháp và bảo mật cao.">
+  <meta name="twitter:title" content="URL Decode Trực Tuyến — Tiện Ích Developer | ToolHub">
+  <meta name="twitter:description" content="Giải mã các ký tự mã hóa %20, %2F trên liên kết URL về văn bản đọc được. Dành cho lập trình viên, nhanh chóng, chuẩn cú pháp và bảo mật cao.">
   <meta name="twitter:image" content="https://tool.dethihocphan.com/static/img/logo.png">
   <!-- End SEO & Open Graph -->
   
@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="../../static/css/layout/layout.css">
   <link rel="stylesheet" href="../../static/css/layout/modal.css">
+  <link rel="stylesheet" href="../../static/css/tools/tool-page.css">
   <link rel="icon" type="image/png" href="../../static/img/logo.png">
 
   <!-- Khôi phục sớm trạng thái đăng nhập để tránh chớp nháy giao diện -->
@@ -52,19 +53,19 @@
         "@type": "ListItem",
         "position": 1,
         "name": "Trang chủ",
-        "item": "{{ request.url_root }}"
+        "item": "https://tool.dethihocphan.com/"
       },
       {
         "@type": "ListItem",
         "position": 2,
         "name": "Công cụ Developer",
-        "item": "{{ request.url_root }}developer"
+        "item": "https://tool.dethihocphan.com/developer"
       },
       {
         "@type": "ListItem",
         "position": 3,
-        "name": "{{ tool_title }}",
-        "item": "{{ request.url }}"
+        "name": "URL Decode",
+        "item": ""
       }
     ]
   }
@@ -370,37 +371,31 @@
     </span>
     <span>/</span>
     <span itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-      <span itemprop="name">{{ tool_title }}</span>
+      <span itemprop="name">URL Decode</span>
       <meta itemprop="position" content="3" />
     </span>
   </nav>
 
+  <div class="tool-hero">
+    <h1>URL Decode</h1>
+    <p>Giải mã các ký tự mã hóa %20, %2F trên liên kết URL về văn bản đọc được.</p>
+  </div>
+
   <!-- ===== VÙNG LÀM VIỆC CỦA CÔNG CỤ (WORKSPACE) ===== -->
-  <div class="tool-workspace">
+  <div class="tool-container">
     <div class="workspace-card">
-      <div class="workspace-header">
-        <div class="workspace-icon"><i class="{{ tool_icon }}"></i></div>
-        <div>
-          <h1 class="workspace-title">{{ tool_title }}</h1>
-          <p class="workspace-desc">{{ tool_desc }}</p>
-        </div>
-      </div>
 
       <div class="workspace-grid">
         <div>
           <div class="box-header">
-            <span><i class="fas fa-code"></i> Dữ liệu / Mã nguồn đầu vào</span>
-            <button type="button" id="btnSample" style="border:none; background:none; color:#1e5b9c; cursor:pointer; font-size:0.82rem; font-weight:600; text-decoration:underline;">
-              <i class="fas fa-magic" style="margin-right:3px;"></i> Dữ liệu mẫu
-            </button>
+            <span><i class="fas fa-code" style="color:#1e5b9c; margin-right:4px;"></i> Dữ liệu / Mã nguồn đầu vào</span>
           </div>
-          <textarea id="devInput" class="code-textarea" placeholder="Dán mã nguồn, dữ liệu JSON/XML hoặc văn bản tại đây..."></textarea>
+          <textarea id="devInput" class="code-textarea" placeholder="Dán URL đã mã hóa (%20, %2F...) cần giải mã..."></textarea>
         </div>
 
         <div>
           <div class="box-header">
-            <span><i class="fas fa-terminal"></i> Kết quả xử lý</span>
-            <span id="statusTag" class="status-badge"><i class="fas fa-check-circle"></i> Sẵn sàng</span>
+            <span><i class="fas fa-terminal" style="color:#1e5b9c; margin-right:4px;"></i> Kết quả xử lý</span>
           </div>
           <textarea id="devOutput" class="code-textarea" placeholder="Kết quả xử lý sẽ xuất hiện tại đây..." readonly></textarea>
         </div>
@@ -413,14 +408,87 @@
         <button type="button" class="btn-tool-secondary" id="btnCopyResult">
           <i class="fas fa-copy"></i> Sao chép
         </button>
-        <button type="button" class="btn-tool-secondary" id="btnClearAll">
-          <i class="fas fa-trash-alt"></i> Xóa hết
+        <button type="button" class="btn-tool-secondary" id="btnDownloadDev">
+          <i class="fas fa-download"></i> Tải về
         </button>
-        <a href="/developer" class="btn-tool-secondary" style="text-decoration:none; margin-left:auto;">
-          <i class="fas fa-th-list"></i> Xem 25 công cụ khác
-        </a>
       </div>
     </div>
+
+    <section class="seo-section">
+      <h2>Cách sử dụng URL Decode trực tuyến chỉ trong 3 bước</h2>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h4>Nhập mã nguồn / dữ liệu</h4>
+          <p>Dán chuỗi JSON, XML, HTML, CSS, JS hoặc văn bản vào khung bên trái.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h4>Nhấn thực hiện</h4>
+          <p>Bấm nút "Thực hiện" để định dạng, nén, kiểm tra lỗi hoặc mã hóa/giải mã tức thì.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h4>Sao chép hoặc tải về</h4>
+          <p>Kiểm tra kết quả ở khung bên phải rồi sao chép vào clipboard hoặc tải tệp về máy.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="seo-section">
+      <h2>Bảo mật dữ liệu &amp; Quyền riêng tư tối đa</h2>
+      <p>ToolHub cam kết bảo vệ mã nguồn, token và dữ liệu kỹ thuật của bạn:</p>
+      <div class="security-features">
+        <div class="sec-item">
+          <div>
+            <strong>Chạy 100% trên trình duyệt</strong>
+            <span>Mọi thuật toán xử lý diễn ra trực tiếp tại client, không gửi mã nguồn hay API token lên máy chủ.</span>
+          </div>
+        </div>
+        <div class="sec-item">
+          <div>
+            <strong>Không lưu trữ nhật ký</strong>
+            <span>Dữ liệu bạn nhập vào không được ghi log, sao chép hay chia sẻ với bất kỳ bên thứ ba nào.</span>
+          </div>
+        </div>
+        <div class="sec-item">
+          <div>
+            <strong>Chuẩn W3C &amp; RFC</strong>
+            <span>Đảm bảo đầu ra chuẩn cú pháp JSON (RFC 8259), Base64, URL Percent-encoding và XML/HTML.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="seo-section">
+      <h2>Câu hỏi thường gặp về URL Decode (FAQ)</h2>
+      <div class="tool-faq-item">
+        <div class="tool-faq-q" onclick="toggleFaqItem(this)">
+          Dữ liệu mã nguồn hoặc Token của tôi có bị gửi ra ngoài không?
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="tool-faq-a">
+          Không. Công cụ chạy hoàn toàn bằng JavaScript ngay trên trình duyệt của bạn, dữ liệu không rời khỏi thiết bị.
+        </div>
+      </div>
+      <div class="tool-faq-item">
+        <div class="tool-faq-q" onclick="toggleFaqItem(this)">
+          Công cụ có hỗ trợ ký tự tiếng Việt UTF-8 không?
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="tool-faq-a">
+          Có. Các bộ xử lý Base64, URL, Unicode, JSON và XML đều hỗ trợ chuẩn UTF-8 cho tiếng Việt có dấu.
+        </div>
+      </div>
+    </section>
+
+    <section class="seo-section seo-article">
+      <h2>Giới thiệu công cụ URL Decode dành cho lập trình viên tại ToolHub</h2>
+      <p>Trong quá trình phát triển phần mềm, kiểm thử API hay tối ưu giao diện web, lập trình viên thường xuyên cần định dạng lại dữ liệu JSON/XML, nén gọn HTML/CSS/JS hoặc mã hóa chuỗi Base64, URL. Công cụ <strong>URL Decode</strong> tại ToolHub mang đến tốc độ xử lý tức thì cùng giao diện 2 cột trực quan.</p>
+      <div class="seo-highlight-box">
+        <strong><i class="fas fa-lightbulb"></i> Mẹo sử dụng nhanh:</strong> Sau khi dán dữ liệu vào khung bên trái và nhấn <em>"Thực hiện"</em>, bạn có thể nhấn <em>"Sao chép"</em> hoặc <em>"Tải về"</em> để lưu nhanh kết quả.
+      </div>
+    </section>
   </div>
 
   <!-- ===== FOOTER CHUẨN (ĐỒNG BỘ 100% VỚI INDEX.HTML) ===== -->
@@ -582,295 +650,11 @@
 
   <!-- ===== NẠP JAVASCRIPT HỆ THỐNG TOOLHUB ===== -->
   <script src="../../static/js/app.js"></script>
-
   <!-- ===== LOGIC XỬ LÝ CÔNG CỤ DEVELOPER ===== -->
   <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      const inputEl = document.getElementById('devInput');
-      const outputEl = document.getElementById('devOutput');
-      const btnRun = document.getElementById('btnRun');
-      const btnCopy = document.getElementById('btnCopyResult');
-      const btnClear = document.getElementById('btnClearAll');
-      const btnSample = document.getElementById('btnSample');
-      const statusTag = document.getElementById('statusTag');
-      const slug = '{{ tool_slug }}';
-
-      // 1. Cung cấp dữ liệu mẫu phong phú theo từng loại công cụ
-      btnSample.addEventListener('click', function() {
-        if (slug.includes('json-formatter') || slug.includes('json-minifier') || slug.includes('json-validator') || slug.includes('json-to-txt')) {
-          inputEl.value = '{\n  "appName": "ToolHub",\n  "version": 2.0,\n  "author": "ToolHub Dev Team",\n  "features": ["PDF Tools", "Image Tools", "TXT Tools", "Developer Tools"],\n  "status": "active",\n  "config": {\n    "maxFileSizeMb": 50,\n    "allowAnonymous": true\n  }\n}';
-        } else if (slug.includes('xml')) {
-          inputEl.value = '<?xml version="1.0" encoding="UTF-8"?>\n<toolhub>\n  <app version="2.0">\n    <name>ToolHub Developer Suite</name>\n    <category id="dev">Developer Tools</category>\n    <active>true</active>\n  </app>\n</toolhub>';
-        } else if (slug.includes('html')) {
-          inputEl.value = '<!DOCTYPE html>\n<html>\n<head><title>ToolHub Demo</title></head>\n<body>\n  <header><h1>Chào mừng đến với ToolHub</h1></header>\n  <main><p>Xử lý dữ liệu lập trình viên siêu tốc.</p></main>\n</body>\n</html>';
-        } else if (slug.includes('css')) {
-          inputEl.value = 'body { font-family: sans-serif; background: #f4f4ee; margin: 0; padding: 0; }\n.header { background: #1e5b9c; color: #ffffff; padding: 16px 24px; }\n.card { border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }';
-        } else if (slug.includes('javascript')) {
-          inputEl.value = 'function calculateSum(a, b) {\n  const result = a + b;\n  console.log("Tổng là: " + result);\n  return result;\n}\ncalculateSum(15, 25);';
-        } else if (slug.includes('base64-encode') || slug.includes('unicode-encode') || slug.includes('text-to-binary') || slug.includes('text-to-hex') || slug.includes('text-to-qr-code')) {
-          inputEl.value = 'Xin chào thế giới! ToolHub Developer Tools - Tiện ích xử lý chuỗi và dữ liệu trực tuyến.';
-        } else if (slug === 'base64-decode') {
-          inputEl.value = 'WGluIGNow6BvIHRow6ogZ2nhu5tpISBUb29sSHViIERldmVsb3BlciBUb29scyAtIFRpyrduIMOtY2ggeOG7rSBsw70gY2h14buXaSB2w6AgZOG7ryBsaeG7h3UgdHLhu7FjIHR1eeG6v24u';
-        } else if (slug === 'url-encode') {
-          inputEl.value = 'https://toolhub.vn/search?q=công cụ lập trình developer&lang=vi&sort=phổ biến#ket-qua';
-        } else if (slug === 'url-decode') {
-          inputEl.value = 'https://toolhub.vn/search?q=c%C3%B4ng%20c%E1%BB%A5%20l%E1%BA%ADp%20tr%C3%ACnh%20developer&lang=vi&sort=ph%E1%BB%95%20bi%E1%BA%BFn#ket-qua';
-        } else if (slug.includes('escape-text')) {
-          inputEl.value = '<div class="alert" onclick="alert(\'Hello ToolHub!\')">Nội dung có ký tự đặc biệt: & " \' < ></div>';
-        } else if (slug.includes('unescape-text')) {
-          inputEl.value = '&lt;div class=&quot;alert&quot;&gt;Nội dung có ký tự đặc biệt: &amp; &quot; &#39; &lt; &gt;&lt;/div&gt;';
-        } else if (slug === 'binary-to-text') {
-          inputEl.value = '01010100 01101111 01101111 01101100 01001000 01110101 01100010';
-        } else if (slug === 'hex-to-text') {
-          inputEl.value = '54 6f 6f 6c 48 75 62 20 44 65 76';
-        } else {
-          inputEl.value = 'ToolHub Developer Suite: Tiện ích lập trình trực tuyến bảo mật và nhanh chóng.';
-        }
-      });
-
-      // 2. Bộ xử lý chạy thực thi các công cụ Developer
-      btnRun.addEventListener('click', function() {
-        const val = inputEl.value;
-        if (!val.trim()) {
-          alert('Vui lòng nhập dữ liệu đầu vào cần xử lý!');
-          return;
-        }
-
-        try {
-          let res = val;
-          let successMessage = 'Đã hoàn thành';
-
-          // A. NHÓM JSON
-          if (slug === 'json-formatter') {
-            const obj = JSON.parse(val);
-            res = JSON.stringify(obj, null, 2);
-            successMessage = 'Đã định dạng JSON chuẩn (Prettified)';
-          } else if (slug === 'json-minifier') {
-            const obj = JSON.parse(val);
-            res = JSON.stringify(obj);
-            successMessage = 'Đã nén JSON (Compact)';
-          } else if (slug === 'json-validator') {
-            JSON.parse(val);
-            res = '✓ Cú pháp JSON hoàn toàn hợp lệ (Valid JSON)!\nTổng số ký tự: ' + val.length;
-            successMessage = 'Hợp lệ 100%';
-          } else if (slug === 'json-to-txt') {
-            const obj = JSON.parse(val);
-            res = flattenJsonToText(obj);
-            successMessage = 'Đã chuyển JSON thành văn bản thô';
-          }
-          // B. NHÓM XML & HTML
-          else if (slug === 'xml-formatter') {
-            res = formatXml(val);
-            successMessage = 'Đã định dạng XML';
-          } else if (slug === 'xml-minifier') {
-            res = val.replace(/>\s+<(?!\/?[cdata])/gi, '><').trim();
-            successMessage = 'Đã nén XML';
-          } else if (slug === 'html-formatter') {
-            res = formatHtml(val);
-            successMessage = 'Đã định dạng HTML';
-          } else if (slug === 'html-minifier') {
-            res = val.replace(/<!--[\s\S]*?-->/g, '').replace(/>\s+</g, '><').trim();
-            successMessage = 'Đã nén HTML';
-          }
-          // C. NHÓM CSS & JS
-          else if (slug === 'css-formatter') {
-            res = formatCss(val);
-            successMessage = 'Đã định dạng CSS';
-          } else if (slug === 'css-minifier') {
-            res = val.replace(/\/\*[\s\S]*?\*\//g, '')
-                     .replace(/\s*([{}:;,])\s*/g, '$1')
-                     .replace(/;}/g, '}')
-                     .trim();
-            successMessage = 'Đã nén CSS';
-          } else if (slug === 'javascript-formatter') {
-            res = formatSimpleJs(val);
-            successMessage = 'Đã định dạng JavaScript';
-          } else if (slug === 'javascript-minifier') {
-            res = val.replace(/\/\*[\s\S]*?\*\//g, '')
-                     .replace(/\/\/[^\n\r]*/g, '')
-                     .replace(/\s+/g, ' ')
-                     .replace(/\s*([{};,:=+\-*/])\s*/g, '$1')
-                     .trim();
-            successMessage = 'Đã nén JavaScript';
-          }
-          // D. NHÓM MÃ HÓA & GIẢI MÃ
-          else if (slug === 'base64-encode') {
-            res = btoa(unescape(encodeURIComponent(val)));
-            successMessage = 'Đã mã hóa Base64';
-          } else if (slug === 'base64-decode') {
-            res = decodeURIComponent(escape(atob(val.trim())));
-            successMessage = 'Đã giải mã Base64';
-          } else if (slug === 'url-encode') {
-            res = encodeURIComponent(val);
-            successMessage = 'Đã URL Encode';
-          } else if (slug === 'url-decode') {
-            res = decodeURIComponent(val);
-            successMessage = 'Đã URL Decode';
-          } else if (slug === 'unicode-encode') {
-            res = val.split('').map(function(ch) {
-              const code = ch.charCodeAt(0);
-              return code > 127 ? '\\u' + ('0000' + code.toString(16)).slice(-4) : ch;
-            }).join('');
-            successMessage = 'Đã mã hóa Unicode (\\uXXXX)';
-          } else if (slug === 'unicode-decode') {
-            res = val.replace(/\\u([0-9a-fA-F]{4})/g, function(match, hex) {
-              return String.fromCharCode(parseInt(hex, 16));
-            });
-            successMessage = 'Đã giải mã Unicode';
-          }
-          // E. ESCAPE & UNESCAPE
-          else if (slug === 'escape-text') {
-            res = val.replace(/&/g, '&amp;')
-                     .replace(/</g, '&lt;')
-                     .replace(/>/g, '&gt;')
-                     .replace(/"/g, '&quot;')
-                     .replace(/'/g, '&#039;');
-            successMessage = 'Đã Escape ký tự đặc biệt';
-          } else if (slug === 'unescape-text') {
-            res = val.replace(/&amp;/g, '&')
-                     .replace(/&lt;/g, '<')
-                     .replace(/&gt;/g, '>')
-                     .replace(/&quot;/g, '"')
-                     .replace(/&#039;/g, "'")
-                     .replace(/&#39;/g, "'");
-            successMessage = 'Đã Unescape văn bản';
-          }
-          // F. HỆ ĐẾM & NHỊ PHÂN
-          else if (slug === 'text-to-binary') {
-            res = val.split('').map(function(char) {
-              return char.charCodeAt(0).toString(2).padStart(8, '0');
-            }).join(' ');
-            successMessage = 'Đã chuyển sang Nhị phân (Binary)';
-          } else if (slug === 'binary-to-text') {
-            res = val.trim().split(/\s+/).map(function(bin) {
-              return String.fromCharCode(parseInt(bin, 2));
-            }).join('');
-            successMessage = 'Đã chuyển từ Nhị phân sang Văn bản';
-          } else if (slug === 'text-to-hex') {
-            res = val.split('').map(function(char) {
-              return char.charCodeAt(0).toString(16).padStart(2, '0');
-            }).join(' ');
-            successMessage = 'Đã chuyển sang Thập lục phân (Hex)';
-          } else if (slug === 'hex-to-text') {
-            res = val.trim().replace(/\s+/g, '').match(/.{1,2}/g)?.map(function(hex) {
-              return String.fromCharCode(parseInt(hex, 16));
-            }).join('') || '';
-            successMessage = 'Đã chuyển từ Hex sang Văn bản';
-          } else if (slug === 'text-to-qr-code') {
-            const encoded = encodeURIComponent(val);
-            res = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encoded;
-            successMessage = 'Đã tạo liên kết ảnh QR Code';
-          } else {
-            res = val;
-            successMessage = 'Đã xử lý xong';
-          }
-
-          outputEl.value = res;
-          statusTag.className = 'status-badge';
-          statusTag.innerHTML = '<i class="fas fa-check-circle"></i> ' + successMessage;
-
-        } catch (err) {
-          statusTag.className = 'status-badge error';
-          statusTag.innerHTML = '<i class="fas fa-exclamation-circle"></i> Lỗi cú pháp';
-          outputEl.value = 'Lỗi trong quá trình xử lý: ' + err.message;
-        }
-      });
-
-      // 3. Sao chép kết quả vào Clipboard
-      btnCopy.addEventListener('click', function() {
-        if (!outputEl.value) {
-          alert('Chưa có nội dung kết quả để sao chép!');
-          return;
-        }
-        navigator.clipboard.writeText(outputEl.value).then(function() {
-          const originalText = btnCopy.innerHTML;
-          btnCopy.innerHTML = '<i class="fas fa-check" style="color:#059669;"></i> Đã chép!';
-          setTimeout(function() {
-            btnCopy.innerHTML = originalText;
-          }, 2000);
-        });
-      });
-
-      // 4. Xóa trắng form
-      btnClear.addEventListener('click', function() {
-        inputEl.value = '';
-        outputEl.value = '';
-        statusTag.className = 'status-badge';
-        statusTag.innerHTML = '<i class="fas fa-check-circle"></i> Sẵn sàng';
-      });
-
-      // Helper: Làm phẳng JSON sang Text
-      function flattenJsonToText(obj, prefix = '') {
-        let lines = [];
-        for (let key in obj) {
-          if (Object.prototype.hasOwnProperty.call(obj, key)) {
-            const val = obj[key];
-            const fullKey = prefix ? prefix + '.' + key : key;
-            if (val !== null && typeof val === 'object') {
-              lines.push(flattenJsonToText(val, fullKey));
-            } else {
-              lines.push(fullKey + ': ' + val);
-            }
-          }
-        }
-        return lines.join('\n');
-      }
-
-      // Helper: Định dạng XML
-      function formatXml(xml) {
-        let formatted = '';
-        let indent = '';
-        const tab = '  ';
-        xml.split(/>\s*</).forEach(function(node) {
-          if (node.match(/^\/\w/)) indent = indent.substring(tab.length);
-          formatted += indent + '<' + node + '>\r\n';
-          if (node.match(/^<?\w[^>]*[^\/]$/)) indent += tab;
-        });
-        return formatted.substring(1, formatted.length - 3);
-      }
-
-      // Helper: Định dạng HTML
-      function formatHtml(html) {
-        let tab = '  ';
-        let result = '';
-        let indent = '';
-        html.split(/>\s*</).forEach(function(element) {
-          if (element.match(/^\/\w/)) {
-            indent = indent.substring(tab.length);
-          }
-          result += indent + '<' + element + '>\r\n';
-          if (element.match(/^<?\w[^>]*[^\/]$/) && !element.startsWith("input") && !element.startsWith("img") && !element.startsWith("br") && !element.startsWith("hr")) {
-            indent += tab;
-          }
-        });
-        return result.substring(1, result.length - 3);
-      }
-
-      // Helper: Định dạng CSS
-      function formatCss(css) {
-        return css.replace(/\s*([\{\}\:\;\,])\s*/g, '$1')
-                  .replace(/\{/g, ' {\n  ')
-                  .replace(/\;/g, ';\n  ')
-                  .replace(/\s*\}\s*/g, '\n}\n\n')
-                  .replace(/\n\s*\n/g, '\n')
-                  .trim();
-      }
-
-      // Helper: Định dạng JavaScript đơn giản
-      function formatSimpleJs(js) {
-        let tab = '  ';
-        let level = 0;
-        let lines = js.split('\n');
-        return lines.map(function(line) {
-          line = line.trim();
-          if (line.endsWith('}') || line.startsWith('}')) level = Math.max(0, level - 1);
-          let res = tab.repeat(level) + line;
-          if (line.endsWith('{')) level++;
-          return res;
-        }).join('\n');
-      }
-    });
+    window.DEV_TOOL_SLUG = "url-decode";
   </script>
+  <script src="../../static/js/ultis/developer/dev-tool.js"></script>
 
 </body>
 </html>

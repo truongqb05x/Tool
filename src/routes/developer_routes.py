@@ -8,7 +8,7 @@ Quản lý giao diện, danh mục và điều hướng cho các công cụ Deve
 import os
 from flask import Blueprint, render_template, current_app
 
-developer_bp = Blueprint('developer', __name__, url_prefix='/developer')
+developer_bp = Blueprint('developer', __name__)
 
 DEVELOPER_TOOLS = [
     ('json-formatter', 'JSON Formatter', 'Định dạng, làm đẹp và căn lề mã JSON (Prettify) trực quan, chuẩn cú pháp.', 'fas fa-indent', 'json formatter beautify json lam dep json format'),
@@ -39,33 +39,23 @@ DEVELOPER_TOOLS = [
 ]
 
 
-@developer_bp.route('', methods=['GET'])
-@developer_bp.route('/', methods=['GET'])
-@developer_bp.route('/index.html', methods=['GET'])
+@developer_bp.route('/developer', methods=['GET'])
+@developer_bp.route('/developer/', methods=['GET'])
+@developer_bp.route('/developer/index.html', methods=['GET'])
 def index():
     """Trang danh mục tất cả công cụ dành cho Developer."""
     return render_template('developer/index.html', developer_tools=DEVELOPER_TOOLS)
 
 
-def make_dev_view_func(slug, title, desc, icon):
+def make_dev_view_func(slug):
     """Tạo hàm render view cho từng công cụ Developer."""
     def view_func():
-        template_name = f'developer/{slug}.html'
-        template_path = os.path.join(current_app.template_folder, 'developer', f'{slug}.html')
-        if os.path.exists(template_path):
-            return render_template(template_name)
-        return render_template(
-            'developer/tool-detail.html',
-            tool_slug=slug,
-            tool_title=title,
-            tool_desc=desc,
-            tool_icon=icon
-        )
+        return render_template(f'developer/{slug}.html')
     view_func.__name__ = f"dev_tool_{slug.replace('-', '_')}"
     return view_func
 
 
 for slug, title, desc, icon, _ in DEVELOPER_TOOLS:
-    func = make_dev_view_func(slug, title, desc, icon)
+    func = make_dev_view_func(slug)
     developer_bp.add_url_rule(f'/{slug}', view_func=func, methods=['GET'])
     developer_bp.add_url_rule(f'/{slug}.html', view_func=func, methods=['GET'])

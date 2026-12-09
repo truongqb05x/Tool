@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JSON to TXT Trực Tuyến — Tiện Ích Developer | ToolHub</title>
+  <meta name="description" content="Chuyển đổi dữ liệu JSON thành văn bản thô dễ đọc hoặc tệp text phẳng. Dành cho lập trình viên, nhanh chóng, chuẩn cú pháp và bảo mật cao.">
+  <meta name="keywords" content="json to txt, cong cu developer, lap trinh vien, json, base64, url encode, toolhub">
+  <!-- SEO & Open Graph -->
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://tool.dethihocphan.com/json-to-txt">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ToolHub">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:title" content="JSON to TXT Trực Tuyến — Tiện Ích Developer | ToolHub">
+  <meta property="og:description" content="Chuyển đổi dữ liệu JSON thành văn bản thô dễ đọc hoặc tệp text phẳng. Dành cho lập trình viên, nhanh chóng, chuẩn cú pháp và bảo mật cao.">
+  <meta property="og:url" content="https://tool.dethihocphan.com/json-to-txt">
+  <meta property="og:image" content="https://tool.dethihocphan.com/static/img/logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="JSON to TXT Trực Tuyến — Tiện Ích Developer | ToolHub">
+  <meta name="twitter:description" content="Chuyển đổi dữ liệu JSON thành văn bản thô dễ đọc hoặc tệp text phẳng. Dành cho lập trình viên, nhanh chóng, chuẩn cú pháp và bảo mật cao.">
+  <meta name="twitter:image" content="https://tool.dethihocphan.com/static/img/logo.png">
+  <!-- End SEO & Open Graph -->
+  
+  <!-- Font Awesome & CSS Layout Dùng Chung -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../../static/css/layout/layout.css">
+  <link rel="stylesheet" href="../../static/css/layout/modal.css">
+  <link rel="stylesheet" href="../../static/css/tools/tool-page.css">
+  <link rel="icon" type="image/png" href="../../static/img/logo.png">
+
+  <!-- Khôi phục sớm trạng thái đăng nhập để tránh chớp nháy giao diện -->
+  <script>
+    (function() {
+      try {
+        if (localStorage.getItem('toolhub_current_user') || sessionStorage.getItem('toolhub_current_user')) {
+          document.documentElement.classList.add('logged-in');
+          document.addEventListener('DOMContentLoaded', function() {
+            if (document.body) document.body.classList.add('logged-in');
+          });
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Structured Data: BreadcrumbList (SEO Chuẩn Google & Bing) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Trang chủ",
+        "item": "https://tool.dethihocphan.com/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Công cụ Developer",
+        "item": "https://tool.dethihocphan.com/developer"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "JSON to TXT",
+        "item": ""
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    .tool-workspace {
+      max-width: 1040px;
+      margin: 24px auto 48px;
+      padding: 0 16px;
+    }
+    .workspace-card {
+      background: #fff;
+      border: 1px solid #d4d4cc;
+      border-radius: 6px;
+      padding: 24px 28px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .workspace-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 1px solid #edf2f7;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+    }
+    .workspace-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 8px;
+      background: #eef4fb;
+      color: #1e5b9c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+    .workspace-title {
+      font-size: 1.4rem;
+      color: #1f2937;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.3;
+    }
+    .workspace-desc {
+      color: #64748b;
+      font-size: 0.9rem;
+      margin: 5px 0 0;
+      line-height: 1.45;
+    }
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 768px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .workspace-card {
+        padding: 18px 16px;
+      }
+    }
+    .box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #374151;
+    }
+    .code-textarea {
+      width: 100%;
+      height: 280px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      font-family: Consolas, Monaco, "Courier New", monospace;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      background: #fafafa;
+      resize: vertical;
+      outline: none;
+      box-sizing: border-box;
+      line-height: 1.5;
+      transition: all 0.2s ease;
+    }
+    .code-textarea:focus {
+      background: #fff;
+      border-color: #1e5b9c;
+      box-shadow: 0 0 0 3px rgba(30, 91, 156, 0.12);
+    }
+    .action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      align-items: center;
+    }
+    .btn-tool-action {
+      background: #1e5b9c;
+      color: #fff;
+      border: 1px solid #154374;
+      padding: 10px 22px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.2s;
+    }
+    .btn-tool-action:hover {
+      background: #154374;
+    }
+    .btn-tool-secondary {
+      background: #f8fafc;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 9px 16px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-tool-secondary:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: #ecfdf5;
+      color: #059669;
+    }
+    .status-badge.error {
+      background: #fef2f2;
+      color: #dc2626;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== HEADER CHUẨN (ĐỒNG BỘ 100% VỚI INDEX.HTML) ===== -->
+  <header class="header">
+    <div class="container">
+      <a href="/" class="logo" style="text-decoration:none;">
+        <img src="../../static/img/logo.png" alt="ToolHub Logo" class="logo-img">
+        <div class="logo-text">ToolHub</div>
+      </a>
+
+      <div class="header-search-wrap">
+        <div class="header-search">
+          <input type="text" id="searchInput" placeholder="Tìm công cụ: nén PDF, ghép ảnh, chuyển đổi..." autocomplete="off">
+          <button type="button" id="searchSubmitBtn" aria-label="Tìm kiếm"><i class="fas fa-search"></i></button>
+        </div>
+        <div class="search-suggestions" id="searchSuggestions"></div>
+      </div>
+
+      <div class="header-actions" id="headerActions">
+        <div id="guestActions" style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-login" onclick="openModal('login')">Đăng nhập</button>
+          <button type="button" class="btn btn-register" onclick="openModal('register')">Đăng ký</button>
+        </div>
+
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Mở menu công cụ">
+          <i class="fas fa-bars"></i>
+        </button>
+
+        <div id="userActions" class="user-menu" style="display:none;">
+          <div class="user-menu-trigger" id="userMenuTrigger">
+            <div class="user-avatar" id="headerAvatar">U</div>
+            <span class="user-name" id="headerUserName">Người dùng</span>
+            <i class="fas fa-chevron-down caret"></i>
+          </div>
+          <div class="user-dropdown" id="userDropdown">
+            <div class="user-dropdown-header">
+              <strong id="dropdownName">Người dùng</strong>
+              <small id="dropdownEmail">user@example.com</small>
+            </div>
+            <a href="/" class="user-dropdown-item">
+              <i class="fas fa-history"></i> Lịch sử xử lý
+            </a>
+            <a href="/" class="user-dropdown-item">
+              <i class="fas fa-cog"></i> Cài đặt tài khoản
+            </a>
+            <div class="user-dropdown-divider"></div>
+            <a href="#" class="user-dropdown-item danger" onclick="logout(); return false;">
+              <i class="fas fa-sign-out-alt"></i> Đăng xuất
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Lớp phủ màn hình khi mở Menu Drawer trên Mobile -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Drawer Menu dành riêng cho Mobile trên các trang con -->
+  <aside class="sidebar drawer-only" id="sidebar">
+    <div class="sidebar-drawer-header">
+      <div class="sidebar-drawer-brand">
+        <img src="../../static/img/logo.png" alt="ToolHub Logo" class="logo-img">
+        <span>Danh mục công cụ</span>
+      </div>
+      <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Đóng menu">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <!-- Auth Box bên trong Mobile Drawer -->
+    <div class="sidebar-auth-box">
+      <div id="drawerGuestActions" class="drawer-guest-actions">
+        <button type="button" class="btn btn-login" onclick="closeMobileSidebar(); openModal('login');">
+          <i class="fas fa-sign-in-alt"></i> Đăng nhập
+        </button>
+        <button type="button" class="btn btn-register" onclick="closeMobileSidebar(); openModal('register');">
+          <i class="fas fa-user-plus"></i> Đăng ký
+        </button>
+      </div>
+      <div id="drawerUserActions" class="drawer-user-actions" style="display:none;">
+        <div class="drawer-user-info">
+          <div class="user-avatar" id="drawerAvatar">U</div>
+          <div class="drawer-user-details">
+            <strong id="drawerUserName">Người dùng</strong>
+            <small id="drawerUserEmail">user@example.com</small>
+          </div>
+        </div>
+        <a href="#" class="drawer-logout-btn" onclick="logout(); closeMobileSidebar(); return false;">
+          <i class="fas fa-sign-out-alt"></i> Đăng xuất
+        </a>
+      </div>
+    </div>
+
+    <div class="side-box">
+      <div class="side-box-header"><i class="fas fa-list" style="margin-right:6px;"></i> Danh mục công cụ</div>
+      <div class="side-box-body">
+        <ul class="side-menu">
+          <li>
+            <a href="/" class="menu-toggle">
+              <i class="fas fa-home"></i>
+              <span>Trang chủ</span>
+            </a>
+          </li>
+          <li>
+            <a href="/pdf" class="menu-toggle">
+              <i class="fas fa-file-pdf"></i>
+              <span>Công cụ PDF</span>
+            </a>
+          </li>
+          <li>
+            <a href="/anh" class="menu-toggle">
+              <i class="fas fa-image"></i>
+              <span>Chỉnh sửa ảnh</span>
+            </a>
+          </li>
+          <li>
+            <a href="/txt" class="menu-toggle">
+              <i class="fas fa-file-lines"></i>
+              <span>Công cụ TXT</span>
+            </a>
+          </li>
+          <li>
+            <a href="/van-ban" class="menu-toggle">
+              <i class="fas fa-file-alt"></i>
+              <span>Văn bản &amp; Danh sách</span>
+            </a>
+          </li>
+          <li>
+            <a href="/developer" class="menu-toggle active">
+              <i class="fas fa-laptop-code"></i>
+              <span>Công cụ Developer</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== BREADCRUMB (SEO & ACCESSIBILITY - ẨN KHỎI GIAO DIỆN TRỰC QUAN) ===== -->
+  <nav class="breadcrumb-nav sr-only" aria-label="Breadcrumb" itemscope itemtype="https://schema.org/BreadcrumbList">
+    <span itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+      <a itemprop="item" href="/"><span itemprop="name">Trang chủ</span></a>
+      <meta itemprop="position" content="1" />
+    </span>
+    <span>/</span>
+    <span itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+      <a itemprop="item" href="/developer"><span itemprop="name">Công cụ Developer</span></a>
+      <meta itemprop="position" content="2" />
+    </span>
+    <span>/</span>
+    <span itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+      <span itemprop="name">JSON to TXT</span>
+      <meta itemprop="position" content="3" />
+    </span>
+  </nav>
+
+  <div class="tool-hero">
+    <h1>JSON to TXT</h1>
+    <p>Chuyển đổi dữ liệu JSON thành văn bản thô dễ đọc hoặc tệp text phẳng.</p>
+  </div>
+
+  <!-- ===== VÙNG LÀM VIỆC CỦA CÔNG CỤ (WORKSPACE) ===== -->
+  <div class="tool-container">
+    <div class="workspace-card">
+
+      <div class="workspace-grid">
+        <div>
+          <div class="box-header">
+            <span><i class="fas fa-code" style="color:#1e5b9c; margin-right:4px;"></i> Dữ liệu / Mã nguồn đầu vào</span>
+          </div>
+          <textarea id="devInput" class="code-textarea" placeholder="Dán dữ liệu JSON để chuyển thành văn bản phẳng dễ đọc..."></textarea>
+        </div>
+
+        <div>
+          <div class="box-header">
+            <span><i class="fas fa-terminal" style="color:#1e5b9c; margin-right:4px;"></i> Kết quả xử lý</span>
+          </div>
+          <textarea id="devOutput" class="code-textarea" placeholder="Kết quả xử lý sẽ xuất hiện tại đây..." readonly></textarea>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button type="button" class="btn-tool-action" id="btnRun">
+          <i class="fas fa-bolt"></i> Thực hiện
+        </button>
+        <button type="button" class="btn-tool-secondary" id="btnCopyResult">
+          <i class="fas fa-copy"></i> Sao chép
+        </button>
+        <button type="button" class="btn-tool-secondary" id="btnDownloadDev">
+          <i class="fas fa-download"></i> Tải về
+        </button>
+      </div>
+    </div>
+
+    <section class="seo-section">
+      <h2>Cách sử dụng JSON to TXT trực tuyến chỉ trong 3 bước</h2>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h4>Nhập mã nguồn / dữ liệu</h4>
+          <p>Dán chuỗi JSON, XML, HTML, CSS, JS hoặc văn bản vào khung bên trái.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h4>Nhấn thực hiện</h4>
+          <p>Bấm nút "Thực hiện" để định dạng, nén, kiểm tra lỗi hoặc mã hóa/giải mã tức thì.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h4>Sao chép hoặc tải về</h4>
+          <p>Kiểm tra kết quả ở khung bên phải rồi sao chép vào clipboard hoặc tải tệp về máy.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="seo-section">
+      <h2>Bảo mật dữ liệu &amp; Quyền riêng tư tối đa</h2>
+      <p>ToolHub cam kết bảo vệ mã nguồn, token và dữ liệu kỹ thuật của bạn:</p>
+      <div class="security-features">
+        <div class="sec-item">
+          <div>
+            <strong>Chạy 100% trên trình duyệt</strong>
+            <span>Mọi thuật toán xử lý diễn ra trực tiếp tại client, không gửi mã nguồn hay API token lên máy chủ.</span>
+          </div>
+        </div>
+        <div class="sec-item">
+          <div>
+            <strong>Không lưu trữ nhật ký</strong>
+            <span>Dữ liệu bạn nhập vào không được ghi log, sao chép hay chia sẻ với bất kỳ bên thứ ba nào.</span>
+          </div>
+        </div>
+        <div class="sec-item">
+          <div>
+            <strong>Chuẩn W3C &amp; RFC</strong>
+            <span>Đảm bảo đầu ra chuẩn cú pháp JSON (RFC 8259), Base64, URL Percent-encoding và XML/HTML.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="seo-section">
+      <h2>Câu hỏi thường gặp về JSON to TXT (FAQ)</h2>
+      <div class="tool-faq-item">
+        <div class="tool-faq-q" onclick="toggleFaqItem(this)">
+          Dữ liệu mã nguồn hoặc Token của tôi có bị gửi ra ngoài không?
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="tool-faq-a">
+          Không. Công cụ chạy hoàn toàn bằng JavaScript ngay trên trình duyệt của bạn, dữ liệu không rời khỏi thiết bị.
+        </div>
+      </div>
+      <div class="tool-faq-item">
+        <div class="tool-faq-q" onclick="toggleFaqItem(this)">
+          Công cụ có hỗ trợ ký tự tiếng Việt UTF-8 không?
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="tool-faq-a">
+          Có. Các bộ xử lý Base64, URL, Unicode, JSON và XML đều hỗ trợ chuẩn UTF-8 cho tiếng Việt có dấu.
+        </div>
+      </div>
+    </section>
+
+    <section class="seo-section seo-article">
+      <h2>Giới thiệu công cụ JSON to TXT dành cho lập trình viên tại ToolHub</h2>
+      <p>Trong quá trình phát triển phần mềm, kiểm thử API hay tối ưu giao diện web, lập trình viên thường xuyên cần định dạng lại dữ liệu JSON/XML, nén gọn HTML/CSS/JS hoặc mã hóa chuỗi Base64, URL. Công cụ <strong>JSON to TXT</strong> tại ToolHub mang đến tốc độ xử lý tức thì cùng giao diện 2 cột trực quan.</p>
+      <div class="seo-highlight-box">
+        <strong><i class="fas fa-lightbulb"></i> Mẹo sử dụng nhanh:</strong> Sau khi dán dữ liệu vào khung bên trái và nhấn <em>"Thực hiện"</em>, bạn có thể nhấn <em>"Sao chép"</em> hoặc <em>"Tải về"</em> để lưu nhanh kết quả.
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== FOOTER CHUẨN (ĐỒNG BỘ 100% VỚI INDEX.HTML) ===== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-cols">
+        <div class="footer-col footer-about">
+          <div class="footer-logo">
+            <img src="../../static/img/logo.png" alt="ToolHub Logo" class="logo-img" style="width:26px; height:26px;">
+            <div class="footer-logo-text">ToolHub</div>
+          </div>
+          <p>ToolHub là nền tảng tổng hợp công cụ tiện ích trực tuyến miễn phí, giúp bạn xử lý PDF, hình ảnh và công cụ web ngay trên trình duyệt — an toàn và bảo mật 100%.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Công cụ PDF</h4>
+          <ul>
+            <li><a href="/nen-pdf"><i class="fas fa-angle-right"></i> Nén PDF</a></li>
+            <li><a href="/gop-pdf"><i class="fas fa-angle-right"></i> Gộp PDF</a></li>
+            <li><a href="/tach-pdf"><i class="fas fa-angle-right"></i> Tách PDF</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Chỉnh sửa ảnh &amp; Tiện ích</h4>
+          <ul>
+            <li><a href="/nen-anh"><i class="fas fa-angle-right"></i> Nén ảnh</a></li>
+            <li><a href="/cat-anh"><i class="fas fa-angle-right"></i> Cắt &amp; xoay ảnh</a></li>
+            <li><a href="/xoa-phong"><i class="fas fa-angle-right"></i> Xóa phông</a></li>
+            <li><a href="/nang-cap-anh"><i class="fas fa-angle-right"></i> Nâng cấp ảnh AI</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Hỗ trợ &amp; Điều khoản</h4>
+          <ul>
+            <li><a href="/trogiup"><i class="fas fa-angle-right"></i> Trung tâm trợ giúp</a></li>
+            <li><a href="/dieukhoan"><i class="fas fa-angle-right"></i> Điều khoản sử dụng</a></li>
+            <li><a href="/dieukhoan"><i class="fas fa-angle-right"></i> Chính sách bảo mật</a></li>
+            <li><a href="/trogiup"><i class="fas fa-angle-right"></i> Câu hỏi thường gặp</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== THANH DƯỚI FOOTER (BOTTOM BAR) ===== -->
+  <div class="bottom-bar">
+    <div class="container">
+      <div>© 2025 ToolHub — Nền tảng tiện ích trực tuyến</div>
+      <div>
+        <a href="/sitemap">Sơ đồ trang (Sitemap)</a>
+        <a href="/gop-y">Báo lỗi &amp; Góp ý</a>
+        <a href="#">Ngôn ngữ: VI</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL ĐĂNG NHẬP / ĐĂNG KÝ (ĐỒNG BỘ VỚI INDEX.HTML) ===== -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle"><i class="fas fa-user-circle"></i> <span id="modalTitleText">Đăng nhập</span></h3>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="modal-tab active" id="tabLogin" onclick="switchTab('login')">Đăng nhập</button>
+        <button class="modal-tab" id="tabRegister" onclick="switchTab('register')">Đăng ký</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-error" id="formError"></div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label for="loginEmail">Email</label>
+            <div class="input-wrap">
+              <i class="fas fa-envelope"></i>
+              <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Mật khẩu</label>
+            <div class="input-wrap">
+              <i class="fas fa-lock"></i>
+              <input type="password" id="loginPassword" placeholder="Nhập mật khẩu" autocomplete="current-password">
+              <button type="button" class="toggle-pw" onclick="togglePw('loginPassword', this)"><i class="fas fa-eye"></i></button>
+            </div>
+          </div>
+          <div class="form-row">
+            <label><input type="checkbox" id="rememberMe"> Ghi nhớ đăng nhập</label>
+            <a href="#" onclick="openForgotPassword(event)">Quên mật khẩu?</a>
+          </div>
+          <button type="submit" class="btn-submit" id="loginSubmitBtn">Đăng nhập</button>
+        </form>
+
+        <form id="registerForm" style="display:none;" onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label for="regEmail">Email</label>
+            <div class="input-wrap">
+              <i class="fas fa-envelope"></i>
+              <input type="email" id="regEmail" placeholder="you@example.com" autocomplete="email">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="regPassword">Mật khẩu</label>
+            <div class="input-wrap">
+              <i class="fas fa-lock"></i>
+              <input type="password" id="regPassword" placeholder="Tối thiểu 6 ký tự" autocomplete="new-password">
+              <button type="button" class="toggle-pw" onclick="togglePw('regPassword', this)"><i class="fas fa-eye"></i></button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="regPasswordConfirm">Xác nhận mật khẩu</label>
+            <div class="input-wrap">
+              <i class="fas fa-lock"></i>
+              <input type="password" id="regPasswordConfirm" placeholder="Nhập lại mật khẩu" autocomplete="new-password">
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="terms-label">
+                <input type="checkbox" id="agreeTerms">
+                Tôi đã đọc và đồng ý với
+                <a href="/dieukhoan" target="_blank">Điều khoản sử dụng</a>
+                của dịch vụ.
+            </label>          
+          </div>
+          <button type="submit" class="btn-submit" id="registerSubmitBtn">Tạo tài khoản</button>
+        </form>
+
+        <!-- FORM QUÊN MẬT KHẨU -->
+        <form id="forgotForm" style="display:none;" onsubmit="handleForgotPassword(event)">
+          <div class="forgot-notice">
+            <i class="fas fa-info-circle"></i>
+            <div>Nhập địa chỉ email của bạn. Hệ thống sẽ tạo liên kết và mật khẩu tạm thời để bạn khôi phục quyền truy cập.</div>
+          </div>
+          <div class="form-group">
+            <label for="forgotEmail">Email đã đăng ký</label>
+            <div class="input-wrap">
+              <i class="fas fa-envelope"></i>
+              <input type="email" id="forgotEmail" placeholder="you@example.com" autocomplete="email">
+            </div>
+          </div>
+          <button type="submit" class="btn-submit" id="forgotSubmitBtn">Gửi yêu cầu khôi phục</button>
+          <div class="form-row" style="justify-content:center; margin-top:14px;">
+            <a href="#" onclick="switchTab('login')"><i class="fas fa-arrow-left" style="margin-right:4px;"></i> Quay lại Đăng nhập</a>
+          </div>
+        </form>
+
+        <div class="modal-divider">hoặc tiếp tục với</div>
+
+        <div class="social-login">
+          <button type="button"><i class="fab fa-google" style="color:#db4437;"></i> Google</button>
+          <button type="button"><i class="fab fa-facebook-f" style="color:#1877f2;"></i> Facebook</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== NẠP JAVASCRIPT HỆ THỐNG TOOLHUB ===== -->
+  <script src="../../static/js/app.js"></script>
+  <!-- ===== LOGIC XỬ LÝ CÔNG CỤ DEVELOPER ===== -->
+  <script>
+    window.DEV_TOOL_SLUG = "json-to-txt";
+  </script>
+  <script src="../../static/js/ultis/developer/dev-tool.js"></script>
+
+</body>
+</html>

@@ -48,8 +48,8 @@ FALLBACK_TOOL_URLS = [
     "/txt-sang-pdf", "/pdf-sang-txt", "/dem-tu",
 
     # Developer & Tiện ích
-    "/developer/json-formatter", "/developer/base64-encode",
-    "/developer/url-codec", "/developer/uuid-generator",
+    "/json-formatter", "/base64-encode",
+    "/url-encode", "/text-to-qr-code",
     "/tien-ich/tao-ma-qr"
 ]
 

@@ -51,25 +51,15 @@ def index():
     return render_template('van-ban/index.html', text_tools=TEXT_TOOLS, list_tools=LIST_TOOLS)
 
 
-def make_text_view_func(slug, title, desc, icon):
+def make_text_view_func(slug):
     """Tạo hàm render view cho từng công cụ văn bản."""
     def view_func():
-        template_name = f'van-ban/{slug}.html'
-        template_path = os.path.join(current_app.template_folder, 'van-ban', f'{slug}.html')
-        if os.path.exists(template_path):
-            return render_template(template_name)
-        return render_template(
-            'van-ban/tool-detail.html',
-            tool_slug=slug,
-            tool_title=title,
-            tool_desc=desc,
-            tool_icon=icon
-        )
+        return render_template(f'van-ban/{slug}.html')
     view_func.__name__ = f"text_tool_{slug.replace('-', '_')}"
     return view_func
 
 
 for slug, title, desc, icon, _ in ALL_TEXT_TOOLS:
-    func = make_text_view_func(slug, title, desc, icon)
+    func = make_text_view_func(slug)
     text_bp.add_url_rule(f'/{slug}', view_func=func, methods=['GET'])
     text_bp.add_url_rule(f'/{slug}.html', view_func=func, methods=['GET'])

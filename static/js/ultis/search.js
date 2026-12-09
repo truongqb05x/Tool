@@ -82,6 +82,16 @@ function detectCurrentToolCategory() {
     '/chuyen-json-thanh-danh-sach', '/them-dau-ngoac-vao-tung-dong'
   ];
   if (VAN_BAN_SLUGS.indexOf(normalizedPath) !== -1) return 'Văn bản';
+  if (normalizedPath === '/developer' || normalizedPath.startsWith('/developer/')) return 'Công cụ Developer';
+  const DEV_SLUGS = [
+    '/json-formatter', '/json-minifier', '/json-validator', '/json-to-txt',
+    '/xml-formatter', '/xml-minifier', '/html-formatter', '/html-minifier',
+    '/css-formatter', '/css-minifier', '/javascript-formatter', '/javascript-minifier',
+    '/base64-encode', '/base64-decode', '/url-encode', '/url-decode',
+    '/unicode-encode', '/unicode-decode', '/escape-text', '/unescape-text',
+    '/binary-to-text', '/hex-to-text', '/text-to-binary', '/text-to-hex', '/text-to-qr-code'
+  ];
+  if (DEV_SLUGS.indexOf(normalizedPath) !== -1) return 'Công cụ Developer';
 
   return null;
 }

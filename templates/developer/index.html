@@ -1,24 +1,29 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tất Cả Công Cụ Dành Cho Developer — 25 Tiện Ích Lập Trình Viên | ToolHub</title>
-  <meta name="description" content="Trọn bộ 25 công cụ Developer trực tuyến miễn phí: JSON Formatter & Minifier, XML/HTML/CSS/JS Beautifier, Base64 Encode/Decode, URL Encode, Escape text, Binary/Hex to Text, Text to QR Code... Chuẩn cú pháp, nhanh chóng và bảo mật cao.">
-  <meta name="keywords" content="cong cu developer, json formatter, json validator, json minifier, base64 encode decode, url encode, html beautifier, css minifier, javascript formatter, text to qr, binary to text, developer text tools">
+  <title>Tất Cả Công Cụ Developer Trực Tuyến — 25 Tiện Ích Lập Trình Miễn Phí | ToolHub</title>
+  <meta name="description"
+    content="Trọn bộ 25 công cụ hỗ trợ Developer trực tuyến miễn phí: JSON Formatter, XML, HTML/CSS/JS Minifier, Base64 Encode/Decode, URL Encode, Binary/Hex Converter, QR Code... An toàn và miễn phí 100%.">
+  <meta name="keywords"
+    content="công cụ developer, json formatter, json validator, xml formatter, html minifier, base64 encode, url encode, binary to text, hex converter, dev tools online">
   <!-- SEO & Open Graph -->
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://tool.dethihocphan.com/developer">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ToolHub">
   <meta property="og:locale" content="vi_VN">
-  <meta property="og:title" content="Tất Cả Công Cụ Dành Cho Developer — 25 Tiện Ích Lập Trình Viên | ToolHub">
-  <meta property="og:description" content="Trọn bộ 25 công cụ Developer trực tuyến miễn phí: JSON Formatter & Minifier, XML/HTML/CSS/JS Beautifier, Base64 Encode/Decode, URL Encode, Escape text, Binary/Hex to Text, Text to QR Code... Chuẩn cú pháp, nhanh chóng và bảo mật cao.">
+  <meta property="og:title" content="Tất Cả Công Cụ Developer Trực Tuyến — 25 Tiện Ích Lập Trình Miễn Phí | ToolHub">
+  <meta property="og:description"
+    content="Trọn bộ 25 công cụ hỗ trợ Developer trực tuyến miễn phí: JSON Formatter, XML, HTML/CSS/JS Minifier, Base64 Encode/Decode, URL Encode, Binary/Hex Converter, QR Code... An toàn và miễn phí 100%.">
   <meta property="og:url" content="https://tool.dethihocphan.com/developer">
   <meta property="og:image" content="https://tool.dethihocphan.com/static/img/logo.png">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Tất Cả Công Cụ Dành Cho Developer — 25 Tiện Ích Lập Trình Viên | ToolHub">
-  <meta name="twitter:description" content="Trọn bộ 25 công cụ Developer trực tuyến miễn phí: JSON Formatter & Minifier, XML/HTML/CSS/JS Beautifier, Base64 Encode/Decode, URL Encode, Escape text, Binary/Hex to Text, Text to QR Code... Chuẩn cú pháp, nhanh chóng và bảo mật cao.">
+  <meta name="twitter:title" content="Tất Cả Công Cụ Developer Trực Tuyến — 25 Tiện Ích Lập Trình Miễn Phí | ToolHub">
+  <meta name="twitter:description"
+    content="Trọn bộ 25 công cụ hỗ trợ Developer trực tuyến miễn phí: JSON Formatter, XML, HTML/CSS/JS Minifier, Base64 Encode/Decode, URL Encode, Binary/Hex Converter, QR Code... An toàn và miễn phí 100%.">
   <meta name="twitter:image" content="https://tool.dethihocphan.com/static/img/logo.png">
   <!-- End SEO & Open Graph -->
 
@@ -26,9 +31,37 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="../../static/css/layout/layout.css">
   <link rel="stylesheet" href="../../static/css/layout/modal.css">
-  <link rel="stylesheet" href="../../static/css/pages/catalog-list.css">
+  <link rel="stylesheet" href="../../static/css/pages/pdf-list.css">
   <link rel="icon" type="image/png" href="../../static/img/logo.png">
+  <style>
+    /* Giữ tông màu xanh (#1e5b9c) và hiệu ứng hover đồng bộ trên bố cục pdf/index.html */
+    .dev-blue-theme .pdf-tools-grid {
+      overflow: visible;
+    }
+    .dev-blue-theme .pdf-tool-card {
+      position: relative;
+      transition: all 0.15s ease-in-out;
+    }
+    .dev-blue-theme .pdf-tool-card:hover {
+      background: #fff;
+      box-shadow: 0 3px 10px rgba(30, 91, 156, 0.12), inset 0 0 0 1px #1e5b9c;
+      transform: translateY(-2px);
+      z-index: 2;
+    }
+    .dev-blue-theme .pdf-card-icon {
+      background: #eef4fb;
+      border-color: #cbe0f5;
+      color: #1e5b9c;
+      transition: all 0.15s ease;
+    }
+    .dev-blue-theme .pdf-tool-card:hover .pdf-card-icon {
+      background: #1e5b9c;
+      color: #fff;
+      border-color: #1e5b9c;
+    }
+  </style>
 </head>
+
 <body>
 
   <!-- ===== HEADER CHUẨN ===== -->
@@ -41,7 +74,8 @@
 
       <div class="header-search-wrap">
         <div class="header-search">
-          <input type="text" id="searchInput" placeholder="Tìm công cụ: json formatter, base64, url encode, minifier..." autocomplete="off">
+          <input type="text" id="searchInput" placeholder="Tìm công cụ: json formatter, base64, url encode, minifier..."
+            autocomplete="off">
           <button type="button" id="searchSubmitBtn" aria-label="Tìm kiếm"><i class="fas fa-search"></i></button>
         </div>
         <div class="search-suggestions" id="searchSuggestions"></div>
@@ -176,75 +210,104 @@
   </nav>
 
   <!-- ===== NỘI DUNG DANH MỤC CÔNG CỤ DEVELOPER ===== -->
-  <div class="catalog-container">
+  <div class="pdf-catalog-container dev-blue-theme">
 
     <!-- HERO SECTION -->
-    <div class="catalog-hero">
+    <div class="pdf-catalog-hero">
       <h1>Tất cả công cụ dành cho Developer trực tuyến</h1>
       <p>Trọn bộ 25 công cụ định dạng, nén mã nguồn, mã hóa bảo mật, giải mã và chuyển đổi hệ đếm chuyên nghiệp dành riêng cho lập trình viên phần mềm và kỹ sư công nghệ.</p>
-      
+
       <!-- BỘ LỌC TÌM KIẾM NHANH TRÊN TRANG -->
-      <div class="catalog-filter-bar">
-        <div class="catalog-filter-input-wrap">
+      <div class="pdf-filter-bar">
+        <div class="pdf-filter-input-wrap">
           <i class="fas fa-search"></i>
-          <input type="text" id="catalogFilter" class="catalog-filter-input" placeholder="Lọc nhanh: json, xml, base64, url encode, minifier, binary, hex..." autocomplete="off">
+          <input type="text" id="devCatalogFilter" class="pdf-filter-input"
+            placeholder="Lọc nhanh công cụ: json, xml, base64, url encode, minifier, hex..." autocomplete="off">
         </div>
-        <div class="catalog-count-badge" id="catalogCountBadge">25 công cụ</div>
+        <div class="pdf-count-badge" id="devCountBadge">25 công cụ</div>
       </div>
     </div>
 
     <!-- THÔNG BÁO KHI KHÔNG TÌM THẤY KẾT QUẢ -->
-    <div class="catalog-empty-state" id="catalogEmptyState">
+    <div class="pdf-empty-state" id="devEmptyState">
       <i class="fas fa-search-minus"></i>
       <h3>Không tìm thấy công cụ Developer phù hợp</h3>
       <p>Vui lòng thử từ khóa khác như "json", "minifier", "base64", "escape", "hex", "encode"...</p>
     </div>
 
-    <!-- NHÓM CÔNG CỤ DEVELOPER (25 CÔNG CỤ) -->
-    <div class="catalog-group-section" data-group="developer">
-      <div class="catalog-group-header">
-        <span><i class="fas fa-laptop-code"></i> Developer Text Tools &amp; Data Utilities</span>
-        <span class="catalog-group-count">25 công cụ</span>
+    {% set format_slugs = ['json-formatter', 'json-minifier', 'json-validator', 'json-to-txt', 'xml-formatter', 'xml-minifier', 'html-formatter', 'html-minifier', 'css-formatter', 'css-minifier', 'javascript-formatter', 'javascript-minifier'] %}
+    {% set encode_slugs = ['base64-encode', 'base64-decode', 'url-encode', 'url-decode', 'unicode-encode', 'unicode-decode', 'escape-text', 'unescape-text'] %}
+    {% set convert_slugs = ['binary-to-text', 'hex-to-text', 'text-to-binary', 'text-to-hex', 'text-to-qr-code'] %}
+
+    <!-- NHÓM 1: ĐỊNH DẠNG & NÉN MÃ NGUỒN -->
+    <div class="pdf-group-section" data-group="format">
+      <div class="pdf-group-header">
+        <span><i class="fas fa-code"></i> Định dạng &amp; Nén mã nguồn (Formatters &amp; Minifiers)</span>
+        <span class="pdf-group-count">12 công cụ</span>
       </div>
-      <div class="catalog-tools-grid">
-        {% for slug, title, desc, icon, kw in developer_tools %}
-        <a href="/developer/{{ slug }}" class="catalog-tool-card" data-title="{{ title }}" data-keywords="{{ kw }}">
-          <div class="catalog-card-top">
-            <div class="catalog-card-icon"><i class="{{ icon }}"></i></div>
+      <div class="pdf-tools-grid">
+        {% for slug, title, desc, icon, kw in developer_tools if slug in format_slugs %}
+        <a href="/{{ slug }}" class="pdf-tool-card" data-title="{{ title }}" data-keywords="{{ kw }}">
+          <div class="pdf-card-top">
+            <div class="pdf-card-icon"><i class="{{ icon }}"></i></div>
             <div>
-              <div class="catalog-card-title">{{ title }}</div>
+              <div class="pdf-card-title">{{ title }}</div>
             </div>
           </div>
-          <div class="catalog-card-desc">{{ desc }}</div>
-          <div class="catalog-card-footer">
-            <span class="catalog-card-btn">Sử dụng <i class="fas fa-arrow-right"></i></span>
+          <div class="pdf-card-desc">{{ desc }}</div>
+          <div class="pdf-card-footer">
+            <span class="pdf-card-btn">Sử dụng <i class="fas fa-arrow-right"></i></span>
           </div>
         </a>
         {% endfor %}
       </div>
     </div>
 
-    <!-- ===== SEO CONTENT CONTAINER ===== -->
-    <div style="margin-top: 40px; background: #fff; border: 1px solid #d4d4cc; border-radius: 4px; padding: 24px 20px; line-height: 1.6; color: #444; font-size: 0.9rem;">
-      <h2 style="font-size: 1.25rem; color: #1e5b9c; margin-bottom: 12px; font-weight: 700;">
-        Bộ tiện ích hỗ trợ lập trình viên toàn diện từ ToolHub
-      </h2>
-      <p style="margin-bottom: 12px;">
-        Các công cụ Developer được thiết kế tối ưu với giao diện đơn giản, tốc độ phản hồi tính bằng mili-giây, giúp lập trình viên nhanh chóng debug chuỗi JSON, kiểm tra tính hợp lệ của dữ liệu, nén gọn dung lượng file HTML/CSS/JS hay mã hóa Base64 và URL an toàn cho các lệnh gọi API.
-      </p>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 18px;">
-        <div style="background: #fbfbf9; border: 1px solid #e2e2d8; padding: 14px; border-radius: 4px;">
-          <h4 style="color: #222; margin-bottom: 6px; font-size: 0.95rem;"><i class="fas fa-code-compare" style="color:#27ae60; margin-right:6px;"></i>Chuẩn cú pháp W3C &amp; RFC</h4>
-          <p style="margin: 0; font-size: 0.84rem; color: #666;">Các bộ xử lý JSON, XML, Base64 tuân thủ nghiêm ngặt theo các tiêu chuẩn quốc tế RFC 8259 và W3C.</p>
-        </div>
-        <div style="background: #fbfbf9; border: 1px solid #e2e2d8; padding: 14px; border-radius: 4px;">
-          <h4 style="color: #222; margin-bottom: 6px; font-size: 0.95rem;"><i class="fas fa-user-secret" style="color:#e67e22; margin-right:6px;"></i>Tuyệt đối bảo mật Token &amp; API</h4>
-          <p style="margin: 0; font-size: 0.84rem; color: #666;">Thuật toán mã hóa & giải mã chạy 100% trong trình duyệt của bạn, không gửi chuỗi bảo mật lên server bên thứ ba.</p>
-        </div>
-        <div style="background: #fbfbf9; border: 1px solid #e2e2d8; padding: 14px; border-radius: 4px;">
-          <h4 style="color: #222; margin-bottom: 6px; font-size: 0.95rem;"><i class="fas fa-terminal" style="color:#2980b9; margin-right:6px;"></i>Sao chép 1 chạm</h4>
-          <p style="margin: 0; font-size: 0.84rem; color: #666;">Hỗ trợ sao chép kết quả nhanh vào Clipboard, tải file kết quả về máy tính hoặc chuyển đổi liên tục.</p>
-        </div>
+    <!-- NHÓM 2: MÃ HÓA, GIẢI MÃ & ESCAPE -->
+    <div class="pdf-group-section" data-group="encode">
+      <div class="pdf-group-header">
+        <span><i class="fas fa-lock"></i> Mã hóa, Giải mã &amp; Escape (Encode / Decode)</span>
+        <span class="pdf-group-count">8 công cụ</span>
+      </div>
+      <div class="pdf-tools-grid">
+        {% for slug, title, desc, icon, kw in developer_tools if slug in encode_slugs %}
+        <a href="/{{ slug }}" class="pdf-tool-card" data-title="{{ title }}" data-keywords="{{ kw }}">
+          <div class="pdf-card-top">
+            <div class="pdf-card-icon"><i class="{{ icon }}"></i></div>
+            <div>
+              <div class="pdf-card-title">{{ title }}</div>
+            </div>
+          </div>
+          <div class="pdf-card-desc">{{ desc }}</div>
+          <div class="pdf-card-footer">
+            <span class="pdf-card-btn">Sử dụng <i class="fas fa-arrow-right"></i></span>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- NHÓM 3: CHUYỂN ĐỔI HỆ ĐẾM & TIỆN ÍCH -->
+    <div class="pdf-group-section" data-group="convert">
+      <div class="pdf-group-header">
+        <span><i class="fas fa-calculator"></i> Chuyển đổi hệ đếm &amp; Tiện ích khác</span>
+        <span class="pdf-group-count">5 công cụ</span>
+      </div>
+      <div class="pdf-tools-grid">
+        {% for slug, title, desc, icon, kw in developer_tools if slug in convert_slugs %}
+        <a href="/{{ slug }}" class="pdf-tool-card" data-title="{{ title }}" data-keywords="{{ kw }}">
+          <div class="pdf-card-top">
+            <div class="pdf-card-icon"><i class="{{ icon }}"></i></div>
+            <div>
+              <div class="pdf-card-title">{{ title }}</div>
+            </div>
+          </div>
+          <div class="pdf-card-desc">{{ desc }}</div>
+          <div class="pdf-card-footer">
+            <span class="pdf-card-btn">Sử dụng <i class="fas fa-arrow-right"></i></span>
+          </div>
+        </a>
+        {% endfor %}
       </div>
     </div>
 
@@ -253,43 +316,42 @@
   <!-- ===== FOOTER CHUẨN ===== -->
   <footer class="footer">
     <div class="container">
-      <div class="footer-grid">
-        <div class="footer-col">
-          <div class="footer-brand">
-            <img src="../../static/img/logo.png" alt="ToolHub Logo" class="logo-img">
-            <span>ToolHub</span>
+      <div class="footer-cols">
+        <div class="footer-col footer-about">
+          <div class="footer-logo">
+            <img src="../../static/img/logo.png" alt="ToolHub Logo" class="logo-img" style="width:26px; height:26px;">
+            <div class="footer-logo-text">ToolHub</div>
           </div>
-          <p class="footer-desc">
-            Nền tảng cung cấp trọn bộ công cụ trực tuyến miễn phí hàng đầu: PDF, Hình ảnh, TXT, Văn bản và Công cụ Developer.
-          </p>
+          <p>ToolHub là nền tảng tổng hợp công cụ tiện ích trực tuyến miễn phí, giúp bạn xử lý PDF, hình ảnh, văn bản và công cụ lập trình ngay trên trình duyệt — an toàn và bảo mật 100%.</p>
         </div>
+
         <div class="footer-col">
-          <h4 class="footer-col-title">Công cụ Developer</h4>
-          <ul class="footer-links">
-            <li><a href="/developer/json-formatter">JSON Formatter</a></li>
-            <li><a href="/developer/json-validator">JSON Validator</a></li>
-            <li><a href="/developer/base64-encode">Base64 Encode</a></li>
-            <li><a href="/developer/url-encode">URL Encode</a></li>
-            <li><a href="/developer/text-to-qr-code">Text to QR Code</a></li>
+          <h4>Công cụ Developer</h4>
+          <ul>
+            <li><a href="/json-formatter"><i class="fas fa-angle-right"></i> JSON Formatter</a></li>
+            <li><a href="/json-validator"><i class="fas fa-angle-right"></i> JSON Validator</a></li>
+            <li><a href="/base64-encode"><i class="fas fa-angle-right"></i> Base64 Encode</a></li>
+            <li><a href="/url-encode"><i class="fas fa-angle-right"></i> URL Encode</a></li>
           </ul>
         </div>
+
         <div class="footer-col">
-          <h4 class="footer-col-title">Danh mục nổi bật</h4>
-          <ul class="footer-links">
-            <li><a href="/pdf">Công cụ PDF</a></li>
-            <li><a href="/anh">Chỉnh sửa ảnh</a></li>
-            <li><a href="/txt">Công cụ TXT</a></li>
-            <li><a href="/van-ban">Văn bản &amp; Danh sách</a></li>
-            <li><a href="/tien-ich/tao-ma-qr">Tạo mã QR</a></li>
+          <h4>Danh mục nổi bật</h4>
+          <ul>
+            <li><a href="/pdf"><i class="fas fa-angle-right"></i> Công cụ PDF</a></li>
+            <li><a href="/anh"><i class="fas fa-angle-right"></i> Chỉnh sửa ảnh</a></li>
+            <li><a href="/txt"><i class="fas fa-angle-right"></i> Công cụ TXT</a></li>
+            <li><a href="/van-ban"><i class="fas fa-angle-right"></i> Văn bản &amp; Danh sách</a></li>
           </ul>
         </div>
+
         <div class="footer-col">
-          <h4 class="footer-col-title">Hỗ trợ &amp; Điều khoản</h4>
-          <ul class="footer-links">
-            <li><a href="/trogiup">Trung tâm trợ giúp</a></li>
-            <li><a href="/dieukhoan">Điều khoản sử dụng</a></li>
-            <li><a href="/dieukhoan">Chính sách bảo mật</a></li>
-            <li><a href="/lienhe">Liên hệ đóng góp ý kiến</a></li>
+          <h4>Hỗ trợ &amp; Điều khoản</h4>
+          <ul>
+            <li><a href="/trogiup"><i class="fas fa-angle-right"></i> Trung tâm trợ giúp</a></li>
+            <li><a href="/dieukhoan"><i class="fas fa-angle-right"></i> Điều khoản sử dụng</a></li>
+            <li><a href="/dieukhoan"><i class="fas fa-angle-right"></i> Chính sách bảo mật</a></li>
+            <li><a href="/trogiup"><i class="fas fa-angle-right"></i> Câu hỏi thường gặp</a></li>
           </ul>
         </div>
       </div>
@@ -310,23 +372,23 @@
   <!-- SCRIPTS -->
   <script src="../../static/js/app.js"></script>
   <script>
-    // Logic tìm kiếm / lọc nhanh công cụ Developer
-    document.addEventListener('DOMContentLoaded', function() {
-      const filterInput = document.getElementById('catalogFilter');
-      const cards = document.querySelectorAll('.catalog-tool-card');
-      const groups = document.querySelectorAll('.catalog-group-section');
-      const emptyState = document.getElementById('catalogEmptyState');
-      const countBadge = document.getElementById('catalogCountBadge');
+    // Logic tìm kiếm / lọc nhanh công cụ trên trang danh mục Developer
+    document.addEventListener('DOMContentLoaded', function () {
+      const filterInput = document.getElementById('devCatalogFilter');
+      const cards = document.querySelectorAll('.pdf-tool-card');
+      const groups = document.querySelectorAll('.pdf-group-section');
+      const emptyState = document.getElementById('devEmptyState');
+      const countBadge = document.getElementById('devCountBadge');
 
       if (!filterInput) return;
 
-      filterInput.addEventListener('input', function() {
+      filterInput.addEventListener('input', function () {
         const query = this.value.trim().toLowerCase();
         let visibleTotal = 0;
 
-        cards.forEach(function(card) {
+        cards.forEach(function (card) {
           const title = (card.getAttribute('data-title') || '').toLowerCase();
-          const desc = (card.querySelector('.catalog-card-desc')?.textContent || '').toLowerCase();
+          const desc = (card.querySelector('.pdf-card-desc')?.textContent || '').toLowerCase();
           const keywords = (card.getAttribute('data-keywords') || '').toLowerCase();
 
           const isMatch = !query || title.includes(query) || desc.includes(query) || keywords.includes(query);
@@ -338,8 +400,8 @@
           }
         });
 
-        groups.forEach(function(group) {
-          const groupCards = group.querySelectorAll('.catalog-tool-card');
+        groups.forEach(function (group) {
+          const groupCards = group.querySelectorAll('.pdf-tool-card');
           const hasVisible = Array.from(groupCards).some(c => c.style.display !== 'none');
           group.style.display = hasVisible ? 'block' : 'none';
         });
@@ -356,4 +418,5 @@
   </script>
 
 </body>
+
 </html>

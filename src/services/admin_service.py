@@ -53,8 +53,8 @@ DEFAULT_TOOLS = [
     {"slug": "xoa-phong-nen", "title": "Xóa phông nền ảnh", "category": "image", "description": "Tách nền ảnh tự động bằng thuật toán AI", "icon": "bi-person-bounding-box", "route_url": "/xoa-phong-nen"},
 
     # Nhóm Lập trình (Developer)
-    {"slug": "json-formatter", "title": "Định dạng JSON", "category": "developer", "description": "Format, làm đẹp và kiểm tra cú pháp JSON", "icon": "bi-code-square", "route_url": "/developer/json-formatter"},
-    {"slug": "base64-encode", "title": "Mã hóa Base64", "category": "developer", "description": "Mã hóa và giải mã chuỗi, tệp tin sang Base64", "icon": "bi-file-earmark-binary", "route_url": "/developer/base64-encode"},
+    {"slug": "json-formatter", "title": "Định dạng JSON", "category": "developer", "description": "Format, làm đẹp và kiểm tra cú pháp JSON", "icon": "bi-code-square", "route_url": "/json-formatter"},
+    {"slug": "base64-encode", "title": "Mã hóa Base64", "category": "developer", "description": "Mã hóa và giải mã chuỗi, tệp tin sang Base64", "icon": "bi-file-earmark-binary", "route_url": "/base64-encode"},
     {"slug": "url-codec", "title": "URL Encode/Decode", "category": "developer", "description": "Mã hóa và giải mã tham số liên kết URL", "icon": "bi-link-45deg", "route_url": "/developer/url-codec"},
     {"slug": "uuid-generator", "title": "Tạo UUID/GUID", "category": "developer", "description": "Sinh khóa định danh duy nhất v4, v1 ngẫu nhiên", "icon": "bi-fingerprint", "route_url": "/developer/uuid-generator"},
 
