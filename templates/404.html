@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 — Không tìm thấy trang | ToolHub</title>
+  <meta name="robots" content="noindex, follow">
+
+  <!-- Font Awesome & CSS Layout -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/layout/layout.css">
+  <link rel="stylesheet" href="/static/css/layout/modal.css">
+  <link rel="stylesheet" href="/static/css/tools/tool-page.css">
+  <link rel="icon" type="image/png" href="/static/img/logo.png">
+  <style>
+    .error-404-card {
+      max-width: 720px;
+      margin: 40px auto 56px;
+      background: #ffffff;
+      border: 1px solid #d4d4cc;
+      border-radius: 4px;
+      padding: 44px 28px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .error-404-code {
+      font-size: 4.5rem;
+      font-weight: 800;
+      line-height: 1;
+      color: #1e5b9c;
+      letter-spacing: -2px;
+      margin-bottom: 12px;
+    }
+    .error-404-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 10px;
+    }
+    .error-404-desc {
+      font-size: 0.94rem;
+      color: #64748b;
+      max-width: 520px;
+      margin: 0 auto 24px;
+      line-height: 1.6;
+    }
+    .error-404-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .btn-404-primary {
+      background: #1e5b9c;
+      color: #fff;
+      border: 1px solid #154374;
+      padding: 10px 20px;
+      border-radius: 3px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .btn-404-primary:hover {
+      background: #154374;
+      color: #fff;
+      text-decoration: none;
+    }
+    .btn-404-secondary {
+      background: #fbfbf9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 10px 18px;
+      border-radius: 3px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .btn-404-secondary:hover {
+      background: #eef4fb;
+      border-color: #1e5b9c;
+      color: #1e5b9c;
+    }
+    .error-404-links {
+      border-top: 1px dashed #e2e8f0;
+      padding-top: 20px;
+    }
+    .error-404-links-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 12px;
+    }
+    .error-404-pills {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .error-404-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #1e5b9c;
+      text-decoration: none;
+    }
+    .error-404-pill:hover {
+      background: #eef4fb;
+      border-color: #1e5b9c;
+      text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ===== HEADER CHUẨN ===== -->
+  <header class="header">
+    <div class="container">
+      <a href="/" class="logo" style="text-decoration:none;">
+        <img src="/static/img/logo.png" alt="ToolHub Logo" class="logo-img">
+        <div class="logo-text">ToolHub</div>
+      </a>
+
+      <div class="header-search-wrap">
+        <div class="header-search">
+          <input type="text" id="searchInput" placeholder="Tìm công cụ: nén PDF, ghép ảnh, chuyển đổi..."
+            autocomplete="off">
+          <button type="button" id="searchSubmitBtn" aria-label="Tìm kiếm"><i class="fas fa-search"></i></button>
+        </div>
+        <div class="search-suggestions" id="searchSuggestions"></div>
+      </div>
+
+      <div class="header-actions" id="headerActions">
+        <div id="guestActions" style="display:flex; gap:8px;">
+          <a href="/?auth=login" class="btn btn-login">Đăng nhập</a>
+          <a href="/?auth=register" class="btn btn-register">Đăng ký</a>
+        </div>
+
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Mở menu công cụ">
+          <i class="fas fa-bars"></i>
+        </button>
+
+        <div id="userActions" class="user-menu" style="display:none;">
+          <div class="user-menu-trigger" id="userMenuTrigger">
+            <div class="user-avatar" id="headerAvatar">U</div>
+            <span class="user-name" id="headerUserName">Người dùng</span>
+            <i class="fas fa-chevron-down caret"></i>
+          </div>
+          <div class="user-dropdown" id="userDropdown">
+            <div class="user-dropdown-header">
+              <strong id="dropdownName">Người dùng</strong>
+              <small id="dropdownEmail">user@example.com</small>
+            </div>
+            <a href="/" class="user-dropdown-item">
+              <i class="fas fa-history"></i> Lịch sử xử lý
+            </a>
+            <a href="/" class="user-dropdown-item">
+              <i class="fas fa-cog"></i> Cài đặt tài khoản
+            </a>
+            <div class="user-dropdown-divider"></div>
+            <a href="#" class="user-dropdown-item danger" onclick="logout(); return false;">
+              <i class="fas fa-sign-out-alt"></i> Đăng xuất
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Lớp phủ màn hình khi mở Menu Drawer trên Mobile -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Drawer Menu dành riêng cho Mobile -->
+  <aside class="sidebar drawer-only" id="sidebar">
+    <div class="sidebar-drawer-header">
+      <div class="sidebar-drawer-brand">
+        <img src="/static/img/logo.png" alt="ToolHub Logo" class="logo-img">
+        <span>Danh mục công cụ</span>
+      </div>
+      <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Đóng menu">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="sidebar-auth-box">
+      <div id="drawerGuestActions" class="drawer-guest-actions">
+        <a href="/?auth=login" class="btn btn-login">
+          <i class="fas fa-sign-in-alt"></i> Đăng nhập
+        </a>
+        <a href="/?auth=register" class="btn btn-register">
+          <i class="fas fa-user-plus"></i> Đăng ký
+        </a>
+      </div>
+      <div id="drawerUserActions" class="drawer-user-actions" style="display:none;">
+        <div class="drawer-user-info">
+          <div class="user-avatar" id="drawerAvatar">U</div>
+          <div class="drawer-user-details">
+            <strong id="drawerUserName">Người dùng</strong>
+            <small id="drawerUserEmail">user@example.com</small>
+          </div>
+        </div>
+        <a href="#" class="drawer-logout-btn" onclick="logout(); closeMobileSidebar(); return false;">
+          <i class="fas fa-sign-out-alt"></i> Đăng xuất
+        </a>
+      </div>
+    </div>
+
+    <div class="side-box">
+      <div class="side-box-header"><i class="fas fa-list" style="margin-right:6px;"></i> Danh mục công cụ</div>
+      <div class="side-box-body">
+        <ul class="side-menu">
+          <li><a href="/" class="menu-toggle"><i class="fas fa-home"></i><span>Trang chủ</span></a></li>
+          <li><a href="/pdf" class="menu-toggle"><i class="fas fa-file-pdf"></i><span>Công cụ PDF</span></a></li>
+          <li><a href="/anh" class="menu-toggle"><i class="fas fa-image"></i><span>Chỉnh sửa ảnh</span></a></li>
+          <li><a href="/txt" class="menu-toggle"><i class="fas fa-file-lines"></i><span>Công cụ TXT</span></a></li>
+          <li><a href="/van-ban" class="menu-toggle"><i class="fas fa-file-alt"></i><span>Văn bản &amp; Danh sách</span></a></li>
+          <li><a href="/developer" class="menu-toggle"><i class="fas fa-laptop-code"></i><span>Công cụ Developer</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== NỘI DUNG TRANG 404 ===== -->
+  <main class="tool-container">
+    <div class="error-404-card">
+      <div class="error-404-code">404</div>
+      <h1 class="error-404-title">Không tìm thấy trang bạn yêu cầu</h1>
+      <p class="error-404-desc">
+        Đường dẫn bạn truy cập có thể đã bị xóa, thay đổi hoặc không tồn tại trên hệ thống ToolHub. Bạn có thể quay về trang chủ hoặc chọn một nhóm công cụ bên dưới.
+      </p>
+
+      <div class="error-404-actions">
+        <a href="/" class="btn-404-primary">
+          <i class="fas fa-home"></i> Về trang chủ
+        </a>
+        <button type="button" class="btn-404-secondary" onclick="history.back()">
+          <i class="fas fa-arrow-left"></i> Quay lại trang trước
+        </button>
+      </div>
+
+      <div class="error-404-links">
+        <div class="error-404-links-title">Khám phá các nhóm công cụ phổ biến</div>
+        <div class="error-404-pills">
+          <a href="/pdf" class="error-404-pill"><i class="fas fa-file-pdf"></i> Công cụ PDF</a>
+          <a href="/anh" class="error-404-pill"><i class="fas fa-image"></i> Chỉnh sửa ảnh</a>
+          <a href="/txt" class="error-404-pill"><i class="fas fa-file-lines"></i> Công cụ TXT</a>
+          <a href="/van-ban" class="error-404-pill"><i class="fas fa-file-alt"></i> Văn bản &amp; Danh sách</a>
+          <a href="/developer" class="error-404-pill"><i class="fas fa-laptop-code"></i> Công cụ Developer</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== FOOTER CHUẨN ===== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-cols">
+        <div class="footer-col footer-about">
+          <div class="footer-logo">
+            <img src="/static/img/logo.png" alt="ToolHub Logo" class="logo-img" style="width:26px; height:26px;">
+            <div class="footer-logo-text">ToolHub</div>
+          </div>
+          <p>ToolHub là nền tảng tổng hợp công cụ tiện ích trực tuyến miễn phí, giúp bạn xử lý PDF, hình ảnh, văn bản và công cụ web ngay trên trình duyệt — an toàn và bảo mật 100%.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Công cụ PDF</h4>
+          <ul>
+            <li><a href="/nen-pdf"><i class="fas fa-angle-right"></i> Nén PDF</a></li>
+            <li><a href="/gop-pdf"><i class="fas fa-angle-right"></i> Gộp PDF</a></li>
+            <li><a href="/tach-pdf"><i class="fas fa-angle-right"></i> Tách PDF</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Chỉnh sửa ảnh &amp; Tiện ích</h4>
+          <ul>
+            <li><a href="/cat-anh"><i class="fas fa-angle-right"></i> Cắt &amp; xoay ảnh</a></li>
+            <li><a href="/xoa-phong"><i class="fas fa-angle-right"></i> Xóa phông nền</a></li>
+            <li><a href="/txt"><i class="fas fa-angle-right"></i> Công cụ TXT</a></li>
+            <li><a href="/van-ban"><i class="fas fa-angle-right"></i> Văn bản &amp; Danh sách</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Hỗ trợ &amp; Điều khoản</h4>
+          <ul>
+            <li><a href="/trogiup"><i class="fas fa-angle-right"></i> Trung tâm trợ giúp</a></li>
+            <li><a href="/dieukhoan"><i class="fas fa-angle-right"></i> Điều khoản sử dụng</a></li>
+            <li><a href="/dieukhoan"><i class="fas fa-angle-right"></i> Chính sách bảo mật</a></li>
+            <li><a href="/trogiup"><i class="fas fa-angle-right"></i> Câu hỏi thường gặp</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== THANH DƯỚI FOOTER (BOTTOM BAR) ===== -->
+  <div class="bottom-bar">
+    <div class="container">
+      <div>© 2025 ToolHub — Nền tảng tiện ích trực tuyến</div>
+      <div>
+        <a href="/gop-y">Báo lỗi &amp; Góp ý</a>
+        <a href="#">Ngôn ngữ: VI</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+
+</html>
