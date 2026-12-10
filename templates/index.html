@@ -707,9 +707,7 @@
   <!-- ===== MODAL ĐĂNG NHẬP / ĐĂNG KÝ ===== -->
   <div class="modal-overlay" id="authModal">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <div class="modal-header">
-        <h3 id="modalTitle"><i class="fas fa-user-circle"></i> <span id="modalTitleText">Đăng nhập</span></h3>
-      </div>
+      <div class="modal-header"></div>
 
       <div class="modal-tabs">
         <button class="modal-tab active" id="tabLogin" onclick="switchTab('login')">Đăng nhập</button>
@@ -754,7 +752,7 @@
             <label for="regPassword">Mật khẩu</label>
             <div class="input-wrap">
               <i class="fas fa-lock"></i>
-              <input type="password" id="regPassword" placeholder="Tối thiểu 6 ký tự" autocomplete="new-password">
+              <input type="password" id="regPassword" placeholder="Nhập mật khẩu" autocomplete="new-password">
               <button type="button" class="toggle-pw" onclick="togglePw('regPassword', this)"><i class="fas fa-eye"></i></button>
             </div>
           </div>

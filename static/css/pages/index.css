@@ -139,7 +139,8 @@
     .modal-header {
       background: #1e5b9c;
       color: #fff;
-      padding: 14px 20px;
+      height: 24px;
+      padding: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;

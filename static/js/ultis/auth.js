@@ -130,7 +130,7 @@ function handleLogin(e) {
   if (!email) { showError('Vui lòng nhập địa chỉ email.'); return; }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('Địa chỉ email không đúng định dạng.'); return; }
   if (!password) { showError('Vui lòng nhập mật khẩu.'); return; }
-  if (password.length < 6) { showError('Mật khẩu phải có ít nhất 6 ký tự.'); return; }
+  if (!password) { showError('Vui lòng nhập mật khẩu.'); return; }
 
   const btn = document.getElementById('loginSubmitBtn');
   if (btn) {
@@ -223,7 +223,7 @@ function handleRegister(e) {
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     showError('Vui lòng nhập email hợp lệ.'); return;
   }
-  if (password.length < 6) { showError('Mật khẩu phải có ít nhất 6 ký tự.'); return; }
+  if (!password) { showError('Vui lòng nhập mật khẩu.'); return; }
   if (password !== confirm) { showError('Mật khẩu xác nhận không khớp.'); return; }
   if (!agree) { showError('Bạn cần đồng ý với điều khoản để tiếp tục.'); return; }
 

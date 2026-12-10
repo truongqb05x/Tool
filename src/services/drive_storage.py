@@ -148,7 +148,7 @@ class DriveStorage:
                 else:
                     creds = None
 
-        if not creds:
+        if not creds and auth_mode != "oauth2":
             creds = self._load_service_account()
 
         if not creds:

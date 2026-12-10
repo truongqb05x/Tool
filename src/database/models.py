@@ -50,8 +50,8 @@ class User(Base):
 
     def set_password(self, password: str):
         """Băm mật khẩu an toàn sử dụng Werkzeug PBKDF2/SHA256."""
-        if not password or len(password) < 6:
-            raise ValueError("Mật khẩu phải có tối thiểu 6 ký tự.")
+        if not password:
+            raise ValueError("Mật khẩu không được để trống.")
         self.password_hash = generate_password_hash(password)
 
     def check_password(self, password: str) -> bool:

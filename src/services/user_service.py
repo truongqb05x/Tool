@@ -40,7 +40,7 @@ def create_user(email: str, password: str) -> Tuple[bool, str, Optional[User]]:
     """
     Tạo tài khoản người dùng mới:
     - Kiểm tra email hợp lệ và chưa tồn tại.
-    - Kiểm tra độ dài mật khẩu >= 6 ký tự.
+    - Kiểm tra mật khẩu không để trống.
     - Băm mật khẩu an toàn và lưu vào CSDL.
     Trả về: (thành_công, thông_báo, user_object)
     """
@@ -49,8 +49,8 @@ def create_user(email: str, password: str) -> Tuple[bool, str, Optional[User]]:
     if not validate_email(clean_email):
         return False, "Địa chỉ email không hợp lệ.", None
 
-    if not password or len(password) < 6:
-        return False, "Mật khẩu phải có ít nhất 6 ký tự.", None
+    if not password:
+        return False, "Mật khẩu không được để trống.", None
 
     # Kiểm tra trùng email
     if get_user_by_email(clean_email):

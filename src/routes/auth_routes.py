@@ -29,8 +29,8 @@ def register_api():
     if not email:
         return jsonify({'success': False, 'message': 'Vui lòng cung cấp địa chỉ email.'}), 400
 
-    if not password or len(password) < 6:
-        return jsonify({'success': False, 'message': 'Mật khẩu phải có ít nhất 6 ký tự.'}), 400
+    if not password:
+        return jsonify({'success': False, 'message': 'Mật khẩu không được để trống.'}), 400
 
     if confirm and password != confirm:
         return jsonify({'success': False, 'message': 'Mật khẩu xác nhận không khớp.'}), 400
