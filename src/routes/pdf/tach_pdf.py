@@ -104,7 +104,7 @@ def api_split_pdf():
         saved_in_account = False
         user_file_id = None
         download_name = result['download_name']
-        download_url = f"/download/{drive_file_id}/{download_name}"
+        download_url = None
 
         # NẾU ĐÃ ĐĂNG NHẬP: Tự động lưu file vào kho tài khoản người dùng
         if user and user.is_active:

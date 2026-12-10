@@ -5,10 +5,9 @@ Stream trực tiếp tệp hình ảnh đã xử lý từ Google Drive về máy
 =========================================================
 """
 
-import io
 import os
-from flask import jsonify, send_file
-from ...services.drive_storage import get_drive_storage
+from flask import jsonify
+from ...services.drive_storage import get_drive_storage, build_download_response
 
 
 def download_image_result(task_id, filename):
@@ -29,12 +28,7 @@ def download_image_result(task_id, filename):
     }
     mimetype = mimetypes_map.get(ext, 'application/octet-stream')
 
-    return send_file(
-        io.BytesIO(file_bytes),
-        as_attachment=True,
-        download_name=filename,
-        mimetype=mimetype
-    )
+    return build_download_response(file_bytes, filename, mimetype)
 
 
 def register_download_routes(bp):

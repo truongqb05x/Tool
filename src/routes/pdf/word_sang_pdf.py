@@ -151,13 +151,10 @@ def api_word_to_pdf():
             except Exception as user_err:
                 current_app.logger.warning(f"Lỗi khi lưu file vào tài khoản: {user_err}")
 
-        download_url = f"/download/{drive_file_id}/{download_name}"
-
         if not drive_file_id and os.path.exists(output_path):
             drive_file_id = store_result_to_drive(output_path, 'pdf', download_name)
 
-        if not download_url:
-            download_url = f"/download/{drive_file_id}/{download_name}"
+        download_url = f"/download/{drive_file_id}/{download_name}"
 
         return jsonify({
             'status': 'success',

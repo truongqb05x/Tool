@@ -516,3 +516,20 @@ def finalize_tool_result(
         "user_file_id": user_file_id,
         "user_info": user_info,
     }
+
+
+def build_download_response(file_bytes: bytes, filename: str, mimetype: str = "application/octet-stream"):
+    """Trả về Flask Response tải file trực tiếp từ bytes, tương thích mọi WSGI server."""
+    from urllib.parse import quote
+    from flask import Response
+
+    safe_name = os.path.basename(filename or "download")
+    ascii_name = safe_name.encode("ascii", "ignore").decode("ascii").strip() or "download"
+    ascii_name = ascii_name.replace('"', "").replace("\r", "").replace("\n", "")
+    utf8_name = quote(safe_name, safe="")
+    headers = {
+        "Content-Disposition": f'attachment; filename="{ascii_name}"; filename*=UTF-8\'\'{utf8_name}',
+        "Content-Length": str(len(file_bytes)),
+        "Cache-Control": "no-store",
+    }
+    return Response(file_bytes, status=200, mimetype=mimetype, headers=headers)

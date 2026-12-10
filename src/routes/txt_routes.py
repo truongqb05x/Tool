@@ -7,7 +7,7 @@ from flask import Blueprint, render_template, current_app, request, jsonify, sen
 from ..services.txt_service import process_txt_tool
 from ..services.user_service import get_user_by_id
 from ..services.user_file_service import save_user_file
-from ..services.drive_storage import get_drive_storage, store_result_to_drive
+from ..services.drive_storage import get_drive_storage, store_result_to_drive, build_download_response
 
 txt_bp = Blueprint('txt', __name__)
 
@@ -164,7 +164,7 @@ def download_txt_result(task_id, filename):
     file_bytes = get_drive_storage().download_bytes(task_id)
     if file_bytes is None:
         return jsonify({'status': 'error', 'message': 'File không tồn tại hoặc đã hết hạn.'}), 404
-    return send_file(io.BytesIO(file_bytes), as_attachment=True, download_name=safe_filename)
+    return build_download_response(file_bytes, safe_filename, 'text/plain; charset=utf-8')
 
 
 for slug, title, desc, icon, _ in TXT_TOOLS:

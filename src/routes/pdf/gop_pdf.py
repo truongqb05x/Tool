@@ -91,7 +91,7 @@ def api_merge_pdf():
         drive_file_id = None
         saved_in_account = False
         user_file_id = None
-        download_url = f"/download/{drive_file_id}/{output_name}"
+        download_url = None
 
         # NẾU ĐÃ ĐĂNG NHẬP: Tự động lưu file vào kho lưu trữ tài khoản của người dùng
         if user and user.is_active:

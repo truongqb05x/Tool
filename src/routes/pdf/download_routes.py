@@ -5,10 +5,9 @@ Stream trực tiếp tệp kết quả từ Google Drive về máy người dùn
 =========================================================
 """
 
-import io
 import os
-from flask import jsonify, send_file
-from ...services.drive_storage import get_drive_storage
+from flask import jsonify
+from ...services.drive_storage import get_drive_storage, build_download_response
 
 
 def download_pdf_result(task_id, filename):
@@ -28,12 +27,7 @@ def download_pdf_result(task_id, filename):
     }
     target_mimetype = mimetypes_map.get(ext, 'application/octet-stream')
 
-    return send_file(
-        io.BytesIO(file_bytes),
-        as_attachment=True,
-        download_name=filename,
-        mimetype=target_mimetype
-    )
+    return build_download_response(file_bytes, filename, target_mimetype)
 
 
 def register_download_routes(bp):

@@ -15,7 +15,7 @@ from ..services.user_file_service import (
     delete_user_file,
     get_user_stats
 )
-from ..services.drive_storage import extract_drive_file_id, get_drive_storage
+from ..services.drive_storage import extract_drive_file_id, get_drive_storage, build_download_response
 
 user_bp = Blueprint('user', __name__, url_prefix='/api/user')
 
@@ -90,12 +90,7 @@ def download_user_file(file_id):
     }
     mimetype = mimetypes_map.get((user_file.file_type or '').lower(), 'application/octet-stream')
 
-    return send_file(
-        io.BytesIO(file_bytes),
-        as_attachment=True,
-        download_name=user_file.file_name,
-        mimetype=mimetype
-    )
+    return build_download_response(file_bytes, user_file.file_name, mimetype)
 
 
 @user_bp.route('/files/<int:file_id>', methods=['DELETE', 'POST'])
