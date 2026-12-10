@@ -21,3 +21,13 @@ Thumbs.dbxo
 
 # Scratch directory
 scratch/
+
+
+# Google Drive & Service Account credentials
+config/*.json
+*d961b46ed652.json
+*service_account*.json
+dethihocphan-*.json
+tool-dethihocphan-*.json
+credentials.json
+token.json

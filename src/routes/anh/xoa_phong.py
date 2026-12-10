@@ -7,12 +7,13 @@ Tiếp nhận file ảnh và tách nền, tạo ảnh PNG trong suốt
 
 import os
 import uuid
-import shutil
+import tempfile
 from werkzeug.utils import secure_filename
 from flask import request, jsonify, current_app, session
 from ...services.image import ImageService
 from ...services.user_service import get_user_by_id
 from ...services.user_file_service import save_user_file
+from ...services.drive_storage import store_result_to_drive
 
 
 def api_remove_bg():
@@ -30,9 +31,8 @@ def api_remove_bg():
             'message': 'Vui lòng chọn 1 tệp hình ảnh để tách nền.'
         }), 400
 
-    upload_dir = current_app.config.get('UPLOAD_FOLDER', 'uploads')
-    converted_dir = os.path.join(upload_dir, 'converted_images')
-    temp_dir = os.path.join(converted_dir, 'temp')
+    converted_dir = os.path.join(tempfile.gettempdir(), 'toolhub_images')
+    temp_dir = converted_dir
     os.makedirs(temp_dir, exist_ok=True)
 
     task_id = str(uuid.uuid4())
@@ -57,6 +57,7 @@ def api_remove_bg():
             if auth_header and auth_header.startswith('Bearer '):
                 user_id = auth_header.split(' ')[1]
 
+        drive_file_id = None
         saved_to_account = False
         user_info = None
 
@@ -64,15 +65,11 @@ def api_remove_bg():
             try:
                 user = get_user_by_id(user_id)
                 if user:
-                    user_folder = os.path.join(upload_dir, 'users', str(user_id), 'images')
-                    os.makedirs(user_folder, exist_ok=True)
-                    user_dest_path = os.path.join(user_folder, f"{task_id}_{download_name}")
-                    shutil.copy2(output_path, user_dest_path)
-
+                    drive_file_id = store_result_to_drive(output_path, 'images', download_name, user_id=user_id)
                     save_user_file(
                         user_id=user_id,
                         file_name=download_name,
-                        file_path=user_dest_path,
+                        file_path=f'gdrive://{drive_file_id}',
                         file_type='image/png',
                         file_size=result.get('result_size', 0),
                         category='image',
@@ -89,13 +86,16 @@ def api_remove_bg():
         except Exception:
             pass
 
+        if not drive_file_id and os.path.exists(output_path):
+            drive_file_id = store_result_to_drive(output_path, 'images', download_name)
+
         return jsonify({
             'status': 'success',
             'success': True,
             'message': 'Đã tách nền thành công! Hình ảnh đã sẵn sàng lưu dưới dạng PNG trong suốt.',
-            'download_url': f"/download-anh/{task_id}/{download_name}",
+            'download_url': f"/download-anh/{drive_file_id}/{download_name}",
             'download_name': download_name,
-            'task_id': task_id,
+            'task_id': drive_file_id,
             'data': result,
             'saved_to_account': saved_to_account,
             'user': user_info

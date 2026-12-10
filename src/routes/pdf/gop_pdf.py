@@ -8,12 +8,13 @@ Tiếp nhận danh sách file, sắp xếp theo thứ tự, xoay trang và ghép
 import os
 import uuid
 import json
-import shutil
+import tempfile
 from werkzeug.utils import secure_filename
 from flask import request, jsonify, current_app, session
 from ...services.pdf import PdfService
 from ...services.user_service import get_user_by_id
 from ...services.user_file_service import save_user_file
+from ...services.drive_storage import store_result_to_drive
 
 
 def api_merge_pdf():
@@ -43,7 +44,7 @@ def api_merge_pdf():
     if not output_name.lower().endswith('.pdf'):
         output_name += '.pdf'
 
-    upload_dir = current_app.config.get('UPLOAD_FOLDER', 'uploads')
+    upload_dir = os.path.join(tempfile.gettempdir(), 'toolhub_pdf')
     merged_dir = os.path.join(upload_dir, 'merged')
     temp_dir = os.path.join(merged_dir, 'temp')
     os.makedirs(temp_dir, exist_ok=True)
@@ -87,22 +88,20 @@ def api_merge_pdf():
 
         user = get_user_by_id(user_id) if user_id else None
 
+        drive_file_id = None
         saved_in_account = False
         user_file_id = None
-        download_url = f"/download/{task_id}/{output_name}"
+        download_url = f"/download/{drive_file_id}/{output_name}"
 
         # NẾU ĐÃ ĐĂNG NHẬP: Tự động lưu file vào kho lưu trữ tài khoản của người dùng
         if user and user.is_active:
-            user_storage_dir = os.path.join(upload_dir, 'users', str(user.id))
-            os.makedirs(user_storage_dir, exist_ok=True)
-            user_file_dest = os.path.join(user_storage_dir, f"{task_id}_{output_name}")
-            shutil.copy2(output_path, user_file_dest)
+            drive_file_id = store_result_to_drive(output_path, 'pdf', output_name, user_id=user.id)
 
             user_file = save_user_file(
                 user_id=user.id,
                 original_name=f"{len(uploaded_files)} files ({uploaded_files[0].filename}...)",
                 file_name=output_name,
-                file_path=user_file_dest,
+                file_path=f'gdrive://{drive_file_id}',
                 file_size=result['merged_size'],
                 file_type='pdf',
                 tool_slug='gop-pdf',
@@ -118,12 +117,18 @@ def api_merge_pdf():
             user_file_id = user_file.id
             download_url = f"/api/user/files/{user_file.id}/download"
 
+        if not drive_file_id and os.path.exists(output_path):
+            drive_file_id = store_result_to_drive(output_path, 'pdf', output_name)
+
+        if not download_url:
+            download_url = f"/download/{drive_file_id}/{output_name}"
+
         return jsonify({
             'status': 'success',
             'message': 'Gộp các file PDF thành công!',
             'data': {
-                'task_id': task_id,
-                'download_name': output_name,
+                'task_id': drive_file_id,
+                'output_name': output_name,
                 'total_files': result['merged_count'],
                 'total_pages': result['total_pages'],
                 'merged_size': result['merged_size'],

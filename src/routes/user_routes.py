@@ -5,6 +5,7 @@ Các API endpoint quản lý tệp tin và thống kê của người dùng.
 =========================================================
 """
 
+import io
 import os
 from flask import Blueprint, request, jsonify, send_file, session
 from ..services.user_service import get_user_by_id
@@ -14,6 +15,7 @@ from ..services.user_file_service import (
     delete_user_file,
     get_user_stats
 )
+from ..services.drive_storage import extract_drive_file_id, get_drive_storage
 
 user_bp = Blueprint('user', __name__, url_prefix='/api/user')
 
@@ -63,8 +65,13 @@ def download_user_file(file_id):
     if not user_file:
         return jsonify({'status': 'error', 'message': 'Không tìm thấy tệp hoặc bạn không có quyền truy cập.'}), 404
 
-    if not user_file.file_path or not os.path.exists(user_file.file_path):
-        return jsonify({'status': 'error', 'message': 'Tệp vật lý đã hết hạn lưu trữ (sau 30 ngày) và đã được tự động dọn dẹp khỏi máy chủ.'}), 404
+    drive_id = extract_drive_file_id(user_file.file_path)
+    if not drive_id:
+        return jsonify({'status': 'error', 'message': 'Tệp không tồn tại trên Google Drive.'}), 404
+
+    file_bytes = get_drive_storage().download_bytes(drive_id)
+    if file_bytes is None:
+        return jsonify({'status': 'error', 'message': 'Tệp không tồn tại hoặc đã bị xóa khỏi Google Drive.'}), 404
 
     # Xác định MIME type tương ứng
     mimetypes_map = {
@@ -72,6 +79,11 @@ def download_user_file(file_id):
         'png': 'image/png',
         'jpg': 'image/jpeg',
         'jpeg': 'image/jpeg',
+        'webp': 'image/webp',
+        'txt': 'text/plain',
+        'csv': 'text/csv',
+        'html': 'text/html',
+        'zip': 'application/zip',
         'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
         'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         'pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
@@ -79,7 +91,7 @@ def download_user_file(file_id):
     mimetype = mimetypes_map.get((user_file.file_type or '').lower(), 'application/octet-stream')
 
     return send_file(
-        user_file.file_path,
+        io.BytesIO(file_bytes),
         as_attachment=True,
         download_name=user_file.file_name,
         mimetype=mimetype

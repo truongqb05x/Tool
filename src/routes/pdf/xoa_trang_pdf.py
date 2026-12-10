@@ -9,12 +9,13 @@ Xóa trang vĩnh viễn bằng PyMuPDF và hỗ trợ lưu vào tài khoản
 import os
 import uuid
 import json
-import shutil
+import tempfile
 from werkzeug.utils import secure_filename
 from flask import request, jsonify, current_app, session
 from ...services.pdf import PdfService
 from ...services.user_service import get_user_by_id
 from ...services.user_file_service import save_user_file
+from ...services.drive_storage import store_result_to_drive
 
 
 def parse_pages_input(raw_input, max_page=9999):
@@ -91,7 +92,7 @@ def api_delete_pages():
             'message': 'Vui lòng chỉ định ít nhất 1 số trang cần xóa (ví dụ: 1, 3, 5-8).'
         }), 400
 
-    upload_dir = current_app.config.get('UPLOAD_FOLDER', 'uploads')
+    upload_dir = os.path.join(tempfile.gettempdir(), 'toolhub_pdf')
     deleted_dir = os.path.join(upload_dir, 'deleted_pages')
     temp_dir = os.path.join(deleted_dir, 'temp')
     os.makedirs(temp_dir, exist_ok=True)
@@ -118,27 +119,25 @@ def api_delete_pages():
 
         user = get_user_by_id(user_id) if user_id else None
 
+        drive_file_id = None
         saved_in_account = False
         user_file_id = None
-        download_url = f"/download/{task_id}/{download_name}"
+        download_url = None
 
         if user and user.is_active:
-            user_storage_dir = os.path.join(upload_dir, 'users', str(user.id))
-            os.makedirs(user_storage_dir, exist_ok=True)
-            user_file_dest = os.path.join(user_storage_dir, f"{task_id}_{download_name}")
-            shutil.copy2(output_path, user_file_dest)
+            drive_file_id = store_result_to_drive(output_path, 'pdf', download_name, user_id=user.id)
 
             user_file = save_user_file(
                 user_id=user.id,
                 original_name=file.filename,
                 file_name=download_name,
-                file_path=user_file_dest,
+                file_path=f'gdrive://{drive_file_id}',
                 file_size=result['result_size'],
                 file_type='pdf',
                 tool_slug='xoa-trang-pdf',
                 tool_title='Xóa trang PDF',
                 meta_dict={
-                    'task_id': task_id,
+                    'task_id': drive_file_id,
                     'removed_count': result['removed_count'],
                     'remaining_pages': result['remaining_pages'],
                     'result_size_formatted': result['result_size_formatted']
@@ -147,11 +146,17 @@ def api_delete_pages():
             saved_in_account = True
             user_file_id = user_file.id
 
+        if not drive_file_id and os.path.exists(output_path):
+            drive_file_id = store_result_to_drive(output_path, 'pdf', download_name)
+
+        if not download_url:
+            download_url = f"/download/{drive_file_id}/{download_name}"
+
         return jsonify({
             'status': 'success',
             'message': f"Đã xóa thành công {result['removed_count']} trang khỏi tài liệu!",
             'data': {
-                'task_id': task_id,
+                'task_id': drive_file_id,
                 'download_url': download_url,
                 'download_name': download_name,
                 'removed_count': result['removed_count'],

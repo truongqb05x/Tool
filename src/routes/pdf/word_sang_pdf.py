@@ -9,12 +9,13 @@ Bảo toàn định dạng văn bản, hỗ trợ lưu vào tài khoản
 import io
 import os
 import uuid
-import shutil
+import tempfile
 from werkzeug.utils import secure_filename
 from flask import request, jsonify, current_app, session, send_file
 from ...services.pdf import PdfService
 from ...services.user_service import get_user_by_id
 from ...services.user_file_service import save_user_file
+from ...services.drive_storage import store_result_to_drive
 
 
 def _extract_uploaded_word_file():
@@ -49,7 +50,7 @@ def api_word_to_pdf_preview():
     if error_resp:
         return error_resp
 
-    upload_dir = current_app.config.get('UPLOAD_FOLDER', 'uploads')
+    upload_dir = os.path.join(tempfile.gettempdir(), 'toolhub_pdf')
     temp_dir = os.path.join(upload_dir, 'converted_pdf', 'temp')
     os.makedirs(temp_dir, exist_ok=True)
 
@@ -93,7 +94,7 @@ def api_word_to_pdf():
     if error_resp:
         return error_resp
 
-    upload_dir = current_app.config.get('UPLOAD_FOLDER', 'uploads')
+    upload_dir = os.path.join(tempfile.gettempdir(), 'toolhub_pdf')
     converted_dir = os.path.join(upload_dir, 'converted_pdf')
     temp_dir = os.path.join(converted_dir, 'temp')
     os.makedirs(temp_dir, exist_ok=True)
@@ -122,6 +123,7 @@ def api_word_to_pdf():
             if auth_header and auth_header.startswith('Bearer '):
                 user_id = auth_header.split(' ')[1]
 
+        drive_file_id = None
         saved_to_account = False
         user_info = None
 
@@ -129,15 +131,12 @@ def api_word_to_pdf():
             try:
                 user = get_user_by_id(user_id)
                 if user:
-                    user_folder = os.path.join(upload_dir, 'users', str(user_id), 'pdf')
-                    os.makedirs(user_folder, exist_ok=True)
-                    user_dest_path = os.path.join(user_folder, f"{task_id}_{download_name}")
-                    shutil.copy2(output_path, user_dest_path)
+                    drive_file_id = store_result_to_drive(output_path, 'pdf', download_name, user_id=user_id)
 
                     save_user_file(
                         user_id=user_id,
                         file_name=download_name,
-                        file_path=user_dest_path,
+                        file_path=f'gdrive://{drive_file_id}',
                         file_type='application/pdf',
                         file_size=result.get('result_size', 0),
                         category='pdf',
@@ -152,13 +151,19 @@ def api_word_to_pdf():
             except Exception as user_err:
                 current_app.logger.warning(f"Lỗi khi lưu file vào tài khoản: {user_err}")
 
-        download_url = f"/download/{task_id}/{download_name}"
+        download_url = f"/download/{drive_file_id}/{download_name}"
+
+        if not drive_file_id and os.path.exists(output_path):
+            drive_file_id = store_result_to_drive(output_path, 'pdf', download_name)
+
+        if not download_url:
+            download_url = f"/download/{drive_file_id}/{download_name}"
 
         return jsonify({
             'status': 'success',
             'success': True,
             'message': 'Chuyển đổi Word sang PDF thành công!',
-            'task_id': task_id,
+            'task_id': drive_file_id,
             'download_url': download_url,
             'filename': download_name,
             'orig_size_formatted': result['orig_size_formatted'],

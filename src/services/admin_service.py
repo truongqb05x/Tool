@@ -527,12 +527,14 @@ def delete_file_admin(file_id: int) -> Tuple[bool, str]:
     if not user_file:
         return False, "Không tìm thấy tệp tin cần xóa."
 
-    # Xóa file vật lý trên đĩa
-    if user_file.file_path and os.path.exists(user_file.file_path):
-        try:
-            os.remove(user_file.file_path)
-        except Exception as e:
-            print(f"[File Delete Warning] Không thể xóa tệp vật lý {user_file.file_path}: {e}")
+    # Xóa file trên Google Drive nếu được lưu dạng gdrive://
+    try:
+        from .drive_storage import extract_drive_file_id, get_drive_storage
+        drive_id = extract_drive_file_id(user_file.file_path)
+        if drive_id:
+            get_drive_storage().delete_file(drive_id)
+    except Exception as e:
+        print(f"[File Delete Warning] Không thể xóa tệp trên Drive {user_file.file_path}: {e}")
 
     session.delete(user_file)
     session.commit()

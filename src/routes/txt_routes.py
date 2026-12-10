@@ -1,11 +1,13 @@
+import io
 import os
 import uuid
-import shutil
+import tempfile
 from werkzeug.utils import secure_filename
 from flask import Blueprint, render_template, current_app, request, jsonify, send_file, session
 from ..services.txt_service import process_txt_tool
 from ..services.user_service import get_user_by_id
 from ..services.user_file_service import save_user_file
+from ..services.drive_storage import get_drive_storage, store_result_to_drive
 
 txt_bp = Blueprint('txt', __name__)
 
@@ -60,100 +62,96 @@ def make_txt_api_func(slug, title):
                 'message': 'Vui lòng chọn tệp hoặc nhập nội dung văn bản.'
             }), 400
 
-        upload_dir = current_app.config.get('UPLOAD_FOLDER', 'uploads')
-        converted_dir = os.path.join(upload_dir, 'converted_txt')
-        temp_dir = os.path.join(converted_dir, 'temp')
-        os.makedirs(temp_dir, exist_ok=True)
-
         task_id = str(uuid.uuid4())
-        input_paths = []
         try:
-            for idx, f in enumerate(uploaded_files, 1):
-                if not f or not f.filename:
-                    continue
-                safe_name = secure_filename(f.filename) or f'input_{idx}.txt'
-                in_path = os.path.join(temp_dir, f"{task_id}_{idx}_{safe_name}")
-                f.save(in_path)
-                input_paths.append(in_path)
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                input_paths = []
+                for idx, f in enumerate(uploaded_files, 1):
+                    if not f or not f.filename:
+                        continue
+                    safe_name = secure_filename(f.filename) or f'input_{idx}.txt'
+                    in_path = os.path.join(tmp_dir, f"{task_id}_{idx}_{safe_name}")
+                    f.save(in_path)
+                    input_paths.append(in_path)
 
-            options = {
-                'separator': request.form.get('separator', '\\n'),
-                'output_name': request.form.get('output_name', ''),
-                'split_mode': request.form.get('split_mode', 'lines'),
-                'split_value': request.form.get('split_value', '100'),
-                'password': request.form.get('password', ''),
-                'line_ending': request.form.get('line_ending', 'keep'),
-                'delimiter': request.form.get('delimiter', ','),
-                'html_mode': request.form.get('html_mode', 'p'),
-                'prefix': request.form.get('prefix', 'tai-lieu-'),
-                'suffix': request.form.get('suffix', ''),
-                'start_index': request.form.get('start_index', '1'),
-            }
+                options = {
+                    'separator': request.form.get('separator', '\\n'),
+                    'output_name': request.form.get('output_name', ''),
+                    'split_mode': request.form.get('split_mode', 'lines'),
+                    'split_value': request.form.get('split_value', '100'),
+                    'password': request.form.get('password', ''),
+                    'line_ending': request.form.get('line_ending', 'keep'),
+                    'delimiter': request.form.get('delimiter', ','),
+                    'html_mode': request.form.get('html_mode', 'p'),
+                    'prefix': request.form.get('prefix', 'tai-lieu-'),
+                    'suffix': request.form.get('suffix', ''),
+                    'start_index': request.form.get('start_index', '1'),
+                }
 
-            result = process_txt_tool(
-                slug=slug,
-                input_paths=input_paths,
-                output_dir=converted_dir,
-                task_id=task_id,
-                text_override=text_content,
-                options=options,
-            )
+                result = process_txt_tool(
+                    slug=slug,
+                    input_paths=input_paths,
+                    output_dir=tmp_dir,
+                    task_id=task_id,
+                    text_override=text_content,
+                    options=options,
+                )
 
-            download_name = result['download_name']
-            output_path = result['output_path']
+                download_name = result['download_name']
+                output_path = result['output_path']
 
-            user_id = session.get('user_id')
-            if not user_id:
-                auth_header = request.headers.get('Authorization')
-                if auth_header and auth_header.startswith('Bearer '):
-                    user_id = auth_header.split(' ')[1]
+                user_id = session.get('user_id')
+                if not user_id:
+                    auth_header = request.headers.get('Authorization')
+                    if auth_header and auth_header.startswith('Bearer '):
+                        user_id = auth_header.split(' ')[1]
 
-            saved_to_account = False
-            user_info = None
-            if user_id:
-                try:
-                    user = get_user_by_id(user_id)
-                    if user:
-                        user_folder = os.path.join(upload_dir, 'users', str(user_id), 'txt')
-                        os.makedirs(user_folder, exist_ok=True)
-                        user_dest_path = os.path.join(user_folder, f"{task_id}_{download_name}")
-                        shutil.copy2(output_path, user_dest_path)
+                user = get_user_by_id(user_id) if user_id and str(user_id).isdigit() else None
+                active_user_id = user.id if (user and user.is_active) else None
+
+                drive_file_id = store_result_to_drive(
+                    local_path=output_path,
+                    category='txt',
+                    download_name=download_name,
+                    user_id=active_user_id,
+                )
+
+                saved_to_account = False
+                user_info = None
+                if active_user_id:
+                    try:
+                        ext = os.path.splitext(download_name)[1].lstrip('.').lower() or 'txt'
+                        orig_name = uploaded_files[0].filename if uploaded_files else f"{slug}.txt"
                         save_user_file(
-                            user_id=user_id,
+                            user_id=active_user_id,
+                            original_name=orig_name,
                             file_name=download_name,
-                            file_path=user_dest_path,
-                            file_type='application/octet-stream',
+                            file_path=f"gdrive://{drive_file_id}",
                             file_size=result.get('result_size', 0),
-                            category='txt',
-                            tool=slug
+                            file_type=ext,
+                            tool_slug=slug,
+                            tool_title=title,
                         )
                         saved_to_account = True
-                        user_info = {'id': user.get('id'), 'name': user.get('name'), 'email': user.get('email')}
-                except Exception as user_err:
-                    current_app.logger.warning(f"Lỗi khi lưu file TXT vào tài khoản: {user_err}")
+                        user_info = {'id': user.id, 'name': user.name, 'email': user.email}
+                    except Exception as user_err:
+                        current_app.logger.warning(f"Lỗi khi lưu file TXT vào tài khoản: {user_err}")
 
-            return jsonify({
-                'status': 'success',
-                'success': True,
-                'message': f"Đã xử lý {title} thành công!",
-                'download_url': f"/txt/download/{task_id}/{download_name}",
-                'download_name': download_name,
-                'task_id': task_id,
-                'data': result,
-                'saved_to_account': saved_to_account,
-                'user': user_info,
-            })
+                return jsonify({
+                    'status': 'success',
+                    'success': True,
+                    'message': f"Đã xử lý {title} thành công!",
+                    'download_url': f"/txt/download/{drive_file_id}/{download_name}",
+                    'download_name': download_name,
+                    'task_id': drive_file_id,
+                    'data': result,
+                    'saved_to_account': saved_to_account,
+                    'user': user_info,
+                })
         except ValueError as ve:
             return jsonify({'status': 'error', 'success': False, 'message': str(ve)}), 400
         except Exception as e:
             return jsonify({'status': 'error', 'success': False, 'message': f"Lỗi xử lý {title}: {str(e)}"}), 500
-        finally:
-            for p in input_paths:
-                try:
-                    if os.path.exists(p):
-                        os.remove(p)
-                except Exception:
-                    pass
 
     api_func.__name__ = f"api_txt_{slug.replace('-', '_')}"
     return api_func
@@ -161,15 +159,12 @@ def make_txt_api_func(slug, title):
 
 @txt_bp.route('/txt/download/<task_id>/<path:filename>', methods=['GET'])
 def download_txt_result(task_id, filename):
-    """Tải file kết quả từ uploads/converted_txt."""
-    upload_dir = current_app.config.get('UPLOAD_FOLDER', 'uploads')
-    converted_dir = os.path.join(upload_dir, 'converted_txt')
-    safe_task_id = secure_filename(task_id)
+    """Stream file kết quả từ Google Drive (task_id là drive_file_id)."""
     safe_filename = os.path.basename(filename)
-    file_path = os.path.join(converted_dir, f"{safe_task_id}_{safe_filename}")
-    if not os.path.exists(file_path):
+    file_bytes = get_drive_storage().download_bytes(task_id)
+    if file_bytes is None:
         return jsonify({'status': 'error', 'message': 'File không tồn tại hoặc đã hết hạn.'}), 404
-    return send_file(file_path, as_attachment=True, download_name=safe_filename)
+    return send_file(io.BytesIO(file_bytes), as_attachment=True, download_name=safe_filename)
 
 
 for slug, title, desc, icon, _ in TXT_TOOLS:

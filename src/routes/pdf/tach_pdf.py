@@ -9,12 +9,13 @@ xoay trang nếu có và bóc tách thành các file PDF con hoặc đóng gói 
 import os
 import uuid
 import json
-import shutil
+import tempfile
 from werkzeug.utils import secure_filename
 from flask import request, jsonify, current_app, session
 from ...services.pdf import PdfService
 from ...services.user_service import get_user_by_id
 from ...services.user_file_service import save_user_file
+from ...services.drive_storage import store_result_to_drive
 
 
 def api_split_pdf():
@@ -68,7 +69,7 @@ def api_split_pdf():
             except Exception:
                 config['ranges'] = []
 
-    upload_dir = current_app.config.get('UPLOAD_FOLDER', 'uploads')
+    upload_dir = os.path.join(tempfile.gettempdir(), 'toolhub_pdf')
     split_dir = os.path.join(upload_dir, 'split')
     temp_dir = os.path.join(split_dir, 'temp')
     os.makedirs(temp_dir, exist_ok=True)
@@ -99,29 +100,27 @@ def api_split_pdf():
 
         user = get_user_by_id(user_id) if user_id else None
 
+        drive_file_id = None
         saved_in_account = False
         user_file_id = None
         download_name = result['download_name']
-        download_url = f"/download/{task_id}/{download_name}"
+        download_url = f"/download/{drive_file_id}/{download_name}"
 
         # NẾU ĐÃ ĐĂNG NHẬP: Tự động lưu file vào kho tài khoản người dùng
         if user and user.is_active:
-            user_storage_dir = os.path.join(upload_dir, 'users', str(user.id))
-            os.makedirs(user_storage_dir, exist_ok=True)
-            user_file_dest = os.path.join(user_storage_dir, f"{task_id}_{download_name}")
-            shutil.copy2(result['output_path'], user_file_dest)
+            drive_file_id = store_result_to_drive(result['output_path'], 'pdf', download_name, user_id=user.id)
 
             user_file = save_user_file(
                 user_id=user.id,
                 original_name=file.filename,
                 file_name=download_name,
-                file_path=user_file_dest,
+                file_path=f'gdrive://{drive_file_id}',
                 file_size=result['result_size'],
                 file_type='zip' if result['is_zip'] else 'pdf',
                 tool_slug='tach-pdf',
                 tool_title='Tách PDF',
                 meta_dict={
-                    'task_id': task_id,
+                    'task_id': drive_file_id,
                     'total_files': result['total_files'],
                     'total_source_pages': result['total_source_pages'],
                     'is_zip': result['is_zip'],
@@ -132,11 +131,17 @@ def api_split_pdf():
             saved_in_account = True
             user_file_id = user_file.id
 
+        if not drive_file_id and os.path.exists(result['output_path']):
+            drive_file_id = store_result_to_drive(result['output_path'], 'pdf', download_name)
+
+        if not download_url:
+            download_url = f"/download/{drive_file_id}/{download_name}"
+
         return jsonify({
             'status': 'success',
             'message': 'Đã bóc tách file PDF thành công!',
             'data': {
-                'task_id': task_id,
+                'task_id': drive_file_id,
                 'download_url': download_url,
                 'download_name': download_name,
                 'total_files': result['total_files'],

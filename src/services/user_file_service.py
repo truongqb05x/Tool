@@ -90,11 +90,13 @@ def delete_user_file(user_id: int, file_id: int) -> bool:
     if not user_file:
         return False
 
-    # Xóa file vật lý trên đĩa nếu tồn tại
+    # Xóa file trên Google Drive nếu được lưu dạng gdrive://
     try:
-        if user_file.file_path and os.path.exists(user_file.file_path):
-            os.remove(user_file.file_path)
-    except OSError:
+        from .drive_storage import extract_drive_file_id, get_drive_storage
+        drive_id = extract_drive_file_id(user_file.file_path)
+        if drive_id:
+            get_drive_storage().delete_file(drive_id)
+    except Exception:
         pass
 
     db_session.delete(user_file)
