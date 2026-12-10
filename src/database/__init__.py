@@ -17,6 +17,8 @@ from .models import (
     format_size
 )
 from .connection import (
+    DB_CONFIG,
+    get_mysql_uri,
     get_engine,
     init_db,
     sync_schema,
@@ -33,6 +35,8 @@ __all__ = [
     'SystemSetting',
     'Feedback',
     'format_size',
+    'DB_CONFIG',
+    'get_mysql_uri',
     'get_engine',
     'init_db',
     'sync_schema',

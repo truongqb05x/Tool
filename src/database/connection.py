@@ -7,10 +7,38 @@ Schema (Auto-Migrate) - Thêm bảng/cột trực tiếp từ Python code!
 """
 
 import os
+from pathlib import Path
+from urllib.parse import quote_plus
 from contextlib import contextmanager
+from dotenv import load_dotenv
 from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import scoped_session, sessionmaker
 from .models import Base
+
+# Nạp biến môi trường từ .env ở thư mục gốc dự án
+_ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+load_dotenv(_ROOT_DIR / '.env')
+
+DB_CONFIG = {
+    'host': os.environ.get('DB_HOST', 'localhost'),
+    'port': int(os.environ.get('DB_PORT', '3306')),
+    'user': os.environ.get('DB_USER', ''),
+    'password': os.environ.get('DB_PASSWORD', ''),
+    'database': os.environ.get('DB_NAME', ''),
+    'charset': os.environ.get('DB_CHARSET', 'utf8mb4'),
+}
+
+
+def get_mysql_uri(config: dict = None) -> str:
+    """Tạo chuỗi kết nối MySQL (mysql+pymysql) có mã hóa ký tự đặc biệt."""
+    cfg = config or DB_CONFIG
+    user = quote_plus(str(cfg.get('user', '')))
+    password = quote_plus(str(cfg.get('password', '')))
+    host = cfg.get('host', 'localhost')
+    port = cfg.get('port', 3306)
+    database = cfg.get('database', '')
+    charset = cfg.get('charset', 'utf8mb4')
+    return f"mysql+pymysql://{user}:{password}@{host}:{port}/{database}?charset={charset}"
 
 # Biến toàn cục lưu trữ engine và scoped session
 _engine = None
@@ -23,21 +51,27 @@ def get_engine(database_uri: str = None):
     global _engine
     if _engine is None:
         if not database_uri:
-            # Mặc định lưu trữ tại src/database/toolhub.db
-            db_dir = os.path.dirname(os.path.abspath(__file__))
-            db_path = os.path.join(db_dir, 'toolhub.db')
-            database_uri = f"sqlite:///{db_path}"
+            if os.environ.get('DATABASE_URI'):
+                database_uri = os.environ['DATABASE_URI']
+            elif DB_CONFIG.get('host') and DB_CONFIG.get('user') and DB_CONFIG.get('database'):
+                database_uri = get_mysql_uri(DB_CONFIG)
+            else:
+                db_dir = os.path.dirname(os.path.abspath(__file__))
+                db_path = os.path.join(db_dir, 'toolhub.db')
+                database_uri = f"sqlite:///{db_path}"
 
         connect_args = {}
+        engine_kwargs = {'echo': False, 'future': True}
         if database_uri.startswith('sqlite'):
-            # Hỗ trợ đa luồng an toàn cho SQLite
             connect_args = {'check_same_thread': False}
+        else:
+            engine_kwargs['pool_pre_ping'] = True
+            engine_kwargs['pool_recycle'] = 280
 
         _engine = create_engine(
             database_uri,
             connect_args=connect_args,
-            echo=False,
-            future=True
+            **engine_kwargs
         )
     return _engine
 
@@ -98,7 +132,10 @@ def sync_schema(engine, metadata=Base.metadata):
                             indexes = inspector.get_indexes(table.name)
                             for idx in indexes:
                                 if old_col_name in idx.get('column_names', []):
-                                    conn.execute(text(f"DROP INDEX IF EXISTS {idx['name']}"))
+                                    if engine.dialect.name == 'sqlite':
+                                        conn.execute(text(f"DROP INDEX IF EXISTS {idx['name']}"))
+                                    else:
+                                        conn.execute(text(f"DROP INDEX {idx['name']} ON {table.name}"))
                                     conn.commit()
                         except Exception:
                             pass
